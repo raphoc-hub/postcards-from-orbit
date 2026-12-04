@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Postcards from Orbit · The demo film</title>
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("../deck/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../deck/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../deck/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("../deck/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("../deck/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("../deck/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@page { size: A4; margin: 14mm 15mm 15mm; }
+:root { --ink: #101418; --fg2: #3b4148; --fg3: #6b7178; --soft: #c9cdc9; --m: #c2187a; --p: #1e40c8; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.4pt/1.42 "IBM Plex Sans", sans-serif; color: var(--ink); }
+a { color: var(--p); text-decoration: none; }
+.kicker { font: 600 8.6pt/1 "Barlow Condensed", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--m); margin-bottom: 6pt; }
+h1 { font: 700 34pt/.92 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0; }
+.sub { font-size: 11pt; line-height: 1.36; margin: 7pt 0 8pt; }
+.play { display: flex; gap: 14pt; align-items: baseline; border-top: 1.4pt solid var(--ink); border-bottom: .6pt solid var(--soft); padding: 7pt 0; margin-bottom: 9pt; font: 500 11pt/1.4 "IBM Plex Mono", monospace; }
+.play b { font: 700 13pt/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--m); }
+.play small { font: 400 8.2pt "IBM Plex Mono", monospace; color: var(--fg2); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt 10pt; }
+.grid a { display: block; color: inherit; }
+.grid img { width: 100%; display: block; border: .6pt solid var(--ink); }
+.cap { font-size: 8pt; line-height: 1.35; color: var(--fg2); margin-top: 3pt; }
+.cap .t { font-family: "IBM Plex Mono", monospace; color: var(--m); margin-right: 4pt; }
+.note { font-size: 8pt; color: var(--fg3); line-height: 1.4; margin-top: 9pt; }
+</style>
+</head>
+<body>
+<div class="kicker">Postcards from Orbit · Group 2 · Deliverable 3 of 4</div>
+<h1>The demo film</h1>
+<p class="sub">2 min 58 s, with sound and captions. The live app, filmed on the real campaign of 4 December 2026, from the whole planet down to the one card, then the box, the desk, the owner's page and the visit. Its four generated shots are labelled on screen.</p>
+<div class="play"><b>Play it</b><a href="https://postcards-from-orbit.vercel.app/film">postcards-from-orbit.vercel.app/film</a><small><a href="https://github.com/raphoc-hub/postcards-from-orbit/raw/main/presentation/media/postcards-from-orbit-film-light.mp4">or download the MP4 (44 MB)</a></small></div>
+<div class="grid">
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-020.jpg" alt=""><div class="cap"><span class="t">0:20</span>It starts from the whole planet and samples the sun; nobody typed a mission.</div></a>
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-031.jpg" alt=""><div class="cap"><span class="t">0:31</span>Catalonia: 129 industrial areas, ranked by sun and size.</div></a>
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-060.jpg" alt=""><div class="cap"><span class="t">1:00</span>Too few roofs pass in the first area, so it moves on to Constantí, and says why.</div></a>
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-084.jpg" alt=""><div class="cap"><span class="t">1:24</span>24 roofs looked at; one passes every check. The estimate is code. It waits for a person.</div></a>
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-127.jpg" alt=""><div class="cap"><span class="t">2:07</span>The box: the answers it gave on the campaign, and "Approve the batch" refused by code.</div></a>
+  <a href="https://postcards-from-orbit.vercel.app/film"><img src="img/film-162.jpg" alt=""><div class="cap"><span class="t">2:42</span>The visit: the roof after the plan, built by code from public data.</div></a>
+</div>
+<p class="note">Stills taken from the film itself, at the times shown. No model was called to make the film. The full-quality copy (261 MB) plays on the presenting laptop and in the deck, sheet 4.</p>
+</body>
+</html>
