@@ -5,16 +5,20 @@ picture (Canva keeps it as the page background, not as an element), and every bl
 live text box where it stood on the sheet, in the same font, size, weight, colour, letter spacing and
 line height. Lines break where the browser broke them, so Canva never re-wraps a line differently.
 Canva flattens a change of font family or size inside one paragraph, so such a change starts a new box;
-bold, italic and colour stay runs of the same box. The speaker's notes go into each slide's notes.
+bold, italic and colour stay runs of the same box. A line that starts somewhere else than the line above it
+gets a box of its own, and a box that mixes opacities gets solid colours instead (Canva keeps one opacity per
+box). The speaker's notes go into each slide's notes.
 
     python3 presentation/deck/make-pptx.py [dir]     default: presentation/deck/export/canva
 """
 import json
 import os
+import statistics
 import sys
 from collections import Counter
 
 from lxml import etree
+from PIL import Image
 from pptx import Presentation
 from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -61,14 +65,32 @@ def canva_shift(fam, size, lh):
 
 
 # Notes that name a key of the page deck, said as it works in Canva's Present mode (checked there: the film,
-# the background of its slide, starts by itself when the slide opens, with its sound).
-CANVA_NOTES = {"Press K to pause.": "In Canva it starts by itself when the slide opens."}
+# the background of its slide, starts by itself when the slide opens, with its sound, so the fallback key goes).
+CANVA_NOTES = {" If it has not started after three seconds, press K.": ""}
 
 
 def canva_notes(text):
     for old, new in CANVA_NOTES.items():
         text = text.replace(old, new)
     return text
+
+
+def flatten_alpha(b, bg):
+    """Canva keeps one opacity per text box, not one per run: a box mixing opacities (a bold word at full strength
+    in 72% text, a grey comment under a line of code) came out all at one of them. In such a box each colour is
+    blended with the background behind the box (the median under its letters, read from the sheet without its
+    text) into a solid colour, which Canva keeps run by run. A box with one opacity keeps it."""
+    chars = [c for l in b["lines"] for c in l["chars"]]
+    if len({round(c["color"][3], 3) for c in chars if c["ch"].strip()}) < 2:
+        return
+    k = bg.width / 1920
+    spots = [(min(max(int((c["x"] + c["w"] * fx) * k), 0), bg.width - 1), min(max(int((c["y"] + c["h"] * fy) * k), 0), bg.height - 1))
+             for c in chars for fx in (0.15, 0.85) for fy in (0.15, 0.85)]
+    px = [bg.getpixel(s) for s in spots]
+    under = [statistics.median(p[i] for p in px) for i in range(3)]
+    for c in chars:
+        a = c["color"][3]
+        c["color"] = [round(a * c["color"][i] + (1 - a) * under[i]) for i in range(3)] + [1]
 
 
 def face(fam, weight):
@@ -98,7 +120,23 @@ def boxes_of(chars):
             while line["chars"] and line["chars"][-1]["ch"] == " ":
                 line["chars"].pop()
         b["lines"] = [l for l in b["lines"] if l["chars"]]
-    return [b for b in boxes if b["lines"]]
+    return [part for b in boxes if b["lines"] for part in split_starts(b)]
+
+
+def split_starts(b):
+    """A box starts every line at its own left edge, so lines that start elsewhere get a box of their own: the
+    rest of a sentence after a word in another face (it starts mid-line), a label's text running back under the
+    label, an indented line of code. One box for all of them sat them at the leftmost line and over each other."""
+    if b["align"] not in ("start", "left"):
+        return [b]
+    parts = []
+    for line in b["lines"]:
+        left = min(c["x"] for c in line["chars"])
+        if parts and abs(left - parts[-1]["left"]) <= 2:
+            parts[-1]["lines"].append(line)
+        else:
+            parts.append({**b, "left": left, "lines": [line]})
+    return parts
 
 
 def runs_of(chars, base_weight):
@@ -154,7 +192,9 @@ def main():
     for sh in sheets:
         slide = prs.slides.add_slide(blank)
         background(slide, os.path.join(DIR, sh["bg"]))
+        bg = Image.open(os.path.join(DIR, sh["bg"])).convert("RGB")
         for b in boxes_of(sh["chars"]):
+            flatten_alpha(b, bg)
             weights = Counter(c["weight"] for l in b["lines"] for c in l["chars"])
             base = weights.most_common(1)[0][0]
             typeface, base_bold = face(b["fam"], base)
