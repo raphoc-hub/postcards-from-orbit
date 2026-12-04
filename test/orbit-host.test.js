@@ -73,6 +73,25 @@ test("open to visitors: code still refuses first, a question waits for the runne
   }
 });
 
+test("a fresh install says it is not started, not that the team stopped it", async () => {
+  const control = path.join(dir, "control.json");
+  const campaign = async () => (await (await fetch(`${base}/api/orbit/state`)).json()).campaign;
+  fs.writeFileSync(control, JSON.stringify({ killed: true, note: "not started", at: new Date().toISOString() }));
+  let c = await campaign();
+  assert.equal(c.killed, true);
+  assert.equal(c.notStarted, true);
+  fs.writeFileSync(control, JSON.stringify({ killed: true, note: "" }));
+  await new Promise((r) => setTimeout(r, 20)); // a new modification time for the state's cache
+  c = await campaign();
+  assert.equal(c.killed, true);
+  assert.equal(c.notStarted, false, "stopped by the team is a different state");
+  fs.writeFileSync(control, JSON.stringify({ killed: false, note: "" }));
+  await new Promise((r) => setTimeout(r, 20));
+  c = await campaign();
+  assert.equal(c.killed, false);
+  assert.equal(c.notStarted, false);
+});
+
 test("the seed carries the real campaign to the host, without this machine's paths or the held drafts", () => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), "orbit-seed-data-"));
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "orbit-seed-out-"));

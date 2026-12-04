@@ -307,6 +307,10 @@ async function main() {
     for (let t = 0; t < ms && stamp() === was; t += 500) await sleep(500);
   };
   let saidNoKey = false;
+  // The log says a state when it changes, and again every quarter of an hour while it holds: a
+  // runner held at the batch for a day writes a few dozen lines, not one every 15 seconds.
+  // Liveness is the heartbeat file, written on every turn.
+  let said = { line: "", at: 0 };
   for (;;) {
     let result;
     const done = await runCommand(register).catch((err) => ({ ok: false, note: `the request failed: ${err.message}` }));
@@ -330,7 +334,11 @@ async function main() {
       }
     }
     writeJSON(OFILES.heartbeat, { at: new Date().toISOString(), pid: process.pid, status: result, stage: db().campaign?.stage || null, mock: CONFIG.mockLLM });
-    console.log(`[orbit] ${db().campaign?.stage || "-"}: ${result}`);
+    const line = `[orbit] ${db().campaign?.stage || "-"}: ${result}`;
+    if (line !== said.line || Date.now() - said.at >= 15 * 60_000) {
+      console.log(line);
+      said = { line, at: Date.now() };
+    }
     if (once) break;
     // Idle states wait up to 15 s (a person's action wakes it at once); a step that did something,
     // such as a visit just built while the batch waits, goes on at once with the next one.

@@ -3,7 +3,7 @@
 // admin token; every action needs it.
 import { $, esc, dayHhmm, getToken, setToken } from "../common.js";
 import { mountAskBox } from "./ask-box.js";
-import { getState, normState, openStream, demoEvents, feedItem, roofFigure, wireImages, adminCall, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, FORCE_DEMO, cardPostmark, keepRun, runLine, RUN, mountRunSwitch } from "./lib.js";
+import { getState, normState, openStream, demoEvents, feedItem, roofFigure, wireImages, adminCall, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, FORCE_DEMO, cardPostmark, keepRun, runLine, RUN, mountRunSwitch, liveLink } from "./lib.js";
 mountRunSwitch();
 
 let state = null, extra = {}, isDemo = false, unlocked = false, demoWhy = "";
@@ -50,14 +50,14 @@ function render() {
   const s = state, k = s.counters, c = s.campaign;
   const can = unlocked || isDemo;
   $("#demobar").hidden = !isDemo;
-  if (isDemo) $("#demobar").textContent = `${runLine(demoWhy)} Buttons work here so the flow can be rehearsed, but nothing is sent or saved.`;
+  if (isDemo) liveLink(Object.assign($("#demobar"), { textContent: `${runLine(demoWhy)} Buttons work here so the flow can be rehearsed, but nothing is sent or saved.` }));
   $("#stage").textContent = ` · ${humanise(c.stage || c.status) || "not started"}${c.mock ? " · rehearsal (mock model)" : ""}`;
   $("#dot").className = `dot ${!c.killed && (isDemo || c.runnerAlive) ? "on" : ""}`;
- $("#runner").textContent = c.killed ? "stopped by the team" : isDemo ? `${RUN.short} · nothing is sent` : c.runnerAlive ? `runner: ${c.runnerStatus || "alive"}` : "runner not running";
-  $("#kill").textContent = c.killed ? "Resume" : "Stop everything";
+ $("#runner").textContent = c.notStarted && !isDemo ? "not started yet: start it on the setup page" : c.killed ? "stopped by the team" : isDemo ? `${RUN.short} · nothing is sent` : c.runnerAlive ? `runner: ${c.runnerStatus || "alive"}` : "runner not running";
+  $("#kill").textContent = c.notStarted && !isDemo ? "Start" : c.killed ? "Resume" : "Stop everything";
   $("#kill").disabled = $("#export").disabled = !can;
   $("#tokenCard").hidden = unlocked || isDemo; // sample data needs no token
-  $("#tokenHint").textContent = isDemo ? "Recorded data: no token is needed and nothing is sent." : "ADMIN_TOKEN from .env, or data/admin-token.txt. Without it this page only reads.";
+  $("#tokenHint").textContent = isDemo ? "Recorded data: no token is needed and nothing is sent." : "The admin key: ADMIN_TOKEN (in .env or the host's settings), or the one npm start printed (admin-token.txt in the data folder). Without it this page only reads.";
   $("#token").disabled = $("#saveToken").disabled = isDemo;
   $("#kPlaces").textContent = n0(k.places);
   $("#kBuildings").textContent = k.buildings === null ? "–" : n0(k.buildings);
@@ -181,7 +181,7 @@ async function kill() {
     return refresh();
   }
   const r = await adminCall("POST", "/api/admin/orbit/control", { killed: stop });
-  toast(r.ok ? (stop ? "Stopped" : "Resumed") : r.status === 401 ? "Admin token needed" : r.data.error || "That did not work");
+  toast(r.ok ? (stop ? "Stopped" : state.campaign.notStarted ? "Started" : "Resumed") : r.status === 401 ? "Admin token needed" : r.data.error || "That did not work");
   refresh();
 }
 

@@ -2,7 +2,7 @@
 // except the aerial photo when this site has no cached copy. Records one visit, and lets the
 // owner say "not interested" or "this is wrong".
 import { $, esc } from "../common.js";
-import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH, FORCE_DEMO, STATIC_COPY, keepRun, RUN, mountRunSwitch } from "./lib.js";
+import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH, FORCE_DEMO, STATIC_COPY, keepRun, RUN, mountRunSwitch, liveLink } from "./lib.js";
 // The page writes its own top bar: the switch between recorded runs joins it once it is there.
 new MutationObserver(() => mountRunSwitch()).observe(document.body, { childList: true, subtree: true });
 
@@ -110,6 +110,7 @@ function show({ roof: r, demo }) {
     <div id="visitBox"></div>
     ${feedbackBlock(r, demo)}
     <p class="fine">Sources: building outline and use from the Spanish cadastre (D.G. del Catastro). ${esc(im?.source ? `Aerial photo: ${im.source}${im.captureDate ? `, captured ${String(im.captureDate).slice(0, 10)}` : ", capture date not provided"}.` : "")} Solar yield from EU PVGIS (European Commission, JRC). This page uses no cookies and no trackers${im?.url ? (local ? ", and loads nothing from other sites" : "; the only thing it loads from another site is the aerial photo, from the ICGC map service") : ""}.</p>`;
+  liveLink(page.querySelector(".demobar"));
   wireImages(page);
   wire(r, demo);
   offerVisit(r, demo);

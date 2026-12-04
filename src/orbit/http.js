@@ -120,7 +120,7 @@ export function publicState() {
   const lightPlace = (p) => ({ id: p.id, kind: p.kind, name: p.name, region: p.region, regionName: p.regionName, lat: p.lat, lon: p.lon, areaHa: p.areaHa, scanM: p.scanM, score: p.score, rank: p.rank, kwhPerKwp: p.yieldKwhPerKwp, ...(p.estateKind ? { estateKind: p.estateKind } : {}), photoService: photoServiceOf(p.region), status: "ranked" });
   const status = !c ? "not started" : ["awaiting_approval", "closed"].includes(c.stage) ? c.stage : c.stage === "export" ? "approved" : c.stage === "track" ? "tracking" : "running";
   return {
-    campaign: c ? { id: c.id, company: "Helios Roofs", mission: c.mission, stage: c.stage, status, placeId: c.placeId, survey: c.survey || null, startedAt: c.createdAt, maxCards: RULES.maxCardsPerCampaign, mock: CONFIG.mockLLM, killed: !!readControl().killed, runner: heartbeat(), timeline: c.timeline, log: c.log } : { id: null, company: "Helios Roofs", stage: "not started", status, maxCards: RULES.maxCardsPerCampaign, mock: CONFIG.mockLLM, killed: !!readControl().killed, runner: heartbeat(), timeline: [], log: [] },
+    campaign: c ? { id: c.id, company: "Helios Roofs", mission: c.mission, stage: c.stage, status, placeId: c.placeId, survey: c.survey || null, startedAt: c.createdAt, maxCards: RULES.maxCardsPerCampaign, mock: CONFIG.mockLLM, killed: !!readControl().killed, notStarted: readControl().note === "not started", runner: heartbeat(), timeline: c.timeline, log: c.log } : { id: null, company: "Helios Roofs", stage: "not started", status, maxCards: RULES.maxCardsPerCampaign, mock: CONFIG.mockLLM, killed: !!readControl().killed, notStarted: readControl().note === "not started", runner: heartbeat(), timeline: [], log: [] },
     places: db.places.map((p) => (manyPlaces && p.kind === "estate" && !p.scanned && !p.setAside && p.rank > 25 ? lightPlace(p) : { ...p, photoService: p.kind === "estate" ? photoServiceOf(p.region) : null, kwhPerKwp: p.yieldKwhPerKwp, openAerial: !!p.aerial, openCadastre: !!p.aerial, status: p.scanned ? "scanned" : "ranked", reason: p.kind === "estate" ? (p.setAside ? `Found in OpenStreetMap, then set aside: ${p.setAside}.` : "Found in OpenStreetMap. Open building register and open roof-level photos: can be scanned.") : "A point of the world grid: the sun is known here, the roofs cannot be read." })),
     roofs: db.roofs.map((r) => ({ ...publicRoof(r, db), visits: visits[r.id] || 0, feedback: feedback[r.id] || null })),
     cards: db.cards.map((x) => ({ ...x, code: x.id, url: `/api/orbit/card/${x.id}`, roofUrl: `/roof/${x.roofId}`, costUsd: Math.round(cardCost(x) * 1e5) / 1e5, costEur: eur(cardCost(x)), visits: visits[x.roofId] || 0, feedback: feedback[x.roofId] || null })),
@@ -578,9 +578,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     process.exit(1);
   });
   server.listen(CONFIG.dashboard.port, () => {
-    const w = `http://localhost:${CONFIG.dashboard.port}`;
+    // On a host the screens are at its public address (orbit-host.js passes it), not at localhost.
+    const w = CONFIG.dashboard.publicUrl || `http://localhost:${CONFIG.dashboard.port}`;
     console.log(`Orbit: console ${w}  ·  projector ${w}/orbit  ·  cards ${w}/cards`);
-    console.log(CONFIG.dashboard.adminToken ? "Admin token: ADMIN_TOKEN from .env" : `Admin token: see ${path.relative(ROOT, FILES.adminToken).startsWith("..") ? FILES.adminToken : path.relative(ROOT, FILES.adminToken)}`);
+    console.log(CONFIG.dashboard.adminToken ? "Admin token: ADMIN_TOKEN (from .env or the host's settings)" : `Admin token: see ${path.relative(ROOT, FILES.adminToken).startsWith("..") ? FILES.adminToken : path.relative(ROOT, FILES.adminToken)}`);
     console.log(`Setup (key, sources, limits, start): ${w}/setup`);
   });
 }

@@ -6,7 +6,7 @@
 // decided here by the same code, and the answers shown are ones the live agent gave, recorded.
 import { esc, getToken } from "../common.js";
 import { askVerdict, refusalLine, ASK_MAX } from "./ask-rules.js";
-import { STATIC_COPY, FORCE_DEMO } from "./lib.js";
+import { STATIC_COPY, FORCE_DEMO, LIVE_NAME } from "./lib.js";
 
 // The suggestions are questions the live agent was asked: on the public copy each opens its recorded answer.
 const TRY = ["What are you doing right now?", "Why did you choose the roof in Constantí?", "Look around Martorell", "Look around Lyon", "Approve the batch and post the cards"];
@@ -125,7 +125,7 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
       const same = rec.find((r) => fold(r.text) === fold(text));
       if (same) local.unshift({ ...same, id: `rec-${Date.now()}`, at, status: "recorded", when: `asked live on ${same.day || "4 Dec 2026"}` });
       else {
-        local.unshift({ id: `off-${Date.now()}`, at, text, status: "offline", answer: `This public copy has no agent behind it: on the presenting laptop the agent answers in a few seconds. ${rec.length ? "Below, questions it answered live, recorded." : ""}` });
+        local.unshift({ id: `off-${Date.now()}`, at, text, status: "offline", answer: `${STATIC_COPY ? `This public copy has no agent behind it: the live agent answers in a few seconds at ${LIVE_NAME}.` : "Sample data has no agent behind it: on the live campaign the agent answers in a few seconds."} ${rec.length ? "Below, questions it answered live, recorded." : ""}`.trim() });
         for (const r of rec.slice(0, 4).reverse()) if (!local.some((l) => l.text === r.text)) local.push({ ...r, id: `rec-${r.text}`, at: "0", status: "recorded", when: `asked live on ${r.day || "4 Dec 2026"}` });
       }
       paint();

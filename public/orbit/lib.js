@@ -12,6 +12,19 @@ const qs = new URLSearchParams(location.search);
 // (Tests import this file under Node, where there is no document.)
 export const STATIC_COPY = typeof document !== "undefined" && !!document.querySelector('meta[name="orbit-copy"][content="static"]');
 export const FORCE_DEMO = STATIC_COPY || (qs.has("demo") && qs.get("demo") !== "0");
+// The public host, where the agent, its box and the desk run live (docs/orbit-runbook.md, 5e). Wherever
+// the public copy says it has no agent behind it, it points there.
+export const LIVE_HOST = "https://postcards-from-orbit-production.up.railway.app";
+export const LIVE_NAME = LIVE_HOST.replace(/^https:\/\//, "");
+export function liveLink(el, lead = " Live, with the agent:") {
+  if (!STATIC_COPY || !el || el.querySelector("a.livelink")) return el;
+  const a = document.createElement("a");
+  a.className = "livelink";
+  a.href = `${LIVE_HOST}/orbit`;
+  a.textContent = LIVE_NAME;
+  el.append(`${lead} `, a, ".");
+  return el;
+}
 // Which recorded run a page with no server behind it shows. Both are made by code, never by hand:
 // the real campaign (real-state.json, `npm run orbit:real`: the real models, their real answers and
 // costs) and the sample run (demo-state.json, `npm run orbit:sample`: the same code on recorded
@@ -487,6 +500,7 @@ export function normState(raw, { demo = false } = {}) {
     mission: String(pick(c, "mission") ?? ""),
     placeId: String(pick(c, "placeId", "place_id") ?? ""),
     killed: !!pick(c, "killed", "stopped") || !!s.killed,
+    notStarted: !!pick(c, "notStarted"), // a fresh install, held until the team starts it on the setup page
     maxCards: num(pick(c, "maxCards", "max_cards", "cap")),
     runnerAlive: pick(c, "runner.alive", "runnerAlive") ?? pick(s, "runner.alive") ?? null,
     runnerStatus: String(pick(c, "runner.status") ?? ""),

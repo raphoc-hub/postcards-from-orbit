@@ -1469,7 +1469,7 @@ function render() {
   $("#mode").className = isDemo || c.mock ? "" : "live";
   $("#mode").textContent = isDemo ? RUN.short : c.mock ? "rehearsal" : "live";
   $("#dot").className = `dot ${isDemo || (c.runnerAlive !== false && !c.killed && !["closed", "not started", ""].includes(c.status)) ? "on" : ""}`;
-  $("#runner").textContent = isDemo ? (RUN.id === "real" ? "recorded" : "not live") : c.killed ? "stopped by the team" : humanise(c.status) || "connected";
+  $("#runner").textContent = isDemo ? (RUN.id === "real" ? "recorded" : "not live") : c.notStarted ? "not started yet" : c.killed ? "stopped by the team" : humanise(c.status) || "connected";
   setNum("#cPlaces", n0(k.places));
   setNum("#cRoofs", n0(k.inspected));
   setNum("#cCards", n0(k.proposed));

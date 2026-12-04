@@ -5,7 +5,7 @@
 // page never holds the API key after it is sent: the field is emptied at once.
 // On the public copy (no server) it says how to run the system instead.
 import { $, esc, getToken, setToken } from "../common.js";
-import { adminCall, STATIC_COPY, nd, clock } from "./lib.js";
+import { adminCall, STATIC_COPY, nd, clock, liveLink } from "./lib.js";
 
 let status = null;
 let busy = false;
@@ -288,6 +288,7 @@ if (STATIC_COPY) {
   $("#live").hidden = true;
   $("#start").hidden = true;
   $("#next").textContent = "Public copy: nothing to set here";
+  liveLink($("#liveNote"), "The live system, with the agent and its box, set up by the team:");
 } else {
   await refresh();
   setInterval(() => !busy && document.visibilityState === "visible" && refresh(), 5000);

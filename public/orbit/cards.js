@@ -1,6 +1,6 @@
 // Gallery: every card with its status, and every roof that was skipped with the reason.
 import { $, esc } from "../common.js";
-import { getState, openStream, roofFigure, wireImages, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, cardGroup, humanise, treeBrief, FORCE_DEMO, cardPostmark, postmark, stamp, WAVES, keepRun, runLine, RUN, mountRunSwitch } from "./lib.js";
+import { getState, openStream, roofFigure, wireImages, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, cardGroup, humanise, treeBrief, FORCE_DEMO, cardPostmark, postmark, stamp, WAVES, keepRun, runLine, RUN, mountRunSwitch, liveLink } from "./lib.js";
 
 const FILTERS = [["all", "All"], ["proposed", "Waiting"], ["approved", "Approved"], ["exported", "Sent to print"], ["skipped", "Refused"]];
 let state = null, isDemo = false, filter = "all", shown = "";
@@ -66,7 +66,7 @@ async function refresh() {
     $("#mode").className = isDemo || state.campaign.mock ? "" : "live";
     $("#mode").textContent = isDemo ? `${RUN.short} · nothing was sent` : state.campaign.mock ? "rehearsal" : "live";
     $("#demobar").hidden = !isDemo;
-    if (isDemo) $("#demobar").textContent = runLine(got.why);
+    if (isDemo) liveLink(Object.assign($("#demobar"), { textContent: runLine(got.why) }));
     render();
     return got;
   } catch (err) {
