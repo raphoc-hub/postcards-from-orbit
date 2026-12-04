@@ -111,7 +111,7 @@ MOCK_LLM=1 npm run orbit -- --new     # terminal 2: a whole campaign, offline
 
 `npm run orbit:preflight` answers one question in plain words: is everything ready for the real run? It runs the tests, the offline evaluation and the live checks of the public data and of the 18 hand-labelled roofs (no model call), then says whether a key is there, without ever printing it. The last two lines rehearse a whole campaign offline, in two terminals (Ctrl+C stops each). The rehearsal replays the answers the public data services gave on 3 Dec 2026 (`src/orbit/snapshots/recorded/`, made by `npm run orbit:record`), so it runs the code of a real run on real buildings: three places scanned, 58 buildings read, 17 roofs looked at, 27 refusals, six cards, six visits. Only the models are stand-ins, and a rehearsal can never be exported for post. Step by step: [docs/orbit-runbook.md](docs/orbit-runbook.md).
 
-The clone is large (about 410 MB): the design pictures, the evidence and the presentation's media are in the history. The full-quality film is not (see below).
+The clone is large (about 420 MB to download, 830 MB on disk once checked out): the design pictures, the evidence and the presentation's media are in the history. The full-quality film is not (see below). `npm ci --omit=dev` then takes a few seconds.
 
 | Address | Screen |
 |---|---|
