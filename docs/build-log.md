@@ -365,3 +365,10 @@ The whole project was built with **Claude Code** (Claude Opus 5.5) as the coding
 - **Vercel's build then failed** (`f214c60`): it installs no package, and the new import reached `src/llm.js` and the Anthropic SDK through `visit-build.js`. The visit list, its id rule and its file names moved to `src/orbit/visit-list.js` (Node alone), shared by the server and the static build; a test now follows every import of `scripts/build-static.js` and fails on any package (it flags the failed version). A clean copy of the repository with no packages builds the whole static site.
 - **Verified:** 250/250 tests; both film copies render to 178 s with sound and no picture late (full 261 MB, light 44 MB).
 - **Re-exported:** the deck (sheet 4's notes now say the film is filmed on the real campaign), the four scripts, the Canva PowerPoint, the report (4 pages; "four generated shots"), and the static copy.
+
+## 4 Dec 2026, about 22:50: the submission sheet
+- **Asked:** "give me all the assets that I need to submit", then "make a pdf document with everything (links, video, link to the repo...everything)".
+- **The film got a link that plays.** GitHub's raw link only downloads the MP4 (`application/octet-stream`), so the static copy now serves the light film at `/film`, a page with a video player (same-origin media, as the security policy allows; tested). Checked live: 178 s, 1920 x 1080, plays.
+- **`presentation/submission/postcards-from-orbit-submission.pdf`**, 2 pages: the four deliverables with their links, the live system, the recorded copy and how to run your own, the pages worth opening, the real campaign's figures, evaluation in one line each, where each criterion is answered in the report and the deck, and every file in the repository. All 22 links checked live; they stay clickable in the PDF.
+- **251 tests** now said in the report, the deck (sheet 13) and the README (were 249); report re-rendered (4 pages), deck and scripts re-exported.
+
