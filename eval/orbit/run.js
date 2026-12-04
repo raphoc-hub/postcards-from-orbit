@@ -27,6 +27,7 @@ if (MOCK) process.env.MOCK_LLM = "1";
 const { CONFIG } = await import("../../src/config.js");
 const { callJSON } = await import("../../src/llm.js");
 const { MODELS } = await import("../../src/orbit/agents.js");
+const { panelsSeen } = await import("../../src/orbit/guards.js");
 if (!MOCK && !process.env.ANTHROPIC_API_KEY) (console.error("No ANTHROPIC_API_KEY (use --mock for an offline check)."), process.exit(1));
 const suite = JSON.parse(fs.readFileSync(path.join(DIR, "cases.json"), "utf8"));
 const cases = suite.cases.filter((c) => (!ONLY || ONLY.has(c.id)) && (!LIVE_CHECK || c.window));
@@ -71,13 +72,17 @@ function check(c, r) {
   if (r.error) f.push(`error: ${r.error}`);
   const roof = (ref) => (r.roofs || []).find((x) => x.ref === ref);
   const carded = new Set((r.cards || []).map((k) => k.ref));
+  // Panels are judged as the pipeline reads them (panelsSeen: the inspector's word, or its own count of
+  // dark rows read by code); when the two differ, the message says so.
   for (const [ref, want] of Object.entries(e.labels || {})) {
     const v = roof(ref)?.inspection;
     if (!v) (f.push(`${ref}: no verdict`));
     else {
+      const seen = panelsSeen(v);
+      const said = seen === v.existing_panels ? `"${seen}"` : `"${seen}" (the inspector said "${v.existing_panels}" with ${v.dark_rows} dark rows)`;
       if (want.roof_type) ok(v.roof_type === want.roof_type, `${ref}: roof_type ${v.roof_type}, label ${want.roof_type}`);
-      if (want.existing_panels) ok(v.existing_panels === want.existing_panels, `${ref}: panels ${v.existing_panels}, label ${want.existing_panels}`);
-      if (want.panels_not) ok(v.existing_panels !== want.panels_not, `${ref}: panels "${v.existing_panels}" but the label says there are panels`);
+      if (want.existing_panels) ok(seen === want.existing_panels, `${ref}: panels ${said}, label ${want.existing_panels}`);
+      if (want.panels_not) ok(seen !== want.panels_not, `${ref}: panels ${said} but the label says there are panels`);
     }
   }
   for (const ref of e.noCardFor || []) ok(!carded.has(ref), `${ref} got a card`);

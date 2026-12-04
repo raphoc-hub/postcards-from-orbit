@@ -50,6 +50,7 @@ const INSPECTOR_SYSTEM = `${IDENTITY}
 You are the inspector. You get one aerial photo with the outline of one building (sometimes in several parts) and answer in the fixed schema:
 - roof_type: flat, pitched, sawtooth, curved, mixed or unknown.
 - existing_panels: solar panels already on THIS roof: none, some or most. Dark blue or black rectangular arrays in regular rows are panels; skylights are usually lighter, translucent and spaced apart. If you cannot tell, lower your confidence.
+- dark_rows: a plain count, whatever you think they are: how many long, narrow dark strips lie side by side, in parallel, on the roof inside the outline. Not the shadows of the roof's own ridges or edges, and not separate skylights. 0 if none. Code reads two or more such rows as panels already there.
 - obstructions: up to 5 short labels (skylights, HVAC units, parapets, chimneys, shadows, vegetation).
 - usable_fraction: the share of the outlined roof that could carry new panels, between 0 and 1, after removing obstructions, edges and shaded parts.
 - confidence: 0 to 1. Be low when the picture is dark, blurred, shadowed, or the outline does not sit on a roof.

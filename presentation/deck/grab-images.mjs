@@ -19,6 +19,8 @@ const state = await (await fetch(`${BASE}/api/orbit/state`)).json();
 const byRef = (ref) => state.roofs.find((r) => r.ref === ref);
 
 // The aerial photos the inspector was shown: one roof that passed, two it skipped because panels already stand there.
+// Sheet 8 now shows img/tile-real-card.jpg instead of tile-passed: the photo the real inspector passed on 4 Dec 2026
+// (6883519CF4568S), copied once from that campaign's photo cache. It is not remade here.
 const tiles = { "tile-passed": "6886503CF4568F", "tile-panels-most": "6757217DF2765H", "tile-panels-all": "6883508CF4568S" };
 for (const [name, ref] of Object.entries(tiles)) {
   const r = byRef(ref);

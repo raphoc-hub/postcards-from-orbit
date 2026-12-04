@@ -1,6 +1,6 @@
 # Postcards from Orbit: runbook
 
-How to go from the offline rehearsal to the first run with real models, then to the evaluation and the demo. Checked on 3 Dec 2026.
+How to go from the offline rehearsal to the first run with real models, then to the evaluation and the demo. Checked on 4 Dec 2026, after the first real evaluation and the first real campaign.
 
 ## 1. Before the first real run (10 minutes)
 1. Open `.env` and paste the key after `ANTHROPIC_API_KEY=`. Only the person who holds the key does this.
@@ -12,7 +12,7 @@ How to go from the offline rehearsal to the first run with real models, then to 
 npm run orbit:preflight
 ```
 
-It runs the tests (215), the offline evaluation (17 of 17), the live check of the public data sources and of the 18 hand-labelled roofs, then reads the names of the settings in `.env`. Every line should say `ok`. Without the key its last line is "The one thing left: paste the key into .env"; with it, "Ready", followed by the two commands of sections 3 and 4. A line marked `check` is a setting to look at (a `MOCK_LLM` line left in `.env`, or regions other than Catalonia). `--offline` skips the live checks.
+It runs the tests (219), the offline evaluation (17 of 17), the live check of the public data sources and of the 18 hand-labelled roofs, then reads the names of the settings in `.env`. Every line should say `ok`. Without the key its last line is "The one thing left: paste the key into .env"; with it, "Ready", followed by the two commands of sections 3 and 4. A line marked `check` is a setting to look at (a `MOCK_LLM` line left in `.env`, or regions other than Catalonia). `--offline` skips the live checks.
 
 The same checks one by one, if a line fails: `npm test`, `npm run orbit:eval -- --mock`, `npm run orbit:smoke`, `npm run orbit:eval -- --live-check`.
 
@@ -29,7 +29,7 @@ The limits are enforced in code (`src/llm.js`), not by a prompt.
 | Kept back for the live demo | USD 1.00 | `RESERVE_USD` |
 | Per calendar day | USD 2.20 | `DAILY_BUDGET_USD` |
 
-A campaign is also capped at 4 area scans, 24 roof inspections and 12 cards, and it aims for a batch of three roofs before it estimates (`ORBIT_BATCH_AIM`). When a limit is reached the runner writes "budget stop" in the log and waits. What a real campaign costs is not known yet: no real run has been made. The projector shows the running cost and the cost per card.
+A campaign is also capped at 4 area scans, 24 roof inspections and 12 cards, and it aims for a batch of three roofs before it estimates (`ORBIT_BATCH_AIM`). When a limit is reached the runner writes "budget stop" in the log and waits. The first real campaign (4 Dec 2026) cost USD 0.14: 42 model calls, 24 roofs looked at, 1 card, most of it the explorer's (USD 0.13). The projector shows the running cost and the cost per card. A run of the real evaluation costs about USD 0.21; it meters each case in its own folder, so it does not count against these limits: keep the tally in `eval/ITERATIONS.md`.
 
 ## 3. The first real run
 Terminal 1, the screens:
@@ -67,6 +67,7 @@ npm run orbit:eval -- --label "iteration 1"
 - Results go to `eval/orbit/results/`. Write each failure, its cause and its fix in `eval/ITERATIONS.md`.
 - Re-run only what failed: `npm run orbit:eval -- --cases id1,id2 --label "iteration 2"`.
 - The key is shared with the class. Do not run the evaluation in a loop.
+- Done twice on 4 Dec 2026: 19 of 20, the miss fixed in code (the dark rows), then 20 of 20. USD 0.42 for both. See `eval/ITERATIONS.md`.
 
 ## 5. For the demo
 - **Public address.** The code on each card points to the app's address. Before making cards for real post, put a public https address in `PUBLIC_DASHBOARD_URL` and restart terminal 1. Without it the codes point to `localhost` and only work on this laptop.
@@ -92,6 +93,11 @@ MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal npm run orbit -- --new
 ## 5b. More regions (optional, not the tested path)
 `ORBIT_REGIONS=all` in `.env` opens fifteen Spanish regions (1,251 industrial areas on 3 Dec 2026). Leave it empty for the real run: the inspector has only been tested on Catalan photos. With it, run `npm run orbit:smoke` first: the first step takes about 4 minutes on an empty cache. The national photo service is sometimes slow; the app retries by itself.
 
+## 5c. The public link (a read-only copy anyone can open)
+The platform has a public copy: every screen on the sample run, with no server behind it. `node scripts/build-static.js` writes it to `dist/` (about 190 files, 18 MB): the Orbit screens, their fonts, the sample run of `?demo=1` and the two hand-prepared visits. Each page is marked as the public copy, so it shows the sample run straight away and says so in its banner. `vercel.json` maps the app's own addresses onto it (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`), sends the same Content-Security-Policy as the app's server, and asks search engines not to index it (the sample names industrial buildings by their public register address). `test/orbit-static.test.js` checks all of that with no network.
+
+On Vercel: import the GitHub repository; the build reads `vercel.json` (no framework, no install step) and redeploys on every push. Nothing of a real campaign is in the copy: `data/` stays on the laptop, and nothing can be approved, exported or sent from it. The real campaign, its desk and its visits are only on the laptop that runs it.
+
 ## 6. If something goes wrong
 | What you see | What it means | What to do |
 |---|---|---|
@@ -109,6 +115,9 @@ MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal npm run orbit -- --new
 | `export held: …` | No card could be exported | The desk lists each held card with its reason: no printable address, the owner opted out, or a rehearsal on real buildings |
 | A card stays "approved" after the others are "sent to print" | It is held | Same list on the desk |
 | The approval does nothing | Terminal 2 is not running | Start it again without `--new` |
+| The runner stopped mid-step (the laptop slept, the terminal or the app closed) | Nothing is lost: the campaign is in `data/orbit/` | `npm run orbit` without `--new` goes on where it stopped (done on 4 Dec 2026, mid-inspection) |
+| A roof is skipped with "The inspector counted N long dark rows side by side on this roof but said no panels" | The model said "none" but counted two or more rows; code reads rows like these as panels | Nothing. If the photo shows no panels, write it in `eval/ITERATIONS.md` |
+| Many roofs skipped as "low confidence" at 0.6 | The real inspector is cautious: on 4 Dec it set 9 of 24 roofs aside that way | Nothing. Do not lower `ORBIT_MIN_CONFIDENCE` for a run you will post without a new evaluation |
 | A roof is refused with "No room for whole blocks of panels" | Whole blocks, 1 m clear of every edge, could cover under 25% of its outline (a narrow canopy, a building in many small pieces) | Nothing: no model was called for it. The minimum is `ORBIT_MIN_PANEL_ROOM` |
 | A card counts a smaller share than the inspector judged | Whole blocks, clear of every edge and of every change in the number of floors, cover less | Nothing: the card and the owner's page say both figures |
 | The log says `The building parts of ... could not be read` | The register did not answer when the estimate asked where the roof changes height | The estimate went ahead without that knowledge. For a card you will post, run the campaign again later |

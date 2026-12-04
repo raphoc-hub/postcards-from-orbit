@@ -17,3 +17,6 @@ presentation/deck/export/sheets/
 # Canva's material, remade by export-canva.mjs and make-pptx.py: only the PowerPoint file is kept.
 presentation/deck/export/canva/*
 !presentation/deck/export/canva/Postcards from Orbit - Group 2.pptx
+# The static site for the public link, remade by scripts/build-static.js (Vercel builds it itself)
+dist/
+.vercel/

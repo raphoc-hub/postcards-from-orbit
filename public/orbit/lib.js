@@ -7,9 +7,13 @@ import { planForRoof, geoBlocks, planSentence } from "./panel-plan.js";
 import { treeSentence, treeShort } from "./tree-plan.js";
 
 const qs = new URLSearchParams(location.search);
-export const FORCE_DEMO = qs.has("demo") && qs.get("demo") !== "0";
+// The public copy of the platform (scripts/build-static.js, the Vercel link) marks its pages: no server
+// stands behind it, so the screens show the sample run without asking for one.
+// (Tests import this file under Node, where there is no document.)
+export const STATIC_COPY = typeof document !== "undefined" && !!document.querySelector('meta[name="orbit-copy"][content="static"]');
+export const FORCE_DEMO = STATIC_COPY || (qs.has("demo") && qs.get("demo") !== "0");
 // In a sample-data session the fixed links between the screens keep the flag, so one click never drops you into a live view.
-if (FORCE_DEMO) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"]')) a.href = `${a.getAttribute("href")}?demo=1`;
+if (FORCE_DEMO && !STATIC_COPY) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"]')) a.href = `${a.getAttribute("href")}?demo=1`;
 const DEMO_URL = new URL("./demo-state.json", import.meta.url);
 
 // What this page's Content-Security-Policy lets us load from other hosts, read once from the
@@ -522,7 +526,7 @@ export async function getState() {
     } catch {}
   }
   const d = await loadDemo();
-  return { demo: true, why: FORCE_DEMO ? "asked for with ?demo=1" : "the API did not answer", state: normState(d.state, { demo: true }) };
+  return { demo: true, why: STATIC_COPY ? "the public copy, with no server behind it" : FORCE_DEMO ? "asked for with ?demo=1" : "the API did not answer", state: normState(d.state, { demo: true }) };
 }
 export async function liveState() {
   return normState(await api("/api/orbit/state"));

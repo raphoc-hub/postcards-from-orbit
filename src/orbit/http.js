@@ -116,7 +116,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 // The screens load aerial photos straight from the two open photo services (ICGC for Catalonia, the
 // national PNOA service for the rest of Spain) and one public topology file from jsdelivr.
 // Only those three hosts are allowed; scripts stay same-origin.
-const APP_CSP = "default-src 'self'; img-src 'self' data: https://geoserveis.icgc.cat https://www.ign.es; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+export const APP_CSP = "default-src 'self'; img-src 'self' data: https://geoserveis.icgc.cat https://www.ign.es; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const CARD_CSP = "default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", ...headers });
@@ -186,6 +186,16 @@ const isAdmin = (req, token) => {
   return g.length === w.length && crypto.timingSafeEqual(g, w);
 };
 
+// The public log of the campaign on screen, from its first line on. The file also keeps the lines of
+// earlier campaigns (a rehearsal before the real run): a screen must never replay them as this campaign's.
+export function campaignEvents(events, campaign) {
+  if (!campaign?.id) return events;
+  const start = events.findLastIndex((e) => e.kind === "campaign" && e.ref === campaign.id);
+  if (start >= 0) return events.slice(start);
+  const since = Date.parse(campaign.createdAt || "");
+  return Number.isFinite(since) ? events.filter((e) => Date.parse(e.ts) >= since) : [];
+}
+
 // Server-sent events: the register's public log, {ts, actor, kind, summary, ref?}.
 function stream(req, res) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive", "x-accel-buffering": "no" });
@@ -194,7 +204,7 @@ function stream(req, res) {
   try {
     offset = fs.statSync(OFILES.events).size;
   } catch {}
-  for (const e of readJSONL(OFILES.events).slice(-80)) res.write(`data: ${shape(e)}\n\n`);
+  for (const e of campaignEvents(readJSONL(OFILES.events), view().campaign).slice(-80)) res.write(`data: ${shape(e)}\n\n`);
   const t = setInterval(() => {
     let size = 0;
     try {

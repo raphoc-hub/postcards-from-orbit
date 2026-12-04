@@ -10,6 +10,10 @@ export const RULES = Object.freeze({
   minAreaM2: num(process.env.ORBIT_MIN_AREA_M2, 500),
   maxAreaM2: num(process.env.ORBIT_MAX_AREA_M2, 60000), // above this the cadastre "building" is a whole site, not one roof
   minConfidence: num(process.env.ORBIT_MIN_CONFIDENCE, 0.7),
+  // Rows of panels are long dark strips side by side. The inspector counts such strips as a plain
+  // observation (dark_rows); from this many on, code reads them as panels already there, whatever
+  // word the inspector chose (the real evaluation of 4 Dec 2026 saw it count them and say "none").
+  minDarkRows: num(process.env.ORBIT_MIN_DARK_ROWS, 2),
   maxCardsPerCampaign: num(process.env.ORBIT_MAX_CARDS, 12),
   maxInspectionsPerCampaign: num(process.env.ORBIT_MAX_INSPECTIONS, 24),
   maxScansPerCampaign: num(process.env.ORBIT_MAX_SCANS, 4),
@@ -125,12 +129,13 @@ export const INSPECTION_SCHEMA = {
   properties: {
     roof_type: { type: "string", enum: ROOF_TYPES },
     existing_panels: { type: "string", enum: PANEL_LEVELS, description: "Solar panels already on THIS roof: none, some, or most of it" },
+    dark_rows: { type: "integer", description: "How many long, narrow dark strips lie side by side, in parallel, on the roof inside the outline, whatever they are. Not the shadows of the roof's own ridges or edges, not separate skylights. 0 if none." },
     obstructions: { type: "array", items: { type: "string" }, description: "Up to 5 short labels: skylights, HVAC units, parapets, shadows, vegetation..." },
     usable_fraction: { type: "number", description: "Share of the roof outline that could carry new panels, 0 to 1" },
     confidence: { type: "number", description: "0 to 1: how sure you are, low when the image is dark, blurred, shadowed or the outline does not match a roof" },
     reason: { type: "string", description: "One line explaining the verdict" },
   },
-  required: ["roof_type", "existing_panels", "obstructions", "usable_fraction", "confidence", "reason"],
+  required: ["roof_type", "existing_panels", "dark_rows", "obstructions", "usable_fraction", "confidence", "reason"],
   additionalProperties: false,
 };
 
@@ -141,9 +146,13 @@ export function normalizeVerdict(raw) {
   const confidence = Number(raw.confidence);
   if (!ROOF_TYPES.includes(raw.roof_type) || !PANEL_LEVELS.includes(raw.existing_panels) || !Number.isFinite(usable) || !Number.isFinite(confidence)) return null;
   if (usable < 0 || usable > 1 || confidence < 0 || confidence > 1) return null;
+  // Absent: not asked (the rehearsal's stand-in, answers stored before 4 Dec 2026). Present: a whole count.
+  const rows = raw.dark_rows === undefined || raw.dark_rows === null ? null : Number(raw.dark_rows);
+  if (rows !== null && !(Number.isInteger(rows) && rows >= 0 && rows <= 500)) return null;
   return {
     roof_type: raw.roof_type,
     existing_panels: raw.existing_panels,
+    dark_rows: rows,
     obstructions: (Array.isArray(raw.obstructions) ? raw.obstructions : []).slice(0, 5).map((o) => cleanText(o, 40)).filter(Boolean),
     usable_fraction: Math.round(usable * 100) / 100,
     confidence: Math.round(confidence * 100) / 100,
@@ -190,10 +199,19 @@ export function oneRoof(roof) {
   return { ok: false, code: "open_ground", reason: `The register lists only ${Math.round(c.share * 100)}% of this outline as built: about ${Math.round(c.openM2 || 0).toLocaleString("en-US")} m2 inside it is open ground. It is a site with yards, not one roof.` };
 }
 
+// Panels already on the roof, as the pipeline reads them: the inspector's word, unless it said
+// "none" while counting rows that are panels by the rule it was given (long dark strips side by side).
+export function panelsSeen(verdict) {
+  if (!verdict) return null;
+  if (verdict.existing_panels !== "none") return verdict.existing_panels;
+  return Number.isInteger(verdict.dark_rows) && verdict.dark_rows >= RULES.minDarkRows ? "some" : "none";
+}
+
 export function inspectionDecision(verdict) {
   const skip = (code, reason) => ({ ok: false, code, reason });
   if (!verdict) return skip("no_verdict", "The inspector gave no usable verdict.");
   if (verdict.existing_panels !== "none") return skip("already_solar", `The roof already carries panels (${verdict.existing_panels}).`);
+  if (panelsSeen(verdict) !== "none") return skip("already_solar", `The inspector counted ${verdict.dark_rows} long dark rows side by side on this roof but said no panels: rows like these are panels, so the roof already carries some.`);
   if (verdict.confidence < RULES.minConfidence) return skip("low_confidence", `Inspector confidence ${verdict.confidence} is under ${RULES.minConfidence}.`);
   if (verdict.usable_fraction < 0.05) return skip("no_usable_area", "Almost none of the roof is usable.");
   if (verdict.usable_fraction > 0.9) return skip("implausible", "A usable share above 90% is not plausible.");

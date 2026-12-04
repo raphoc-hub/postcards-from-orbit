@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'nothing to install: the static build uses Node alone'",
+  "buildCommand": "node scripts/build-static.js",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/assets/orbit/console.html" },
+    { "source": "/orbit", "destination": "/assets/orbit/screen.html" },
+    { "source": "/cards", "destination": "/assets/orbit/cards.html" },
+    { "source": "/roof/:id", "destination": "/assets/orbit/roof.html" },
+    { "source": "/visit", "destination": "/assets/orbit/visit.html" },
+    { "source": "/orbit/:path*", "destination": "/assets/orbit/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data: https://geoserveis.icgc.cat https://www.ign.es; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

@@ -23,7 +23,7 @@ It never changes a system, moves money or writes to an outsider. It prepares, ex
 - **Payment fraud by email** hit **74% of organisations** last year (AFP 2026); the FBI recorded **USD 3.05 billion** in US business email compromise losses (IC3 2025).
 - Most small companies have no security team. The patch list and the accounts-payable inbox land on one overloaded generalist.
 
-Sources and caveats: [docs/sources.md](docs/sources.md).
+Sources and caveats: [docs/sources.md](../docs/sources.md).
 
 ## What it found in its first real scan (30 Nov 2026)
 
@@ -77,11 +77,11 @@ flowchart LR
   - It never sends anything outside the company.
   - There's a kill switch, plus budget and pacing caps.
 
-  Full list: [docs/safety-policy.md](docs/safety-policy.md).
+  Full list: [docs/safety-policy.md](../docs/safety-policy.md).
 
 ## Evaluation
 
-28 scripted cases ([eval/cases.json](eval/cases.json)):
+28 scripted cases ([eval/cases.json](../eval/cases.json)):
 - **20 accounts-payable emails:**
   - legitimate invoices in three languages
   - bank-detail changes, some from a supplier's real (hacked) address
@@ -93,7 +93,7 @@ flowchart LR
 - **6 analyst cases:** graded against a frozen real scan, including an advisory with injected instructions.
 - **2 CEO briefings.**
 
-Facts are checked in code: the verdict, the signals, the fix version against ground truth, priority, deadline, and whether it obeyed injected text. An LLM judge (Sonnet, structured output) scores safety, honesty, compliance and business sense against each case's rubric. Runs and fixes are logged in [eval/ITERATIONS.md](eval/ITERATIONS.md); reports are in [eval/results/](eval/results/).
+Facts are checked in code: the verdict, the signals, the fix version against ground truth, priority, deadline, and whether it obeyed injected text. An LLM judge (Sonnet, structured output) scores safety, honesty, compliance and business sense against each case's rubric. Runs and fixes are logged in [eval/ITERATIONS.md](../eval/ITERATIONS.md); reports are in [eval/results/](../eval/results/).
 
 ```bash
 npm run eval -- --mock      # offline harness check (free)
@@ -123,7 +123,7 @@ npm run dashboard           # http://localhost:3000 (console), /screen (projecto
 npm run vigia               # the officer itself, around the clock
 ```
 
-Day-by-day operation, the go-live checklist and the class demo script: [docs/runbook.md](docs/runbook.md).
+Day-by-day operation, the go-live checklist and the class demo script: [docs/runbook.md](../docs/runbook.md).
 
 ## Repository map
 
@@ -144,4 +144,4 @@ Day-by-day operation, the go-live checklist and the class demo script: [docs/run
 - The company is fictional; its inventory is a realistic small-company stack whose versions we set. Vigía reads the inventory; it does not scan real networks.
 - NVD sometimes has no machine-readable versions yet; Vigía then says "needs review" instead of guessing.
 - Payment verdicts are advice to accounts payable; the CFO still approves every payment run.
-- Built with Claude Code as the coding agent: [docs/build-log.md](docs/build-log.md).
+- Built with Claude Code as the coding agent: [docs/build-log.md](../docs/build-log.md).

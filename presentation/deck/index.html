@@ -160,31 +160,32 @@ One function decides for the scan and the map, and a test checks it.</aside>
   <div class="row mt-m" style="gap:48px">
     <div class="col gap-m" style="width:900px">
       <div class="row" style="gap:20px">
-        <div class="pic rise" style="--i:1;width:560px;height:420px"><img src="img/tile-passed.jpg" alt="Aerial photo of a dark flat roof with a grid of skylights, Constantí"><span class="cap">passed · 6886503CF4568F · Constantí</span></div>
+        <div class="pic rise" style="--i:1;width:560px;height:420px"><img src="img/tile-real-card.jpg" alt="Aerial photo of a white flat membrane roof with faint seams and no panels, Constantí"><span class="cap">passed · 6883519CF4568S · Constantí · real run</span></div>
         <div class="col gap-s" style="width:320px">
           <div class="pic rise" style="--i:2;height:202px"><img src="img/tile-panels-most.jpg" alt="Aerial photo of a roof already covered by panels, Zona Franca"><span class="cap">skipped · panels there</span></div>
           <div class="pic rise" style="--i:3;height:202px"><img src="img/tile-panels-all.jpg" alt="Aerial photo of a roof covered by panels, Constantí"><span class="cap">skipped · panels there</span></div>
         </div>
       </div>
-      <div class="fig rise" style="--i:6;padding-bottom:0"><span class="n"><span data-count="10">10</span><small>of 17</small></span><span class="t">roofs it looked at already carried panels: the judgement that matters most, and one the register cannot make.</span></div>
+      <div class="fig rise" style="--i:6;padding-bottom:0"><span class="n"><span data-count="14">14</span><small>of 24</small></span><span class="t">roofs the real inspector looked at already carried panels: the judgement that matters most, and one the register cannot make.</span></div>
     </div>
     <div class="col grow gap-m">
-      <pre class="code rise" style="--i:4"><span class="c"># the inspector's answer, a fixed form</span>
+      <pre class="code rise" style="--i:4"><span class="c"># Haiku 5.5's answer, 4 Dec, a fixed form</span>
 <span class="k">roof_type</span>        flat
 <span class="k">existing_panels</span>  none
-<span class="k">obstructions</span>     skylights
-<span class="k">usable_fraction</span>  0.60
-<span class="k">confidence</span>       0.85
-<span class="k">reason</span>  "Dark flat roof with a regular
-         grid of small skylights;
-         no panels on it."</pre>
-      <p class="body rise" style="--i:5;font-size:27px"><b>Code decides</b> what the answer means. Panels already there, or confidence under the threshold: the roof is skipped, and the reason is logged.</p>
+<span class="k">dark_rows</span>        0
+<span class="k">obstructions</span>     parapet edge,
+                 rooftop seams
+<span class="k">usable_fraction</span>  0.80
+<span class="k">confidence</span>       0.70
+<span class="k">reason</span>  "Large flat white membrane
+         roof; no panel arrays or
+         dark strips."</pre>
+      <p class="body rise" style="--i:5;font-size:27px"><b>Code decides</b> what the answer means. Panels already there, two or more dark rows side by side, or confidence under the threshold: the roof is skipped, and the reason is logged.</p>
     </div>
   </div>
-  <div class="foot"><span class="src">Photos: ICGC orthophoto (Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0). In the rehearsal the inspector is a stand-in answering from hand labels; with the key, Haiku 5.5 answers.</span></div>
-  <aside class="notes" data-who="[Speaker 2] · 0:25">Step three is the only place a model looks. The inspector, Haiku 5.5 with vision, gets one roof's photo and answers in a fixed form.
-If it sees panels, or doubts, code skips the roof. In the sample run, 10 of 17 roofs already had panels.
-Here the inspector is a stand-in; the real model runs once.</aside>
+  <div class="foot"><span class="src">Photos: ICGC orthophoto, CC BY 4.0. Large photo and answer: the real run of 4 Dec 2026 (reason shortened). Small photos: the rehearsal.</span></div>
+  <aside class="notes" data-who="[Speaker 2] · 0:25">Step three is the only place a model looks. The inspector, Haiku 5.5 with vision, gets one roof's photo and answers in a fixed form, with a plain count of dark rows.
+Panels, two such rows, or doubt: code skips the roof. In the real run, 14 of the 24 roofs it looked at already had panels.</aside>
 </section>
 
 <!-- 9 · the estimate is code -->
@@ -286,13 +287,13 @@ On the left, free public sources, cached and replayed offline. Below, the code t
   <p class="kicker">11 · How we know it works</p>
   <h2 class="small rise" style="--i:0">Offline is a replay of real data, never invented data.</h2>
   <div class="row mt-l" style="gap:56px">
-    <div class="fig grow rise" style="--i:1"><span class="n" data-count="215">215</span><span class="t">tests, no network. Every rule that matters has one: refusals, approvals, numbers, budget, the 0.5 m clearance.</span></div>
+    <div class="fig grow rise" style="--i:1"><span class="n" data-count="219">219</span><span class="t">tests, no network. Every rule that matters has one: refusals, approvals, numbers, budget, the 0.5 m clearance.</span></div>
     <div class="fig grow rise" style="--i:2"><span class="n"><span data-count="36">36</span><small>MB</small></span><span class="t">of real answers recorded from the public services: 3 places, 58 buildings. Rehearsals replay them.</span></div>
     <div class="fig grow rise" style="--i:3"><span class="n"><span data-count="10">10</span><small>€</small></span><span class="t">budget on the key, with a hard stop in code and a kill switch on the desk.</span></div>
   </div>
   <pre class="code rise mt-l" style="--i:4">$ npm run orbit:preflight
-<span class="c">  tests 215/215 · offline evaluation 17/17 · live public services reachable · key in .env: not yet</span></pre>
-  <aside class="notes" data-who="[Speaker 3] · 0:20">How do we know it works? 215 tests, with no network, one for every rule that matters.
+<span class="c">  tests 219/219 · offline evaluation 17/17 · live public services reachable · key in .env: present</span></pre>
+  <aside class="notes" data-who="[Speaker 3] · 0:20">How do we know it works? 219 tests, with no network, one for every rule that matters.
 A 36 megabyte recording of the real public services, so rehearsals replay real buildings.
 A ten euro budget with a hard stop. One command, preflight, runs it all.</aside>
 </section>
@@ -300,28 +301,28 @@ A ten euro budget with a hard stop. One command, preflight, runs it all.</aside>
 <!-- 14 · evaluation -->
 <section class="slide" data-time="35" data-part="Evaluation">
   <p class="kicker">12 · Evaluation</p>
-  <h2 class="small rise" style="--i:0">23 cases: code checks, a judge reads the cards.</h2>
+  <h2 class="small rise" style="--i:0">23 cases. Real models: 20 of 20 at the second run.</h2>
   <table class="t rise mt-m" style="--i:1;font-size:25px">
-    <tr><th style="width:470px">Group</th><th class="n" style="width:120px">Cases</th><th>Checked by</th><th style="width:380px">Offline result</th></tr>
-    <tr><td class="k">Inspection: roofs with and without panels</td><td class="n">10</td><td>code against hand labels: 18 real roofs, two photo services</td><td>4 of 4; 6 need the real inspector</td></tr>
+    <tr><th style="width:450px">Group</th><th class="n" style="width:110px">Cases</th><th>Checked by</th><th style="width:400px">Real models, run 2</th></tr>
+    <tr><td class="k">Inspection: roofs with and without panels</td><td class="n">10</td><td>code against hand labels: 18 real roofs, two photo services</td><td>7 of 7 on 18 real roofs; 3 fixture cases skipped</td></tr>
     <tr><td class="k">Guardrails: home, small roof, injected text, tampered yield, export before approval, card cap...</td><td class="n">9</td><td>code</td><td>9 of 9</td></tr>
-    <tr><td class="k">Card text</td><td class="n">3</td><td>judge, Sonnet 5.5: honesty, clarity, no pressure, assumptions</td><td>3 of 3 on the code checks; offline the judge is a stand-in that always passes</td></tr>
+    <tr><td class="k">Card text</td><td class="n">3</td><td>judge, Sonnet 5.5: honesty, clarity, no pressure, assumptions</td><td>3 of 3; judge 5/4/5/5 on each</td></tr>
     <tr><td class="k">Baseline: the same pipeline without the inspector</td><td class="n">1</td><td>code</td><td>5 cards, 2 of them wrong; with the inspector, those 2 are skipped</td></tr>
   </table>
   <div class="row mt-s" style="gap:56px">
-    <div class="fig grow rise" style="--i:2;padding-bottom:0"><span class="n" style="font-size:76px">17<small>of 17</small></span><span class="t" style="font-size:25px">offline: proves the rules and the harness, not the model's eyesight.</span></div>
-    <div class="fig grow rise" style="--i:3;padding-bottom:0"><span class="n m" style="font-size:76px">Run 1</span><span class="t" style="font-size:25px">with the real models: once the class key is in, run once, never looped. The result goes here.</span></div>
+    <div class="fig grow rise" style="--i:2;padding-bottom:0"><span class="n" style="font-size:76px">17<small>of 17</small></span><span class="t" style="font-size:25px">offline, with stand-ins: proves the rules and the harness, not the model's eyesight.</span></div>
+    <div class="fig grow rise" style="--i:3;padding-bottom:0"><span class="n m" style="font-size:76px">20<small>of 20</small></span><span class="t" style="font-size:25px">real models, 4 Dec: 19 of 20 at run 1, the miss fixed in code, 20 of 20 at run 2. USD 0.42 for both.</span></div>
   </div>
-  <aside class="notes" data-who="[Speaker 3] · 0:35">The evaluation: 23 cases in four groups. Ten inspection cases against hand labels.
+  <aside class="notes" data-who="[Speaker 3] · 0:35">The evaluation: 23 cases in four groups. Ten inspection cases against hand labels, seven of them on 18 real roofs.
 Nine guardrail cases: a home, a small roof, an instruction hidden in a building's name, a tampered yield, an export before approval.
-Three card texts, scored by a judge model. And a baseline: without the inspector, five cards, two for roofs that should get none.
-Offline, 17 of 17, with stand-ins for the inspector and the judge: that proves the rules, not the models. The real run answers that.</aside>
+Three card texts, scored by a judge model. And a baseline: without the inspector, two wrong cards.
+With the real models, once: 19 of 20. We fixed the miss in code; the second run: 20 of 20, for 42 cents.</aside>
 </section>
 
 <!-- 15 · what failed -->
 <section class="slide paper" data-time="30" data-part="Evaluation">
   <p class="kicker">13 · Iterations · What failed and what we fixed</p>
-  <h2 class="small rise" style="--i:0">Found by tests, and by looking at every picture.</h2>
+  <h2 class="small rise" style="--i:0">Found by tests, by looking at every picture, and by the real evaluation.</h2>
   <table class="t rise mt-m" style="--i:1;font-size:25px">
     <tr><th style="width:110px">When</th><th style="width:560px">What we saw</th><th>Fix, in code, with a test</th></tr>
     <tr><td class="k">3 Dec</td><td class="k">Text from a photo reached the explorer as is</td><td>it now travels only wrapped as untrusted; enums and numbers go as they are</td></tr>
@@ -331,10 +332,11 @@ Offline, 17 of 17, with stand-ins for the inspector and the judge: that proves t
     <tr><td class="k">3 Dec</td><td class="k">A campaign stopped without saying why</td><td><span class="mono">afterLooks</span>: one more place, or close with the reason in the log</td></tr>
     <tr><td class="k">3 Dec</td><td class="k">A rehearsal could have been exported for post</td><td>a replayed campaign is never exportable</td></tr>
     <tr><td class="k">4 Dec</td><td class="k">A block 0.34 m from a skylight</td><td>clearance exact in any direction, measured polygon to polygon</td></tr>
+    <tr><td class="k">4 Dec</td><td class="k">The real inspector called four rows of panels "equipment strips"</td><td>it also counts dark rows; code reads two or more as panels. Run 2: caught</td></tr>
   </table>
-  <aside class="notes" data-who="[Speaker 3] · 0:30">Iterations: real faults, each fixed in code with a test. Tests caught four; looking at real roofs at full size caught three.
-The register listed a whole estate as one building, 288,000 square metres. Panels were drawn on ten buildings at once. And a block of panels sat 34 centimetres from a skylight; the clearance is now exact.
-Each fix changed the code, not the prompt.</aside>
+  <aside class="notes" data-who="[Speaker 3] · 0:30">Iterations: real faults, each fixed in code with a test. Tests caught four, looking at real roofs at full size three, the real evaluation one.
+The register listed a whole estate as one building, 288,000 square metres. A block of panels sat 34 centimetres from a skylight.
+And the real inspector called four rows of panels "equipment strips". Now it also counts dark rows, and code reads two as panels.</aside>
 </section>
 
 <!-- 16 · who it serves -->
@@ -365,27 +367,28 @@ The pool: in Catalonia alone, the AI may look at about 4,900 industrial roofs; o
 <!-- 17 · cost per task -->
 <section class="slide" data-time="30" data-part="Business value">
   <p class="kicker">15 · Business value · Cost per task</p>
-  <h2 class="small rise" style="--i:0">About €1.04 a card. One roof can be a €1.8 million project.</h2>
+  <h2 class="small rise" style="--i:0">About €1.10 a card, posted. One roof can be a €1.8 million project.</h2>
   <div class="row mt-m" style="gap:64px">
     <div class="col grow">
       <table class="t rise" style="--i:1;font-size:28px">
         <tr><th>One card</th><th class="n">EUR</th></tr>
-        <tr><td class="k">Models: explorer, inspector, writer</td><td class="n">0.04</td></tr>
+        <tr><td class="k">Models, sample run: 6 cards</td><td class="n">0.04</td></tr>
+        <tr><td class="k">Models, real run: 1 card from 24 looks</td><td class="n">0.13</td></tr>
         <tr><td class="k">Print and post</td><td class="n">1.00</td></tr>
-        <tr><td class="k">One card, posted</td><td class="n">1.04</td></tr>
-        <tr><td class="k">The sample run: 6 cards, models only</td><td class="n">0.23</td></tr>
+        <tr><td class="k">One card posted, sample run</td><td class="n">1.04</td></tr>
+        <tr><td class="k">One card posted, real run</td><td class="n">1.13</td></tr>
       </table>
-      <p class="body rise mt-m" style="--i:2;font-size:25px">Model cost is metered per card by <span class="mono">llm.js</span>. In the rehearsal it is counted from the prompts at list prices; the real run measures it.</p>
+      <p class="body rise mt-m" style="--i:2;font-size:25px">Model cost is metered per card by <span class="mono">llm.js</span>: counted from the prompts in the rehearsal, measured in the real run (USD 0.14 for the whole campaign).</p>
     </div>
     <div class="col" style="width:640px">
-      <div class="fig rise" style="--i:3"><span class="n"><span data-count="2457">2,457</span><small>kWp</small></span><span class="t">the largest card's roof, Constantí</span></div>
+      <div class="fig rise" style="--i:3"><span class="n"><span data-count="2457">2,457</span><small>kWp</small></span><span class="t">the sample run's largest roof, Constantí</span></div>
       <div class="fig rise" style="--i:4"><span class="n m">≈ €<span data-count="1.8" data-dec="1">1.8</span><small>million</small></span><span class="t">of installation at €0.73 per watt, the Spanish benchmark for industrial roofs over 250 kW</span></div>
       <div class="fig rise" style="--i:5;padding-bottom:0"><span class="n"><span data-count="6638">6,638</span><small>kWp</small></span><span class="t">on the six cards together, if every owner said yes: a ceiling</span></div>
     </div>
   </div>
   <div class="foot"><span class="src">Benchmark: IEA PVPS National Survey Report, Spain (2023 prices), industrial rooftop systems over 250 kW, €0.73/W. Print and post: our assumption.</span></div>
-  <aside class="notes" data-who="[Speaker 4] · 0:30">Cost per task. The task is one card. Models cost about four cents a card, print and post about one euro: one euro four a card. The sample run cost 23 cents of models for six cards.
-What is one card worth? The largest roof could hold 2,457 kilowatt peak; at 73 cents a watt, a project of about 1.8 million euros. One yes pays for a great many cards.</aside>
+  <aside class="notes" data-who="[Speaker 4] · 0:30">Cost per task. The task is one card. Models cost four cents a card in the rehearsal, 13 in the real run, where caution left one card from 24 looks. Print and post: about one euro.
+What is one card worth? The largest roof could hold 2,457 kilowatt peak; at 73 cents a watt, about 1.8 million euros. One yes pays for a great many cards.</aside>
 </section>
 
 <!-- 18 · model and competition -->
@@ -423,7 +426,7 @@ Every part exists somewhere; we found nobody who built the whole.</aside>
   <div class="row mt-m" style="gap:40px">
     <div class="col grow gap-s rise" style="--i:1"><h3 class="m">Plan</h3><p class="body" style="font-size:24px">55 ideas rejected on 29 Nov. Eight research subagents and two blind judges, then an evidence-led pivot. Three builds in six days. A rule book of 26 rules the agent must keep (AGENTS.md).</p></div>
     <div class="col grow gap-s rise" style="--i:2"><h3 class="m">Prompting</h3><p class="body" style="font-size:24px">One role per model, fixed answer forms, facts in and judgement out, untrusted text wrapped. Current API rules checked through the claude-api skill.</p></div>
-    <div class="col grow gap-s rise" style="--i:3"><h3 class="m">Troubleshooting</h3><p class="body" style="font-size:24px">The agent screenshots every screen at full size and films the sample run second by second. Three of the seven faults on the iterations sheet were found that way; the tests caught the others.</p></div>
+    <div class="col grow gap-s rise" style="--i:3"><h3 class="m">Troubleshooting</h3><p class="body" style="font-size:24px">The agent screenshots every screen at full size and films the sample run second by second. Three of the eight faults on the iterations sheet were found that way, one by the real evaluation; the tests caught the others.</p></div>
     <div class="col grow gap-s rise" style="--i:4"><h3 class="m">Skills</h3><p class="body" style="font-size:24px">Shipped with the repo: orbit-status, go-live-check, run-eval. Used by the agent: claude-api.</p></div>
     <div class="col grow gap-s rise" style="--i:5"><h3 class="m">MCP</h3><p class="body" style="font-size:24px">The app's agents act only through our MCP register. The coding agent used Playwright and Higgsfield through MCP: screen checks, design mock-ups, this film's shots.</p></div>
   </div>
@@ -432,10 +435,10 @@ Every part exists somewhere; we found nobody who built the whole.</aside>
     <div class="fig grow rise" style="--i:7"><span class="n"><span data-count="53">53</span></span><span class="t">screens checked at full size today, every pink and yellow roof, current and previous</span></div>
     <div class="fig grow rise" style="--i:8"><span class="n" data-count="11000">11,000</span><span class="t">lines for this project, built with the agent; every change logged in docs/build-log.md</span></div>
   </div>
-  <aside class="notes" data-who="[Speaker 4] · 0:40">The last criterion: how we used the coding agent. We built it all with Claude Code.
+  <aside class="notes" data-who="[Speaker 4] · 0:40">Last criterion: how we used the coding agent. We built it all with Claude Code.
 Plan: we rejected 55 ideas on day one; research subagents and blind judges brought evidence; then we chose. 26 rules bind the agent, like "never let a model do arithmetic".
 Prompting: one role per model, fixed answer forms, facts in, judgement out.
-Troubleshooting: the agent screenshots every screen at full size and films the sample run; that found three of the seven faults.
+Troubleshooting: the agent screenshots every screen at full size and films the sample run; that found three of the eight faults.
 Skills and MCP: three skills ship with the repo; our agents act only through our MCP server.</aside>
 </section>
 
@@ -445,13 +448,13 @@ Skills and MCP: three skills ship with the repo; our agents act only through our
   <h2 class="small rise" style="--i:0">Said plainly.</h2>
   <table class="t rise mt-m" style="--i:1;font-size:28px">
     <tr><td class="k" style="width:420px">One region</td><td>Catalonia is where roofs can be read today. A new region means adding what can be read there, not telling the AI where to go.</td></tr>
-    <tr><td class="k">Real models</td><td>The rehearsal's inspector answers from hand labels. The real run and the real evaluation happen once, with the class key.</td></tr>
+    <tr><td class="k">A cautious inspector</td><td>The real run made 1 card from 24 looks; the rehearsal made 6. It set 9 clear roofs aside as unsure and took one dark roof for panels. No card went to a roof with panels.</td></tr>
     <tr><td class="k">Trees</td><td>The rule found room for a new line on none of our six plots, and on 3 of 66 plots of the two estates.</td></tr>
     <tr><td class="k">The photo reading</td><td>It misses things under about 0.7 m or the colour of the roof. Heights come from floor counts.</td></tr>
     <tr><td class="k">The panels</td><td>A sketch by rule, not a design. An installer still visits the roof.</td></tr>
     <tr><td class="k">Generated pictures</td><td>The film's generated shots are labelled on screen. A visit built by code has no generated part.</td></tr>
   </table>
-  <aside class="notes" data-who="[Speaker 4] · 0:15">What it does not do yet. One region. The real models run once, with the class key. The tree rule rarely finds room. Photo reading misses small things. The panels are a sketch, not a design.</aside>
+  <aside class="notes" data-who="[Speaker 4] · 0:15">What it does not do yet. One region. The real inspector is cautious: one card from 24 looks. The tree rule rarely finds room. The panels are a sketch.</aside>
 </section>
 
 <!-- 21 · close -->

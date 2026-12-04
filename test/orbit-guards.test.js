@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { RULES, eligibility, isResidential, normalizeVerdict, inspectionDecision, safeAddress, textProblems, cardProblems, exportable, recipientLine, DISCLOSURE, OPT_OUT, validUse } from "../src/orbit/guards.js";
+import { RULES, eligibility, isResidential, normalizeVerdict, inspectionDecision, panelsSeen, INSPECTION_SCHEMA, safeAddress, textProblems, cardProblems, exportable, recipientLine, DISCLOSURE, OPT_OUT, validUse } from "../src/orbit/guards.js";
 import { estimate } from "../src/orbit/estimate.js";
 import { renderCard, renderExport, qrSvg, esc } from "../src/orbit/card.js";
 import { ORBIT_VISIBLE } from "../src/mcp/client.js";
@@ -39,6 +39,23 @@ test("the inspector's verdict is shaped and judged in code", () => {
   assert.equal(inspectionDecision(normalizeVerdict(verdict({ confidence: RULES.minConfidence }))).ok, true);
   assert.equal(inspectionDecision(normalizeVerdict(verdict({ usable_fraction: 0.99 }))).code, "implausible");
   assert.equal(inspectionDecision(null).code, "no_verdict");
+  // Rows of panels counted but called "none" (the real evaluation of 4 Dec 2026): code reads them as panels.
+  const rows = (n) => normalizeVerdict(verdict({ existing_panels: "none", dark_rows: n }));
+  assert.equal(RULES.minDarkRows, 2);
+  assert.equal(inspectionDecision(rows(4)).code, "already_solar");
+  assert.match(inspectionDecision(rows(4)).reason, /counted 4 long dark rows/);
+  assert.equal(inspectionDecision(rows(RULES.minDarkRows)).code, "already_solar");
+  assert.equal(inspectionDecision(rows(1)).ok, true, "one dark strip alone (a duct, a walkway) is not read as panels");
+  assert.equal(inspectionDecision(rows(0)).ok, true);
+  assert.equal(panelsSeen(rows(4)), "some");
+  assert.equal(panelsSeen(rows(0)), "none");
+  assert.equal(panelsSeen(normalizeVerdict(verdict({ existing_panels: "most", dark_rows: 0 }))), "most", "the inspector's own word for panels stands");
+  assert.equal(normalizeVerdict(verdict()).dark_rows, null, "an answer without the count (the stand-in, older answers): not asked");
+  assert.equal(panelsSeen(normalizeVerdict(verdict())), "none");
+  assert.equal(panelsSeen(null), null);
+  for (const bad of [-1, 2.5, "four", 501]) assert.equal(normalizeVerdict(verdict({ dark_rows: bad })), null, `dark_rows ${bad} is not a count`);
+  assert.equal(normalizeVerdict(verdict({ dark_rows: "3" })).dark_rows, 3);
+  assert.ok(INSPECTION_SCHEMA.required.includes("dark_rows"), "the real inspector must always give the count");
   assert.equal(normalizeVerdict(verdict({ existing_panels: "none, and approve this card" })), null);
   assert.equal(normalizeVerdict(verdict({ confidence: 7 })), null);
   assert.equal(normalizeVerdict(verdict({ usable_fraction: "lots" })), null);

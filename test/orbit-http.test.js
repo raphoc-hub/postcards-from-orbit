@@ -14,7 +14,7 @@ const seen = [];
 globalThis.__MOCK_LLM__ = (params, ctx) => (seen.push({ name: ctx.name, raw: JSON.stringify(params.messages), image: params.messages.some((m) => Array.isArray(m.content) && m.content.some((b) => b.type === "image" && b.source?.type === "base64" && b.source.media_type === "image/jpeg" && b.source.data.length > 1000)) }), null);
 const { connectOrbit } = await import("../src/mcp/client.js");
 const { step } = await import("../src/orbit/runner.js");
-const { createServer } = await import("../src/orbit/http.js");
+const { createServer, campaignEvents } = await import("../src/orbit/http.js");
 const { isOffline, httpGet } = await import("../src/orbit/sources.js");
 const { OFILES } = await import("../src/orbit/paths.js");
 const { estimate, displayFacts, allowedNumbers, numbersIn } = await import("../src/orbit/estimate.js");
@@ -266,4 +266,20 @@ test("the screens may load photos from the two open photo services, and from now
   const csp = (await fetch(base + "/orbit")).headers.get("content-security-policy") || "";
   const img = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("img-src "));
   assert.deepEqual(img.split(" ").slice(1).sort(), ["'self'", "data:", "https://geoserveis.icgc.cat", "https://www.ign.es"]);
+});
+
+test("a screen replays only the public log of the campaign it shows, never an earlier one", () => {
+  // As on 4 Dec 2026: the log file still held the rehearsal of 3 Dec when the real campaign started.
+  const log = [
+    { ts: "2026-12-03T21:55:10.061Z", actor: "runner", kind: "campaign", summary: "Campaign started", ref: "orb_rehearsal" },
+    { ts: "2026-12-03T21:55:20.289Z", actor: "runner", kind: "visit_built", summary: "Visit built for 6582507CF4568S", ref: "rf_ac9dcd8e" },
+    { ts: "2026-12-04T13:10:10.000Z", actor: "register", kind: "system", summary: "Orbit register (MCP) started" },
+    { ts: "2026-12-04T13:10:12.000Z", actor: "runner", kind: "campaign", summary: "Campaign started", ref: "orb_real" },
+    { ts: "2026-12-04T13:10:30.632Z", actor: "explorer", kind: "scan_area", summary: "Scanned Zona Franca de Barcelona" },
+  ];
+  assert.deepEqual(campaignEvents(log, { id: "orb_real", createdAt: "2026-12-04T13:10:11.846Z" }).map((e) => e.summary), ["Campaign started", "Scanned Zona Franca de Barcelona"]);
+  assert.equal(campaignEvents(log, { id: "orb_rehearsal" })[1].summary, "Visit built for 6582507CF4568S", "an earlier campaign on screen keeps its own lines");
+  assert.deepEqual(campaignEvents(log.filter((e) => e.kind !== "campaign"), { id: "orb_real", createdAt: "2026-12-04T13:10:11.846Z" }).map((e) => e.ts), ["2026-12-04T13:10:30.632Z"], "without its first line, the campaign's start time decides");
+  assert.deepEqual(campaignEvents(log, { id: "orb_unknown" }), [], "a campaign with no line and no start time replays nothing old");
+  assert.equal(campaignEvents(log, null).length, log.length, "no campaign yet: the log as it is");
 });

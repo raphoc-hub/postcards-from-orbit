@@ -29,7 +29,8 @@
     "orbit:inventory": "ORBIT_OFFLINE=0 node scripts/orbit-inventory.js",
     "orbit:smoke": "ORBIT_OFFLINE=0 node src/orbit/sources.js smoke",
     "orbit:visit": "ORBIT_OFFLINE=0 node --env-file-if-exists=.env scripts/build-visit.js",
-    "orbit:snapshot-estates": "ORBIT_OFFLINE=0 node scripts/snapshot-estates.js"
+    "orbit:snapshot-estates": "ORBIT_OFFLINE=0 node scripts/snapshot-estates.js",
+    "orbit:static": "node scripts/build-static.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

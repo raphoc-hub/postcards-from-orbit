@@ -12,6 +12,7 @@ The final project is **Postcards from Orbit**: nobody tells the AI where to look
 - `npm run orbit:record`: one rehearsal on the live public services, recorded into `src/orbit/snapshots/recorded/` so that offline rehearsals replay real buildings. After it, look at the new photos and fill `looks.json` (the stand-in inspector answers from it and from nothing else), then run `npm run orbit:sample`.
 - `npm run orbit:sample`: remake the sample run of `?demo=1` (`public/orbit/demo-state.json`) from the recording. Never edit that file by hand, and never print it whole: it is one line of 237 KB.
 - `npm run orbit:inventory`: read every building of every industrial area from the public register into `public/orbit/inventory/` (one file an area, plus `index.json`). Code only, no model, no key; about an hour for Catalonia, and it goes on where it stopped. Never edit those files by hand. `--only <ids>` reads some areas, `--again` reads them afresh.
+- `npm run orbit:static`: the public, read-only copy of every screen on the sample run, in `dist/` (what Vercel deploys, through `vercel.json`). It has no server behind it and holds nothing of a real campaign.
 - `/orbit?demo=1&at=<lat>,<lon>,<height>` opens the projector over a place with the viewer holding the camera (height in degrees of latitude: 0.026 frames an industrial area). For checks and screenshots.
 - Operating guide: `docs/orbit-runbook.md`.
 
@@ -41,4 +42,5 @@ The final project is **Postcards from Orbit**: nobody tells the AI where to look
 - **A class name is checked against every page.** `system.css` and `orbit.css` are loaded by the projector, the gallery, the desk and the owner's page, and `sheet`, `gallery`, `desk`, `roofpage`, `projector`, `visit` are body classes. After any change to those files, open all of them (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`, each with `?demo=1`).
 - **The finished sample run waits for the viewer.** `runDemo` starts again only when `hold()` says no; the projector holds while the viewer has the camera.
 - Numbers in lines the app writes go through `count()` in `src/orbit/guards.js` ("1 card", "6 cards"); never write "(s)".
+- **The public link shows the sample run and nothing else.** Never copy `data/`, a real campaign or a visit built by code into `scripts/build-static.js`, and keep the policy in `vercel.json` equal to `APP_CSP` in `src/orbit/http.js` (`test/orbit-static.test.js` compares them). A new page or file the screens load must land in the copy: the same test lists every file a page asks for.
 - Keep `docs/build-log.md` and `eval/ITERATIONS.md` current when you fix something real.
