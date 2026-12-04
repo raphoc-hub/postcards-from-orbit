@@ -48,6 +48,10 @@ test("the public link: every address of the app lands on a file of the static co
   assert.equal(dest["/setup"], "/assets/orbit/setup.html");
   for (const r of vercel.rewrites) if (!r.destination.includes(":")) assert.ok(inOut(r.destination), `${r.source} -> ${r.destination}: no such file`);
   assert.ok(inOut("/assets/orbit/screen.js"), "/orbit/:path* has files to land on");
+  // The demo film plays in a browser at /film, from the copy itself (the security policy allows only its own media).
+  assert.equal(dest["/film"], "/film/index.html");
+  assert.match(fs.readFileSync(path.join(OUT, "film", "index.html"), "utf8"), /<video[^>]+src="\/film\/postcards-from-orbit-film\.mp4"/);
+  assert.equal(fs.statSync(path.join(OUT, "film", "postcards-from-orbit-film.mp4")).size, fs.statSync(path.join(ROOT, "presentation", "media", "postcards-from-orbit-film-light.mp4")).size);
 });
 
 test("the public link: every file the pages and their scripts load is in the copy", () => {

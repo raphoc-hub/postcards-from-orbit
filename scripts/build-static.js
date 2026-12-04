@@ -58,6 +58,34 @@ for (const s of sites.filter((s) => s.auto && validVisitId(s.id))) {
 const held = new Set(recorded.flatMap((s) => (s.roofs || []).map((r) => r.id)));
 fs.writeFileSync(indexFile, JSON.stringify({ ...shipped, sites, pages: [...new Set(sites.map((s) => s.roofId).filter((id) => id && held.has(id)))] }));
 
+// The demo film, to watch in a browser at /film (the light copy, already in the repository; the full one stays
+// on the presenting laptop). Same-origin video only, as the security policy allows.
+const FILM = path.join(ROOT, "presentation", "media", "postcards-from-orbit-film-light.mp4");
+if (fs.existsSync(FILM)) {
+  fs.mkdirSync(path.join(OUT, "film"), { recursive: true });
+  fs.copyFileSync(FILM, path.join(OUT, "film", "postcards-from-orbit-film.mp4"));
+  fs.writeFileSync(path.join(OUT, "film", "index.html"), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcards from Orbit · the demo film</title>
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("/assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("/assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+html, body { margin: 0; background: #0d0f12; color: #e8eaec; font: 13px/1.5 "IBM Plex Mono", monospace; }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 40px; }
+h1 { font: 700 34px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 0 0 6px; }
+.k { color: #e0408f; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; margin-bottom: 8px; }
+video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; margin: 16px 0 12px; }
+p { color: #a9aeb4; margin: 0 0 6px; } a { color: inherit; text-underline-offset: .2em; }
+</style></head><body><main>
+<div class="k">ESADE · AI Applications and Insights for Entrepreneurs · Group 2</div>
+<h1>Postcards from Orbit · the demo film</h1>
+<p>2 min 58 s, with sound. The live app, filmed on the real campaign of 4 December 2026; generated shots are labelled on screen.</p>
+<video controls preload="metadata" playsinline src="/film/postcards-from-orbit-film.mp4"></video>
+<p><a href="/film/postcards-from-orbit-film.mp4" download>Download the film (MP4, ${Math.round(fs.statSync(FILM).size / 1e6)} MB)</a> · <a href="/">The recorded app</a> · <a href="https://github.com/raphoc-hub/postcards-from-orbit">The code</a></p>
+</main></body></html>
+`);
+}
+
 // Not for search engines: the sample names real industrial buildings by their public register address.
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /\n");
 
