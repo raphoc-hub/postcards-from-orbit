@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listVisits, validVisitId, VISIT_FILES } from "../src/orbit/visit-build.js";
+import { listVisitsIn, validVisitId, VISIT_FILES } from "../src/orbit/visit-list.js"; // Node alone: Vercel installs nothing
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public");
@@ -49,7 +49,7 @@ const indexFile = path.join(ASSETS, "orbit", "visit", "index.json");
 const shipped = JSON.parse(fs.readFileSync(indexFile, "utf8"));
 const recorded = ["real-state.json", "demo-state.json"].map((f) => JSON.parse(fs.readFileSync(path.join(PUB, "orbit", f), "utf8")).state);
 const off = new Set(recorded.flatMap((s) => (s.cards || []).filter((c) => ["rejected", "blocked"].includes(c.status)).map((c) => c.roofId)));
-const sites = listVisits({ shipped: Array.isArray(shipped.sites) ? shipped.sites : [], base: SEED_SITES }).filter((s) => !(s.auto && off.has(s.roofId)));
+const sites = listVisitsIn(SEED_SITES, { shipped: Array.isArray(shipped.sites) ? shipped.sites : [] }).filter((s) => !(s.auto && off.has(s.roofId)));
 for (const s of sites.filter((s) => s.auto && validVisitId(s.id))) {
   const to = path.join(ASSETS, "orbit", "visit", s.id);
   fs.mkdirSync(to, { recursive: true });

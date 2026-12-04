@@ -17,6 +17,23 @@ execFileSync(process.execPath, [path.join(ROOT, "scripts", "build-static.js"), O
 const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
 const inOut = (url) => fs.existsSync(path.join(OUT, decodeURIComponent(url.split(/[?#]/)[0])));
 
+test("the public link's build needs Node alone: Vercel installs no package", () => {
+  assert.match(vercel.installCommand, /nothing to install/);
+  const seen = new Set();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(/^\s*(?:import|export)\s[^;]*?from\s+"([^"]+)"|^\s*import\s+"([^"]+)"/gm)) {
+      const spec = m[1] || m[2];
+      if (spec.startsWith(".")) walk(path.resolve(path.dirname(file), spec));
+      else assert.match(spec, /^node:/, `${path.relative(ROOT, file)} imports the package "${spec}", which the public link's build does not have`);
+    }
+  };
+  walk(path.join(ROOT, "scripts", "build-static.js"));
+  assert.ok(seen.size >= 2, "the build's own imports were followed");
+});
+
 test("the public link: every address of the app lands on a file of the static copy", () => {
   assert.equal(vercel.outputDirectory, "dist");
   assert.match(vercel.buildCommand, /scripts\/build-static\.js/);

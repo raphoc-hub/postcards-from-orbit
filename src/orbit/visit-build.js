@@ -16,16 +16,15 @@ import zlib from "node:zlib";
 import { OFILES } from "./paths.js";
 import { metresPerDegree } from "./geo.js";
 import { cleanText } from "./guards.js";
+import { listVisitsIn, validVisitId, VISIT_FILES } from "./visit-list.js";
 import { fetchBuildingParts, fetchBuildings, fetchTile, SOURCES } from "./sources.js";
 import { registerParts, footprintOf, boundaryRuns } from "./parts.js";
 import { photoServiceOf } from "./places.js";
 import { surveyTrees } from "./tree-survey.js"; // (that file imports this one back: both only call each other inside functions)
 import { panelPlan, roofPlan, planForRoof } from "../../public/orbit/panel-plan.js";
 
-// A visit's id is its folder name and part of its address: letters, digits, _ and - only.
-export const validVisitId = (id) => typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]{5,39}$/.test(id);
-// The only file names a visit folder may serve.
-export const VISIT_FILES = new Set(["visit.json", "twin.json", "twin-today.jpg", "twin-context.jpg", "twin-detail-today.jpg", "twin-light.png"]);
+// A visit's id and the file names a visit folder may serve: in visit-list.js (Node alone), shared with the static build.
+export { validVisitId, VISIT_FILES } from "./visit-list.js";
 
 export const SUN = { az: (255 * Math.PI) / 180, el: (27 * Math.PI) / 180 }; // a late-afternoon sun in the west-south-west
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -427,17 +426,5 @@ export function composeWindow(roof) {
 
 // Every visit that exists: the ones shipped with the app and the ones built for this campaign.
 export function listVisits({ shipped = [], base = OFILES.sites } = {}) {
-  const out = [...shipped];
-  let names = [];
-  try {
-    names = fs.readdirSync(base);
-  } catch {}
-  for (const id of names.sort()) {
-    if (!validVisitId(id) || out.some((s) => s.id === id)) continue;
-    try {
-      const v = JSON.parse(fs.readFileSync(path.join(base, id, "visit.json"), "utf8"));
-      out.push({ id, placeId: cleanText(v.placeId, 40), roofId: cleanText(v.roofId, 40) || id, name: cleanText(v.name, 90), lat: Number(v.lat) || null, lon: Number(v.lon) || null, auto: true });
-    } catch {}
-  }
-  return out;
+  return listVisitsIn(base, { shipped, clean: cleanText });
 }
