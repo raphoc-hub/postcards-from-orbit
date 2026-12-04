@@ -90,9 +90,14 @@ if (fs.existsSync(envFile)) {
   }
 }
 const truthy = (v) => /^(1|true|yes|on)$/i.test(v || "");
-const hasKey = Boolean(settings.ANTHROPIC_API_KEY);
-if (hasKey) say(/^sk-ant-/.test(settings.ANTHROPIC_API_KEY) ? "ok" : "check", /^sk-ant-/.test(settings.ANTHROPIC_API_KEY) ? "API key: present in .env" : "API key: something is in .env, but it does not start like an Anthropic key (sk-ant-...)");
-else say("--", fs.existsSync(envFile) ? "API key: not in .env yet" : "API key: no .env file yet (copy .env.example to .env and paste the key there)");
+// A key typed on the setup page lives in the data folder (src/settings.js), and comes before the one in .env.
+const dataDir = path.resolve(ROOT, process.env.DATA_DIR || settings.DATA_DIR || "data");
+let savedKey = "";
+try { savedKey = String(JSON.parse(fs.readFileSync(path.join(dataDir, "orbit-secrets.json"), "utf8"))?.anthropicApiKey || ""); } catch {}
+const hasKey = Boolean(settings.ANTHROPIC_API_KEY || savedKey);
+if (savedKey) say(/^sk-ant-/.test(savedKey) ? "ok" : "check", /^sk-ant-/.test(savedKey) ? "API key: saved on the setup page (checked with Anthropic when it was kept)" : "API key: the one saved on the setup page does not start like an Anthropic key; save it again at /setup");
+else if (settings.ANTHROPIC_API_KEY) say(/^sk-ant-/.test(settings.ANTHROPIC_API_KEY) ? "ok" : "check", /^sk-ant-/.test(settings.ANTHROPIC_API_KEY) ? "API key: present in .env" : "API key: something is in .env, but it does not start like an Anthropic key (sk-ant-...)");
+else say("--", fs.existsSync(envFile) ? "API key: not in .env yet, and none saved on the setup page" : "API key: none yet (paste it at /setup after npm start, or copy .env.example to .env and paste it there)");
 if (truthy(settings.MOCK_LLM)) say("check", ".env sets MOCK_LLM: the real run would use mock models. Remove that line for the real run.");
 if (settings.ORBIT_REGIONS && !/^catalonia$/i.test(settings.ORBIT_REGIONS)) say("check", `.env sets ORBIT_REGIONS=${settings.ORBIT_REGIONS.slice(0, 40)}: the tested path for the real run is Catalonia (leave it empty).`);
 say(settings.PUBLIC_DASHBOARD_URL ? "ok" : "--", settings.PUBLIC_DASHBOARD_URL ? "Public address for the codes on the cards: set" : "Public address for the codes on the cards (PUBLIC_DASHBOARD_URL): not set. Cards printed now would point to this computer only.");
@@ -105,5 +110,5 @@ if (failed.length) {
   process.exit(1);
 }
 if (toCheck.length) console.log("Look at the lines marked \"check\" before the real run.");
-if (!hasKey) console.log(`Everything that can be checked without the key passes${offline ? " (live checks skipped)" : ""}. The one thing left: paste the key into .env as ANTHROPIC_API_KEY=... and run this again.`);
+if (!hasKey) console.log(`Everything that can be checked without the key passes${offline ? " (live checks skipped)" : ""}. The one thing left: the key, on the setup page (npm start, then /setup) or in .env as ANTHROPIC_API_KEY=..., then run this again.`);
 else console.log(`Ready${offline ? " (live checks skipped)" : ""}. The real run: npm run orbit -- --new   The real evaluation, once (the key is shared): npm run orbit:eval`);

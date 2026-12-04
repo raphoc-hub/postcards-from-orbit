@@ -1,13 +1,14 @@
 {
-  "name": "rival",
+  "name": "postcards-from-orbit",
   "version": "0.1.0",
-  "description": "Rival: the AI that builds your next competitor before a real one does. Agents study a company and its public complaints, build and launch a real competing product, measure real demand, and report to the company what to fix.",
+  "description": "Postcards from Orbit: an AI agent that starts from the whole planet, narrows down by itself to one industrial roof, refuses the wrong ones, and drafts each owner an honest postcard about solar. Code holds every rule; a person approves every batch; the app never sends anything. Earlier builds (Rival, Vig\u00eda) are kept as provenance.",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9"
   },
   "scripts": {
+    "start": "node --env-file-if-exists=.env scripts/orbit-host.js",
     "dashboard": "node --env-file-if-exists=.env src/rival/http.js",
     "rival": "node --env-file-if-exists=.env src/rival/runner.js",
     "rival:once": "node --env-file-if-exists=.env src/rival/runner.js --once",
@@ -28,7 +29,7 @@
     "orbit:sample": "node scripts/orbit-sample.js",
     "orbit:real": "node scripts/orbit-sample.js --real",
     "orbit:seed": "node scripts/orbit-seed.js",
-    "orbit:host": "node scripts/orbit-host.js",
+    "orbit:host": "node --env-file-if-exists=.env scripts/orbit-host.js",
     "orbit:inventory": "ORBIT_OFFLINE=0 node scripts/orbit-inventory.js",
     "orbit:smoke": "ORBIT_OFFLINE=0 node src/orbit/sources.js smoke",
     "orbit:visit": "ORBIT_OFFLINE=0 node --env-file-if-exists=.env scripts/build-visit.js",

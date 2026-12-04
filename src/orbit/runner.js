@@ -10,7 +10,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG } from "../config.js";
-import { readJSON, writeJSON, readControl, ensureDataDir } from "../store.js";
+import { readJSON, writeJSON, readControl, ensureDataDir, FILES } from "../store.js";
+import { hasModelAccess, SETTINGS_FILES } from "../settings.js";
 import { connectOrbit } from "../mcp/client.js";
 import { BudgetExceeded } from "../llm.js";
 import { OFILES } from "./paths.js";
@@ -75,6 +76,47 @@ export function afterLooks({ n, passed, here, looks, looksLeft, morePlaces, batc
 // runner takes it, between two steps and during its pauses. Code refused what it must already (the
 // register writes those with their reason); the rest goes to the agent, at most three at a time.
 // A stop, a budget stop or a failure is said in place of an answer: nobody waits for nothing.
+// Why the agent does nothing: the team stopped it, or nobody started it yet (a new install waits
+// for a person to start it on the setup page; scripts/orbit-host.js writes that).
+export const NOT_STARTED = "not started";
+export const stoppedLine = (control = readControl()) => (control.note === NOT_STARTED ? "The agent is not started yet: the team starts it on the setup page." : "The team pressed stop: the agent answers nothing until it is released.");
+
+// What the setup page asked of the runner. Only a new campaign so far: the campaign in force is
+// copied whole into the archive (its register and its own log), its batch with it, unanswered;
+// then the register starts a fresh one. A request made for a campaign that is no longer the one
+// in force is not carried out. Runs whether or not the agent is stopped: it spends nothing.
+export async function runCommand(register) {
+  const cmd = readJSON(OFILES.command, null);
+  if (!cmd?.id || readJSON(OFILES.commandDone, null)?.id === cmd.id) return null;
+  const finish = (out) => (writeJSON(OFILES.commandDone, { id: cmd.id, kind: cmd.kind, askedAt: cmd.at, doneAt: new Date().toISOString(), ...out }), out);
+  if (cmd.kind !== "new_campaign") return finish({ ok: false, note: `Unknown request: ${String(cmd.kind).slice(0, 40)}.` });
+  const now = db();
+  const old = now.campaign?.id || null;
+  if ((cmd.replaces || null) !== old) return finish({ ok: false, note: `Not done: the request was for campaign ${cmd.replaces || "(none)"}, and ${old || "no campaign"} is in force now.` });
+  let archived = null;
+  if (old) {
+    const dir = path.join(OFILES.archive, old);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(OFILES.db, path.join(dir, "orbit.json"));
+    const lines = fs.existsSync(OFILES.events) ? fs.readFileSync(OFILES.events, "utf8").split("\n").filter(Boolean) : [];
+    const start = lines.findLastIndex((l) => {
+      try {
+        const e = JSON.parse(l);
+        return e.kind === "campaign" && e.ref === old;
+      } catch {
+        return false;
+      }
+    });
+    fs.writeFileSync(path.join(dir, "events.jsonl"), lines.length ? `${lines.slice(Math.max(0, start)).join("\n")}\n` : "");
+    archived = old;
+    const waiting = (now.approvals || []).filter((a) => a.status === "pending").length;
+    await register.call("log_event", { kind: "campaign_archived", actor: "runner", summary: `The team started a new campaign from the setup page. Campaign ${old} is archived whole${waiting ? `, its ${count(waiting, "batch", "batches")} unanswered` : ""}.`, ref: old });
+  }
+  const made = await register.call("create_campaign", {});
+  writeJSON(OFILES.runner, { campaignId: made.data.campaignId, attempts: {} });
+  return finish({ ok: true, archived, campaignId: made.data.campaignId, note: archived ? `Campaign ${archived} archived; ${made.data.campaignId} started.` : `Campaign ${made.data.campaignId} started.` });
+}
+
 export async function answerAsks(register, { answer = answerAsk } = {}) {
   const got = await register.call("take_asks", {});
   const waiting = (got.data?.waiting || []).slice(0, 3);
@@ -82,7 +124,7 @@ export async function answerAsks(register, { answer = answerAsk } = {}) {
   for (const w of waiting) {
     const ask = { id: w.askId, text: w.text };
     if (readControl().killed) {
-      await register.call("save_answer", { askId: ask.id, status: "stopped", answer: "The team pressed stop: the agent answers nothing until it is released.", trail: [] });
+      await register.call("save_answer", { askId: ask.id, status: "stopped", answer: stoppedLine(), trail: [] });
       continue;
     }
     try {
@@ -110,7 +152,7 @@ export async function step(register) {
   if (st.campaignId !== c.id) (st.campaignId = c.id), (st.attempts = {});
   // A campaign is never continued in another mode: a rehearsal must not turn into real cards.
   const dataOf = (fixtures, recorded) => (fixtures ? "fixture" : recorded ? "recorded" : "live");
-  if (!!c.mock !== !!CONFIG.mockLLM || dataOf(c.fixtures, c.recorded) !== dataOf(usesFixtures(), replays())) return `this campaign was made with ${c.mock ? "mock" : "real"} models on ${dataOf(c.fixtures, c.recorded)} data; start a fresh one with: npm run orbit -- --new`;
+  if (!!c.mock !== !!CONFIG.mockLLM || dataOf(c.fixtures, c.recorded) !== dataOf(usesFixtures(), replays())) return `this campaign was made with ${c.mock ? "mock" : "real"} models on ${dataOf(c.fixtures, c.recorded)} data; start a fresh one: "New campaign" on the setup page, or npm run orbit -- --new`;
   const tries = (k) => (st.attempts[k] = (st.attempts[k] || 0) + 1);
   const done = (r) => (writeJSON(OFILES.runner, st), r);
   // A stage that keeps failing stops the runner. It says so once in the public log, so the screens
@@ -231,11 +273,13 @@ export async function step(register) {
 
 async function main() {
   ensureDataDir();
-  if (!CONFIG.mockLLM && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-    console.error("No ANTHROPIC_API_KEY. Put the key in .env for a real run, or rehearse offline with MOCK_LLM=1.");
+  const once = process.argv.includes("--once");
+  // Without a key the runner waits for one (a person adds it on the setup page): it does not stop.
+  const needKey = () => !CONFIG.mockLLM && !hasModelAccess();
+  if (once && needKey()) {
+    console.error("No API key. Add it on the setup page (/setup) or as ANTHROPIC_API_KEY in .env, or rehearse offline with MOCK_LLM=1.");
     process.exit(1);
   }
-  const once = process.argv.includes("--once");
   const register = await connectOrbit();
   if (process.argv.includes("--new")) {
     const made = await register.call("create_campaign", {});
@@ -247,33 +291,50 @@ async function main() {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
-  const asksSize = () => {
+  // What a person can change while the runner waits: a question in the box, a request from the
+  // setup page, the stop switch, the key. A pause ends early when any of them changes.
+  const watched = [OFILES.asks, OFILES.command, FILES.control, SETTINGS_FILES.secrets];
+  const stamp = () => watched.map((f) => {
     try {
-      return fs.statSync(OFILES.asks).size;
+      const s = fs.statSync(f);
+      return `${s.size}:${s.mtimeMs}`;
     } catch {
-      return 0;
+      return "-";
     }
-  };
-  // A pause that ends early when a person asks something in the box.
+  }).join("|");
   const nap = async (ms) => {
-    const was = asksSize();
-    for (let t = 0; t < ms && asksSize() === was; t += 500) await sleep(500);
+    const was = stamp();
+    for (let t = 0; t < ms && stamp() === was; t += 500) await sleep(500);
   };
+  let saidNoKey = false;
   for (;;) {
-    await answerAsks(register).catch((err) => console.error(`[orbit] questions: ${err.message}`));
-    let result = "paused: kill switch";
-    if (!readControl().killed) {
-      try {
-        result = await step(register);
-      } catch (err) {
-        result = err instanceof BudgetExceeded ? `budget stop: ${err.message}` : `error: ${err.message}`;
-        await register.call("log_event", { kind: err instanceof BudgetExceeded ? "budget_stop" : "error", actor: "runner", summary: result.slice(0, 280), ref: "" }).catch(() => {});
+    let result;
+    const done = await runCommand(register).catch((err) => ({ ok: false, note: `the request failed: ${err.message}` }));
+    if (done) console.log(`[orbit] setup request: ${done.note}`);
+    if (needKey()) {
+      result = "waiting for an API key: add it on the setup page";
+      if (!saidNoKey) console.log("[orbit] No API key yet: add it on the setup page (/setup) or as ANTHROPIC_API_KEY in .env. The runner waits for it.");
+      saidNoKey = true;
+    } else {
+      saidNoKey = false;
+      await answerAsks(register).catch((err) => console.error(`[orbit] questions: ${err.message}`));
+      const control = readControl();
+      result = control.note === NOT_STARTED ? "paused: not started yet (setup page)" : "paused: kill switch";
+      if (!control.killed) {
+        try {
+          result = await step(register);
+        } catch (err) {
+          result = err instanceof BudgetExceeded ? `budget stop: ${err.message}` : `error: ${err.message}`;
+          await register.call("log_event", { kind: err instanceof BudgetExceeded ? "budget_stop" : "error", actor: "runner", summary: result.slice(0, 280), ref: "" }).catch(() => {});
+        }
       }
     }
     writeJSON(OFILES.heartbeat, { at: new Date().toISOString(), pid: process.pid, status: result, stage: db().campaign?.stage || null, mock: CONFIG.mockLLM });
     console.log(`[orbit] ${db().campaign?.stage || "-"}: ${result}`);
     if (once) break;
-    await nap(/waiting|tracking|paused|gave up|budget|closed|nothing to do|start a fresh one/.test(result) ? 15_000 : 1_000);
+    // Idle states wait up to 15 s (a person's action wakes it at once); a step that did something,
+    // such as a visit just built while the batch waits, goes on at once with the next one.
+    await nap(/waiting|tracking|paused|gave up|budget|closed|nothing to do|start a fresh one/.test(result) && !/^visit built/.test(result) ? 15_000 : 1_000);
   }
   await register.close().catch(() => {});
 }

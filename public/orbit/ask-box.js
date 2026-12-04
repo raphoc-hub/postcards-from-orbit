@@ -31,11 +31,23 @@ const OUTCOME = {
   offline: "No agent behind this copy",
 };
 
+// The words of the questions this browser asked: the server shows a visitor's words to nobody else.
+const MINE = new Map();
+try {
+  for (const [k, v] of JSON.parse(sessionStorage.getItem("orbitMyAsks") || "[]")) MINE.set(k, v);
+} catch {}
+const remember = (id, text) => {
+  MINE.set(id, text);
+  try {
+    sessionStorage.setItem("orbitMyAsks", JSON.stringify([...MINE].slice(-20)));
+  } catch {}
+};
+
 function item(a) {
   const meta = [STATUS[a.status] || a.status, a.status === "recorded" && OUTCOME[a.outcome] ? OUTCOME[a.outcome] : "", a.status === "recorded" ? "" : a.answeredAt ? hhmm(a.answeredAt) : a.at ? hhmm(a.at) : "", Number(a.usd) > 0 ? `model cost USD ${Number(a.usd).toFixed(3)}` : "", a.when || ""].filter(Boolean).join(" · ");
   const tone = ["refused", "held", "failed", "stopped"].includes(a.status) || ["refused", "held"].includes(a.outcome) ? "guard" : a.status === "waiting" ? "wait" : "";
   return `<li class="ask ${tone}" data-id="${esc(a.id || "")}">
-    <p class="q">${esc(a.text)}</p>
+    <p class="q${a.text || MINE.has(a.id) ? "" : " hidden-q"}">${esc(a.text || (a.visitor ? MINE.get(a.id) || "A visitor's question: only the person who asked sees its words." : ""))}</p>
     ${a.answer ? `<p class="a">${esc(a.answer)}</p>` : ""}
     ${a.trail?.length ? `<ul class="trail">${a.trail.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <p class="meta">${a.status === "waiting" ? '<i class="dot on"></i>' : ""}${esc(meta)}</p>
@@ -130,6 +142,7 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
       const got = await r.json().catch(() => ({}));
       if (r.status === 401) return say("Unlock the desk with the admin key first: the agent's answers cost money.");
       if (!r.ok) return say(got.error || "The question was not taken.");
+      if (got.id) remember(got.id, text);
       local.unshift({ id: got.id, at, text, status: got.status, answer: got.answer || "" });
       known.set(got.id, got.status);
       say(got.status === "waiting" && got.runnerAlive === false ? got.note : "");

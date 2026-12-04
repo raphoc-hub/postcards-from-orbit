@@ -153,7 +153,8 @@ for (const e of ordered) {
   afterScan = e.kind === "scan_area";
   set.counters = JSON.parse(JSON.stringify(counters));
   set.spend = { usd: Math.round(usd * 1e5) / 1e5, eur: eur(usd) };
-  script.push({ wait, event: { actor: e.actor, kind: e.kind, summary: e.summary, ref: e.kind === "campaign" ? state.campaign.id : e.ref ?? "" }, set });
+  // The real campaign keeps when each line was written; the sample run has no clock of its own.
+  script.push({ wait, event: { actor: e.actor, kind: e.kind, summary: e.summary, ref: e.kind === "campaign" ? state.campaign.id : e.ref ?? "", ...(REAL && e.ts ? { ts: e.ts } : {}) }, set });
 }
 
 // The last step shows the state exactly as the API gave it.
@@ -174,4 +175,4 @@ const sample = {
 };
 fs.writeFileSync(OUT, `${JSON.stringify(sample)}\n`);
 if (!REAL) fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`\n  ok    ${path.relative(ROOT, OUT)}: ${state.places.length} places, ${state.roofs.length} buildings, ${state.cards.length} cards, ${script.length} steps, about ${seconds} seconds a loop, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
+console.log(`\n  ok    ${path.relative(ROOT, OUT)}: ${state.places.length} places, ${state.roofs.length} buildings, ${state.cards.length} card${state.cards.length === 1 ? "" : "s"}, ${script.length} steps, about ${seconds} seconds a loop, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);

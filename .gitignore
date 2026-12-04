@@ -9,7 +9,7 @@ docs/design/palantir/seq/
 # Not part of the project as delivered: an earlier side experiment and raw data of an abandoned idea
 records/
 research/disaster-replay*
-# The full-quality film is 213 MB, over GitHub's limit: it stays on the presenting laptop.
+# The full-quality film is 261 MB, over GitHub's limit: it stays on the presenting laptop.
 # The light copy, presentation/media/postcards-from-orbit-film-light.mp4, is in the repository.
 presentation/media/postcards-from-orbit-film.mp4
 # Pictures of each sheet, remade by presentation/deck/export.mjs; the PDFs are kept.

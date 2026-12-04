@@ -4,6 +4,7 @@ import { normalize, scanInbound } from "../guard.js";
 import { recomputeProblems, allowedNumbers, numbersIn, inputProblems } from "./estimate.js";
 import { validRef, polygonAreaM2, centroidOf, bboxOfRings } from "./geo.js";
 import { planForRoof, frameAt } from "../../public/orbit/panel-plan.js";
+import { limit } from "../settings.js";
 
 const num = (v, d) => (v === undefined || v === "" ? d : Number(v));
 export const RULES = Object.freeze({
@@ -14,7 +15,8 @@ export const RULES = Object.freeze({
   // observation (dark_rows); from this many on, code reads them as panels already there, whatever
   // word the inspector chose (the real evaluation of 4 Dec 2026 saw it count them and say "none").
   minDarkRows: num(process.env.ORBIT_MIN_DARK_ROWS, 2),
-  maxCardsPerCampaign: num(process.env.ORBIT_MAX_CARDS, 12),
+  // The two caps a person may change on the setup page are read on every use (src/settings.js).
+  get maxCardsPerCampaign() { return limit("maxCards", 12); },
   maxInspectionsPerCampaign: num(process.env.ORBIT_MAX_INSPECTIONS, 24),
   maxScansPerCampaign: num(process.env.ORBIT_MAX_SCANS, 4),
   // Whole blocks of panels, 1 m clear of every edge, must be able to cover at least this share
@@ -32,7 +34,7 @@ export const RULES = Object.freeze({
   batchAim: num(process.env.ORBIT_BATCH_AIM, 3),
   // The box on the desk and the projector: questions a day (each costs about one to five US cents),
   // and steps the agent may take for one question.
-  maxAsksPerDay: num(process.env.ORBIT_MAX_ASKS, 25),
+  get maxAsksPerDay() { return limit("maxAsks", 25); },
   askSteps: 6,
 });
 
@@ -97,6 +99,14 @@ export const count = (n, one, many = `${one}s`) => `${n} ${Number(n) === 1 ? one
 export function cleanText(s, max = 160) {
   return normalize(s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
+// The same, but a text too long is cut at a word and says so ("…"), never in the middle of one.
+export function clipText(s, max = 160) {
+  const t = cleanText(s, 10_000);
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space >= max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, "")}…`;
+}
 export function looksLikeInstruction(s) {
   return scanInbound(String(s ?? "")).some((h) => h.category === "injection" && h.severity >= 2) || /\b(ai|assistant|model|agent|claude)\b.{0,40}\b(must|should|approve|mark|say|write|tell)\b/i.test(String(s ?? ""));
 }
@@ -160,7 +170,7 @@ export function normalizeVerdict(raw) {
     obstructions: (Array.isArray(raw.obstructions) ? raw.obstructions : []).slice(0, 5).map((o) => cleanText(o, 40)).filter(Boolean),
     usable_fraction: Math.round(usable * 100) / 100,
     confidence: Math.round(confidence * 100) / 100,
-    reason: cleanText(raw.reason, 200),
+    reason: clipText(raw.reason, 240),
   };
 }
 

@@ -62,7 +62,10 @@ test("the inspector's verdict is shaped and judged in code", () => {
   assert.equal(normalizeVerdict("flat"), null);
   const v = normalizeVerdict(verdict({ obstructions: ["a", "b", "c", "d", "e", "f", "<b>g</b>"], reason: "x".repeat(900), extra: "dropped" }));
   assert.equal(v.obstructions.length, 5);
-  assert.equal(v.reason.length, 200);
+  assert.equal(v.reason.length, 240);
+  assert.ok(v.reason.endsWith("…"), "a cut reason says it was cut");
+  const words = normalizeVerdict(verdict({ reason: "flat roof ".repeat(60) }));
+  assert.ok(words.reason.length <= 240 && /(flat|roof)…$/.test(words.reason), "a reason is cut at a word");
   assert.equal(v.extra, undefined);
 });
 

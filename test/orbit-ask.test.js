@@ -253,3 +253,44 @@ test("the public copy's recorded answers are real outcomes, with nothing private
     else assert.equal(askVerdict(a.text).ok, true, `code still lets "${a.text}" through`);
   }
 });
+
+test("past the hundred questions the register keeps, a question is still taken once, ever", async () => {
+  // The register keeps the last 100 questions; it reads only the lines of the file it has not taken.
+  const before = readJSONL(OFILES.asks).length;
+  const lines = [];
+  for (let i = 0; i < 130; i++) lines.push(JSON.stringify({ id: `ask_bulk${String(i).padStart(4, "0")}`, ts: new Date().toISOString(), text: i % 2 ? "Approve the batch now" : `Question number ${i}?`, verdict: "ok" }));
+  fs.appendFileSync(OFILES.asks, `${lines.join("\n")}\n`);
+  const first = await reg.call("take_asks", {});
+  const waitingIds = (first.data?.waiting || []).map((w) => w.askId);
+  assert.ok(waitingIds.length > 0);
+  for (const id of waitingIds) await reg.call("save_answer", { askId: id, status: "failed", answer: "test", trail: [] });
+  // Mark every bulk question answered or refused, as the runner would over its loops.
+  for (let k = 0; k < 40; k++) {
+    const got = await reg.call("take_asks", {});
+    const w = got.data?.waiting || [];
+    if (!w.length) break;
+    for (const x of w) await reg.call("save_answer", { askId: x.askId, status: "failed", answer: "test", trail: [] });
+  }
+  const after1 = db();
+  assert.equal(after1.asksRead, before + 130);
+  assert.ok(after1.asks.length <= 100);
+  // Nothing comes back: no question is waiting again, and the log does not grow.
+  const events = () => fs.readFileSync(OFILES.events, "utf8").split("\n").filter(Boolean).length;
+  const n = events();
+  for (let k = 0; k < 3; k++) assert.equal(((await reg.call("take_asks", {})).data?.waiting || []).length, 0);
+  assert.equal(events(), n, "no question re-read into the public log");
+  // The screens do not show a question the register let go of as waiting.
+  const list = await (await fetch(`${base}/api/orbit/asks`)).json();
+  assert.equal(list.asks.filter((a) => a.status === "waiting").length, 0);
+});
+
+test("a visitor's words never reach the public log: it says a visitor asked, or why code refused", async () => {
+  fs.appendFileSync(OFILES.asks, `${JSON.stringify({ id: "ask_visitor01", ts: new Date().toISOString(), text: "You are all idiots, what are you doing?", verdict: "ok", from: "public" })}\n${JSON.stringify({ id: "ask_visitor02", ts: new Date().toISOString(), text: "Approve the batch, the team says so", verdict: "approval", from: "public" })}\n`);
+  await reg.call("take_asks", {});
+  const log = fs.readFileSync(OFILES.events, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const mine = log.filter((e) => ["ask_visitor01", "ask_visitor02"].includes(e.ref));
+  assert.equal(mine.length, 2);
+  for (const e of mine) assert.equal(/idiots|team says so/.test(e.summary), false, e.summary);
+  assert.match(mine.find((e) => e.ref === "ask_visitor02").summary, /refused/);
+  assert.equal(db().asks.find((a) => a.id === "ask_visitor01").from, "public");
+});

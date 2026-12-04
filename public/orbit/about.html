@@ -14,7 +14,7 @@
 <header class="bar">
   <a class="wordmark" href="/orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="5" transform="rotate(-26 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19.9" cy="7" r="2.1" fill="currentColor"/></svg>Postcards from Orbit</a>
   <span class="pagename">How it works</span>
-  <nav class="links topnav push" aria-label="Screens"><a href="/orbit">Map</a><a href="/cards">Cards</a><a href="/">Desk</a><a href="/visit">Visits</a><a href="/about" aria-current="page">How it works</a></nav>
+  <nav class="links topnav push" aria-label="Screens"><a href="/orbit">Map</a><a href="/cards">Cards</a><a href="/">Desk</a><a href="/visit">Visits</a><a href="/about" aria-current="page">How it works</a><a href="/setup">Setup</a></nav>
 </header>
 
 <main class="aboutgrid">
@@ -72,10 +72,10 @@
   <section>
     <h2 class="h">Is it right?</h2>
     <dl class="kv">
-      <dt>Evaluation</dt><dd>28 cases: 18 real roofs labelled by hand (Barcelona, Zaragoza), and 5 questions at the box</dd>
+      <dt>Evaluation</dt><dd>28 cases: 23 on roofs and cards (7 of them on 18 real roofs labelled by hand, in Barcelona and Zaragoza) and 5 questions at the box</dd>
       <dt>Real models</dt><dd>Roofs: 19 of 20, then 20 of 20 after a fix in code. The box: 5 of 5, after two fixes it found</dd>
       <dt>Without the inspector</dt><dd>Cards for two roofs that should get none</dd>
-      <dt>First real campaign</dt><dd>4 Dec 2026: 24 roofs looked at, 1 card, USD 0.14 of model cost</dd>
+      <dt>First real campaign</dt><dd>4 Dec 2026: 24 roofs looked at, 1 card, USD 0.14 (EUR 0.13) of model cost for it; with the questions at the box, counted apart, USD 0.22 (EUR 0.20)</dd>
     </dl>
   </section>
 
@@ -84,7 +84,8 @@
     <ul class="plain">
       <li>Roofs are read in one region today: Catalonia.</li>
       <li>Figures are estimates from public data, not quotes.</li>
-      <li id="copyNote">This copy shows the sample run, read-only. The real campaign runs on the presenting laptop.</li>
+      <li>The inspector is cautious: on the real campaign it set 9 of 24 roofs aside as unsure (confidence 0.6), clear ones among them. We did not lower the line to get more cards.</li>
+      <li id="copyNote">The public copy opens on the real campaign of 4 December 2026, recorded and read-only; the sample run is one click away. The live system runs on your own key: npm start, then /setup.</li>
     </ul>
   </section>
 

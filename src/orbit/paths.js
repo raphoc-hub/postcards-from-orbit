@@ -18,6 +18,12 @@ export const OFILES = {
   // The runner's own files:
   runner: path.join(DATA_DIR, "orbit-runner.json"),
   heartbeat: path.join(DATA_DIR, "orbit-heartbeat.json"),
+  // The setup page asks the runner for what only the runner may do (a new campaign): the server
+  // writes the request, the runner carries it out and writes what it did. Old campaigns are kept
+  // whole in the archive, written by the runner only.
+  command: path.join(DATA_DIR, "orbit-command.json"),
+  commandDone: path.join(DATA_DIR, "orbit-command-done.json"),
+  archive: path.join(DATA_DIR, "orbit-archive"),
 };
 export const PUBLIC_ORBIT = path.join(ROOT, "public", "orbit");
 // The invented buildings of the tests and of the evaluation's offline cases. They are used only

@@ -5,7 +5,9 @@
 // A visit built by code for a card (src/orbit/visit-build.js) has no eye-level views: it is "above" only.
 // No libraries. Data comes from /assets/orbit/visit/; nothing is requested from other hosts.
 import { createTwin, LIMITS } from "./twin.js";
-import { getRoof } from "./lib.js";
+import { getRoof, mountRunSwitch } from "./lib.js";
+// On the public copy the bar of screens carries the switch between the real campaign and the sample run, as on every page.
+mountRunSwitch();
 
 // Which site: the first one, or the one named in the address (?site=<cadastre reference of a roof that has a visit>).
 const SITE = (new URLSearchParams(location.search).get("site") || "").match(/^[A-Za-z0-9][A-Za-z0-9_-]{5,39}$/)?.[0] || "";

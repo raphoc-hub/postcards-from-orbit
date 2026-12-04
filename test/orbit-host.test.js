@@ -55,6 +55,11 @@ test("open to visitors: code still refuses first, a question waits for the runne
     assert.equal(kept.verdict, "ok");
     assert.equal(kept.from, "public");
     assert.equal(JSON.stringify(kept).includes("203.0.113"), false, "no visitor's address is written");
+    // A visitor's words are shown to nobody else: the list gives the question without them.
+    const shown = (await (await fetch(`${base}/api/orbit/asks`)).json()).asks.find((q) => q.id === waiting.id);
+    assert.equal(shown.text, "");
+    assert.equal(shown.visitor, true);
+    assert.equal(JSON.stringify(await (await fetch(`${base}/api/orbit/state`)).json()).includes("Why did you choose this roof"), false);
     // A third question in the minute is the last; the fourth is refused, for this visitor only.
     assert.equal((await post("And the next one?", a)).status, 200);
     const over = await post("One more?", a);
@@ -120,6 +125,12 @@ test("the public link's recording of the real campaign: real models, its own log
   assert.equal(/"draft"/.test(text), false);
   assert.equal(/sk-ant-/.test(text), false);
   for (const r of state.roofs) assert.equal(r.tile?.file, undefined, "no file of this machine");
+  // Each line keeps when it was written, so the copy never shows the viewer's clock as the campaign's. In order,
+  // but for the one documented change: a scan's line comes before the refusals it made (within the same second).
+  const times = script.map((s) => Date.parse(s.event.ts));
+  assert.ok(times.every((t, i) => Number.isFinite(t) && (i === 0 || t >= times[i - 1] - 1000)), "every recorded line has its time, in order");
+  // A visitor's question never shows its words in the recording.
+  for (const a of state.asks || []) if (a.visitor) assert.equal(a.q, undefined);
   // The last step shows the campaign's own counts and total cost.
   const end = script.at(-1).set;
   assert.deepEqual(end.counters.skippedByReason, state.counters.skippedByReason);

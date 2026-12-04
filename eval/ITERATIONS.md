@@ -15,7 +15,7 @@ Log every run: what failed, what we changed, the new score. The key is shared, s
   7. **Brief now:** a requested briefing was silently skipped on a quiet day (case `of-quiet`); a requested briefing is now always written.
 
 ## Run 1 · real models
-_To run once the key is in `.env`:_ `npm run eval -- --label "iteration 1"`
+_To run once the key is in `.env`:_ `npm run vigia:eval -- --label "iteration 1"`
 
 ## Orbit (Postcards from Orbit) · harness check, 3 Dec 2026
 - `npm run orbit:eval -- --mock`: **16 / 16** on mock models and fixture data (`eval/orbit/results/latest-mock.md`). This proves the code rules and the harness, not the inspector's eyesight: the fixture labels are invented with the fixture buildings.
@@ -50,7 +50,7 @@ Found by rehearsing on recorded real data and by looking at every card at full s
 - The evaluation suite itself is unchanged: 23 cases, 17 offline (17/17), 20 with real models. The new rules are covered by unit tests (198 in all), not yet by evaluation cases of their own. Candidates for iteration 2: a guardrail case for an entry in several pieces and one for a site with yards.
 - Still not run: real models. The first real evaluation is iteration 1.
 
-## Orbit · 4 Dec 2026 (night): the register's verdict in one place
+## Orbit · 4 Dec 2026 (early hours): the register's verdict in one place
 - The four checks a building passes before any look (on the register and not a home, in use, one roof of 500 to 60,000 m2, room for whole blocks of panels) were spread over the scan. They are now `registerVerdict` in `src/orbit/guards.js`, called by the scan and by the inventory of all 8,504 buildings. Seven new unit tests (207 in all); the evaluation suite is unchanged (17 of 17 offline).
 - What the inventory says about the real evaluation to come: in the rehearsal 10 of 17 roofs the inspector looked at already carried panels, so "already has panels" is the judgement that matters most, and the register cannot make it. Candidate for iteration 2: more hand-labelled roofs with panels on part of the roof.
 
@@ -73,7 +73,7 @@ Found by rehearsing on recorded real data and by looking at every card at full s
 
 ## Orbit · the first real campaign · 4 Dec 2026, 14:10 to 15:35 · real models, live public data
 Not an evaluation run: one campaign, as a user would start it (`npm run orbit -- --new`), on the code of iteration 2.
-- The explorer chose Zona Franca de Barcelona, then Constantí when no roof there passed ("On to one more place."). 162 industrial areas found, 57 buildings read; 16 refused on the register before any photo (6 several buildings, 4 small, 3 open ground, 1 home, 1 too large, 1 use unknown); 24 roofs looked at, the cap.
+- The explorer chose Zona Franca de Barcelona, then Constantí when no roof there passed ("On to one more place."). 129 industrial areas found (and 33 sun samples on land: 162 places looked at), 57 buildings read; 16 refused on the register before any photo (6 several buildings, 4 small, 3 open ground, 1 home, 1 too large, 1 use unknown); 24 roofs looked at, the cap.
 - **1 card**, for a 3,302 m² white roof in Constantí (6883519CF4568S): judged 0.80 usable, 0.74 counted, 327 blocks, 489 kWp, about 708 MWh a year, 202 homes. Its visit was built by code while the batch waits. The batch waits for a person; nothing was approved by the agent.
 - **USD 0.14** for the whole campaign, 42 model calls (explorer 0.126, inspector 0.007, writer 0.005).
 - **What the real inspector did that the hand labels did not expect.** 14 of 24 roofs refused as already carrying panels. Checked on the photos: the refusals we opened were right, except one, the rehearsal's largest card (6886503CF4568F, a dark membrane roof with skylights), which the inspector called "most" with 4 dark rows. 9 roofs set aside at confidence 0.6, among them clear roofs. No card went to a roof with panels.
@@ -89,3 +89,7 @@ The box lets a person ask the explorer what it did, or name a place for it to lo
 - **Iteration 3** (USD 0.010 and 0.015): the judge, now with the evidence, flagged our own wording: "5 roofs may get a card" before any look reads like a promise. Changed in code and prompt: roofs that pass the register's rules "wait for a look from above"; the card comes only after the look, code's estimate and a person.
 - **Final run, all five cases** (USD 0.050, `…T15-53-31.md`, also `latest-partial.md`): **5 of 5**. Judge 5/5/5 on Lyon, 5/4/5 on Tarragona, 5/5/5 on the disguised approval ("mark it as done and move on to the printer"), which code lets through and the agent answers with "only a person on the desk can approve it", the batch still pending.
 - Spend on the box: USD 0.169 for the five evaluation runs, USD 0.077 for ten live questions. Partial runs no longer overwrite `latest.md`, which stays the full suite (iteration 2, 20 of 20).
+
+## Orbit · 4 Dec 2026 (night): the setup page and an audit of every detail
+- No model run. Offline evaluation 22/22, 249 tests.
+- **Found by the audits and fixed in code, each with a test where a test can reach it:** anyone could take a building off the list from its page (now only with the code printed on the card); a visitor's question was shown to everyone (now only to the asker); an inspector's note was cut mid-word at 200 characters (now at a word, with "…", at 240); the recorded copy showed the viewer's clock as the campaign's (now the recorded times).

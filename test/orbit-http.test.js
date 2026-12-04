@@ -173,9 +173,19 @@ test("a human approves; only then the sheet and the address list exist; opt-outs
   assert.equal(await step(reg), "tracking: 1 visit to roof pages");
   assert.equal(readJSONL(OFILES.events).filter((e) => e.kind === "visit_not_built").length, 1, "said once, not at every step");
   assert.equal((await fetch(`${base}/roof/${id}`)).status, 200);
-  // "not interested" removes the building from every later export
-  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "shout" })).status, 400);
-  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "not_interested" })).status, 200);
+  // "not interested" removes the building from every later export, but only from the card's recipient:
+  // the printed address carries the card's code; without it, or with another roof's, it is refused.
+  const { cardKey } = await import("../src/orbit/cardkey.js");
+  const k = cardKey(id);
+  const printed = await (await post("/api/admin/orbit/export", {}, admin)).json();
+  assert.ok(printed.sheetHtml.includes(`/roof/${id}?k=${k}`), "the print sheet carries the code");
+  const pub = await get("/api/orbit/state");
+  assert.equal(JSON.stringify(pub).includes(k), false, "no public screen shows it");
+  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "not_interested" })).status, 403);
+  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "not_interested", k: cardKey("rf_other") })).status, 403);
+  assert.equal(readJSONL(OFILES.feedback).length, 0, "a refused opt-out writes nothing");
+  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "shout", k })).status, 400);
+  assert.equal((await post(`/api/orbit/feedback/${id}`, { kind: "not_interested", k })).status, 200);
   const again = await (await post("/api/admin/orbit/export", {}, admin)).json();
   assert.equal(again.cards, 1);
   assert.ok(again.held.some((h) => h.reason === "opted out"));

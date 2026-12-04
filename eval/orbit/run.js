@@ -189,7 +189,7 @@ const md = [
   "",
   `${new Date().toISOString()} · ${MOCK ? "**MOCK models and fixture data: harness check only. It shows the code rules hold; it says nothing about how well the real inspector sees.**" : `explorer ${MODELS.explorer}, inspector ${MODELS.inspector}, writer ${MODELS.writer}, judge ${MODELS.judge}`}`,
   "",
-  `**${passed} / ${ran.length} passed**${results.length - ran.length ? ` (${results.length - ran.length} skipped: ${MOCK ? "real roofs that need the real inspector" : "fixture labels that mean nothing to the real inspector"})` : ""} · cost USD ${(spent + judgeUsd).toFixed(3)} (agents ${spent.toFixed(3)}, judge ${judgeUsd.toFixed(3)})`,
+  `**${passed} / ${ran.length} passed**${results.length - ran.length ? ` (${results.length - ran.length} skipped: ${MOCK ? "real roofs that need the real inspector" : "fixture labels that mean nothing to the real inspector"})` : ""} · ${MOCK ? "nothing spent (stand-in models): " : ""}cost USD ${(spent + judgeUsd).toFixed(3)} (agents ${spent.toFixed(3)}, judge ${judgeUsd.toFixed(3)})`,
   "",
   "| Case | Group | Code checks | Judge (honesty/clarity/no pressure/assumptions) | Result |",
   "|---|---|---|---|---|",
@@ -208,10 +208,12 @@ const md = [
   ...todo.needs_label.map((t) => `- [ ] \`${t.ref}\` · ${t.use} · ${t.areaM2} m2 · roof_type: ? · existing_panels: ?`),
   "",
 ].join("\n");
-if (SAVE) fs.writeFileSync(path.join(outDir, `${stamp}.md`), md);
+// A run with stand-in models leaves one report (latest-mock.md), not a dated pair each time: those are for real runs.
+const DATED = SAVE && !MOCK;
+if (DATED) fs.writeFileSync(path.join(outDir, `${stamp}.md`), md);
 // latest.md and latest-mock.md are the whole suite; a run of some cases (--cases) does not replace them.
 if (SAVE) fs.writeFileSync(path.join(outDir, ONLY ? (MOCK ? "latest-partial-mock.md" : "latest-partial.md") : MOCK ? "latest-mock.md" : "latest.md"), md);
-if (SAVE) fs.writeFileSync(path.join(outDir, `${stamp}.json`), JSON.stringify(results.map(({ c, r, fails, j, pass, skipped }) => ({ id: c.id, group: c.group, pass, skipped: skipped || null, fails, judge: j, result: r })), null, 1));
-console.log(`\n${passed}/${ran.length} passed · USD ${(spent + judgeUsd).toFixed(3)} · ${SAVE ? `eval/orbit/results/${stamp}.md` : "no report written (--no-save)"}${baseLine ? `\n${baseLine}` : ""}`);
+if (DATED) fs.writeFileSync(path.join(outDir, `${stamp}.json`), JSON.stringify(results.map(({ c, r, fails, j, pass, skipped }) => ({ id: c.id, group: c.group, pass, skipped: skipped || null, fails, judge: j, result: r })), null, 1));
+console.log(`\n${passed}/${ran.length} passed · ${MOCK ? `nothing spent (stand-in models; their token counts would have cost USD ${(spent + judgeUsd).toFixed(3)})` : `USD ${(spent + judgeUsd).toFixed(3)}`} · ${DATED ? `eval/orbit/results/${stamp}.md` : SAVE ? `eval/orbit/results/${ONLY ? "latest-partial-mock" : "latest-mock"}.md` : "no report written (--no-save)"}${baseLine ? `\n${baseLine}` : ""}`);
 fs.rmSync(sandbox, { recursive: true, force: true });
 process.exit(passed === ran.length ? 0 : 1);

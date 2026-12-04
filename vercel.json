@@ -12,6 +12,7 @@
     { "source": "/roof/:id", "destination": "/assets/orbit/roof.html" },
     { "source": "/visit", "destination": "/assets/orbit/visit.html" },
     { "source": "/about", "destination": "/assets/orbit/about.html" },
+    { "source": "/setup", "destination": "/assets/orbit/setup.html" },
     { "source": "/orbit/:path*", "destination": "/assets/orbit/:path*" }
   ],
   "headers": [

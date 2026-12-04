@@ -87,6 +87,7 @@ body.orbit { background: var(--bg); color: var(--fg); font: 400 15px/1.5 var(--f
 .log .i { display: none; }
 .log .who { font: 600 1.08em/1 var(--f-label); letter-spacing: .08em; text-transform: uppercase; margin-right: .55em; }
 .log li.guard .who { color: var(--mark); }
+.log li[hidden] { display: none; }
 .log li > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* buttons: square, lettered like a form */
@@ -135,6 +136,8 @@ body.orbit { background: var(--bg); color: var(--fg); font: 400 15px/1.5 var(--f
 .over .outline { fill: none; stroke: var(--mark); stroke-width: 2.4px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .over .outline.no { stroke: var(--fg); stroke-dasharray: 5 4; stroke-width: 1.6px; }
 .over .outline.no { stroke: #fff; }
+/* Pink is the AI's mark for panels: a roof shown without them is outlined in plain white. */
+.over .outline.plain { stroke: #fff; stroke-width: 2px; }
 .over .hatch { stroke: #fff; stroke-width: 1px; opacity: .55; }
 .scalebar { display: inline-flex; flex-direction: column; gap: .2em; font: 400 1em/1 var(--f-num); }
 .scalebar i { display: block; height: .5em; border: 1px solid currentColor; border-top: 0; position: relative; }

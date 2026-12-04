@@ -1,6 +1,7 @@
 // All settings in one place. Everything can be overridden from .env.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { limit } from "./settings.js";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, "data");
@@ -25,10 +26,11 @@ export const CONFIG = {
   },
 
   // Hard money limits on API spend, in USD (the key is billed in USD; EUR 10 is about USD 10.8).
+  // Read on every use: the setup page (/setup) can change them while the system runs (src/settings.js).
   budget: {
-    totalUsd: num(process.env.BUDGET_USD, 9.0), // stop for good at this point
-    dailyUsd: num(process.env.DAILY_BUDGET_USD, 2.2), // per calendar day (Europe/Madrid)
-    reserveUsd: num(process.env.RESERVE_USD, 1.0), // kept for the live class demo
+    get totalUsd() { return limit("budgetUsd", 9.0); }, // stop for good at this point
+    get dailyUsd() { return limit("dailyUsd", 2.2); }, // per calendar day (Europe/Madrid)
+    get reserveUsd() { return limit("reserveUsd", 1.0); }, // kept for the live class demo
     keyEur: num(process.env.KEY_BUDGET_EUR, 10), // what the key holds, for display
   },
 

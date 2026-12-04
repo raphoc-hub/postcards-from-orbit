@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { CONFIG, PRICES, WEB_SEARCH_USD, todayKey } from "./config.js";
 import { readSpend } from "./store.js";
 import { mockCreate } from "./mock-llm.js";
+import { apiKey } from "./settings.js";
 
 export class BudgetExceeded extends Error {
   constructor(message, scope) {
@@ -14,8 +15,14 @@ export class BudgetExceeded extends Error {
 }
 export class WebToolRejected extends Error {}
 
-let client;
-const api = () => (client ||= new Anthropic({ maxRetries: 0 })); // created lazily; we retry ourselves
+// Created lazily, and again whenever the key changes (a person can paste a new one on the setup
+// page while the system runs: src/settings.js). We retry ourselves.
+let client, clientKey;
+const api = () => {
+  const key = apiKey();
+  if (!client || key !== clientKey) (client = new Anthropic({ maxRetries: 0, ...(key ? { apiKey: key } : {}) })), (clientKey = key);
+  return client;
+};
 
 export function costOf(model, usage = {}) {
   const p = PRICES[model] || PRICES[String(model).replace(/-\d{8}$/, "")] || PRICES["claude-sonnet-5-5"];

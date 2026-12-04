@@ -1261,7 +1261,7 @@ function aiPart(roof, s, brief) {
   else if (v && v.panels && v.panels !== "none") out = `<p class="outcome no"><b>Panels already there</b>Code sets this roof aside: no card.</p>`;
   else if (v) out = `<p class="outcome wait">Look finished. Code checks the rules, then estimates…</p>`;
   const verdict = v
-    ? `<h3 class="h">The AI looked <small>inspector's verdict</small></h3><dl class="kv"><dt>Roof type</dt><dd>${esc(v.roofType)}</dd><dt>Panels already there</dt><dd class="${v.panels === "none" ? "" : "mark"}">${esc(v.panels)}</dd><dt>Usable share</dt><dd>${v.usable === null ? "–" : esc(pct(v.usable))}</dd><dt>Confidence</dt><dd>${v.confidence === null ? "–" : esc(v.confidence.toFixed(2))}</dd></dl><p class="said">${esc(v.reason)}</p>`
+    ? `<h3 class="h">The AI looked <small>inspector's verdict</small></h3><dl class="kv"><dt>Roof type</dt><dd>${esc(v.roofType)}</dd><dt>Panels already there</dt><dd class="${v.panels === "none" ? "" : "mark"}">${esc(v.panels)}</dd><dt>Usable share</dt><dd>${v.usable === null ? "–" : esc(pct(v.usable))}</dd><dt>Confidence</dt><dd>${v.confidence === null ? "–" : esc(v.confidence.toFixed(2))}</dd></dl><p class="said">${esc(v.reason)}${String(v.reason || "").length === 200 && !/[.!?…]$/.test(v.reason) ? "…" : ""}</p>`
     : `<h3 class="h">The AI</h3>${refusedUnseen && !brief ? `<p class="reason">${esc(s.ai.text)}</p>` : ""}`;
   const counted = e && e.judged !== null && e.usable !== null && e.judged > e.usable ? `Counts ${pct(e.usable)} of the roof, not ${pct(e.judged)}: that is what whole blocks of panels cover.` : "";
   const before = e && !brief && s.first ? `Before the look, the first figure was ${s.first.kwp}.` : "";
@@ -1563,6 +1563,23 @@ function log(e) {
   feed.prepend(feedItem(e));
   while (feed.children.length > 14) feed.lastChild.remove();
 }
+// The log on the map shows whole lines only: a line that does not fit in its box is left out,
+// never cut in half. Measured on the layout (not on the rising animation's transform).
+function fitFeed() {
+  const room = feed.clientHeight;
+  if (!room || getComputedStyle(feed).overflowY !== "hidden") { for (const li of feed.children) li.hidden = false; return; }
+  for (const li of feed.children) li.hidden = false;
+  const base = feed.offsetParent === null ? 0 : feed.offsetTop;
+  let full = false;
+  for (const li of feed.children) {
+    const top = li.offsetParent === feed ? li.offsetTop : li.offsetTop - base;
+    if (full || top + li.offsetHeight > room + 0.5) { li.hidden = true; full = true; }
+  }
+}
+let fitting = 0;
+const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fitFeed); };
+new MutationObserver(fitSoon).observe(feed, { childList: true });
+new ResizeObserver(fitSoon).observe(feed);
 async function startLive(first) {
   state = first;
   render();

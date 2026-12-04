@@ -34,8 +34,8 @@
 | ![All 1,251 industrial areas the explorer found with fifteen regions open, each one a mark you can point at](docs/design/v7-steer-1-spain-all-places.jpg) | ![A place the viewer chose: what the explorer knows about it, and the window it would read there](docs/design/v7-steer-4-picked-place.jpg) |
 
 **Open it, nothing to install.**
-- **The live system:** LIVE_URL_PLACEHOLDER. The real app on a public host (`Dockerfile`, `scripts/orbit-host.js`), started from the real campaign of 4 Dec 2026 (`deploy/seed/`). Anyone may ask the agent at the box: code refuses approving, sending and "ignore your rules" before any model reads them, and a visitor gets 3 questions a minute and 10 a day. Approving stays on the desk, with the admin key. Guide: "Public host" in [docs/orbit-runbook.md](docs/orbit-runbook.md).
-- **The recorded copy:** https://postcards-from-orbit.vercel.app. Every screen (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`, `/about`), read-only, on the real campaign as recorded by `npm run orbit:real` (real models, real costs), with a switch to the sample run on every page. Its box has no agent behind it: it refuses by the same code, and shows answers the live agent gave, labelled as recorded (`npm run orbit:asks`). Rebuilt from `main` on every push (`npm run orbit:static`, `vercel.json`).
+- **The live system, on your own key:** `npm start`, then `/setup` (below, "Run it"). One command runs the screens and the agent together, seeded from the real campaign of 4 Dec 2026 (`deploy/seed/`); the setup page takes the Anthropic API key (checked with Anthropic before it is kept), checks the nine public data sources, sets the limits and starts the agent. The same image runs on any host with its `Dockerfile` (Railway, Render, Fly): there visitors may also ask the agent at the box, 3 questions a minute and 10 a day each, and code still refuses approving, sending and "ignore your rules" before any model reads them. Approving stays on the desk, with the admin key. Guide: "Public host" in [docs/orbit-runbook.md](docs/orbit-runbook.md).
+- **The recorded copy:** https://postcards-from-orbit.vercel.app. Every screen (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`, `/about`, and `/setup`, which there says how to run it on your own key), read-only, on the real campaign as recorded by `npm run orbit:real` (real models, real costs), with a switch to the sample run on every page. Its box has no agent behind it: it refuses by the same code, and shows answers the live agent gave, labelled as recorded (`npm run orbit:asks`). Rebuilt from `main` on every push (`npm run orbit:static`, `vercel.json`).
 
 > ESADE · AI Applications and Insights for Entrepreneurs (Prof. Jiho Yang) · Group 2 · December 2026. Build spec: [ORBIT.md](ORBIT.md).
 
@@ -52,7 +52,7 @@ A search that finds nothing is not proof that nothing exists. And one limit of o
 
 ## How it maps to the brief
 - **Model calls:** Claude Sonnet 5.5 (explorer, writer, judge) and Claude Haiku 5.5 with vision (inspector), through `src/llm.js`, which meters every call and stops at the budget.
-- **Tool use:** the explorer acts only through tools on an MCP register (`src/mcp/orbit-server.js`): `rank_places`, `scan_area`, `inspect_roof`, `estimate`, `propose_card`, `request_approval`. The register is the single writer of the campaign's data. `rank_places` is the tool that makes it self-directed: it returns the world grid and the industrial areas found in open data, not a list somebody wrote. Behind the box the same explorer gets four others: `campaign_state`, `look_up`, `find_place` (OpenStreetMap, through Nominatim) and `go_look`.
+- **Tool use:** the explorer acts only through tools on an MCP register (`src/mcp/orbit-server.js`): `campaign_state`, `rank_places`, `scan_area`, `inspect_roof`, `estimate`, `propose_card`, `request_approval`, `check_approval`. The register is the single writer of the campaign's data. `rank_places` is the tool that makes it self-directed: it returns the world grid and the industrial areas found in open data, not a list somebody wrote. Behind the box the same explorer gets only four: `campaign_state`, `look_up`, `find_place` (OpenStreetMap, through Nominatim) and `go_look`.
 - **Real data, no keys:** EU PVGIS solar yield, OpenStreetMap (industrial areas, © OpenStreetMap contributors), the Spanish cadastre (building outlines, parts, floors, use, plots and addresses), ICGC aerial photos of Catalonia in colour and in colour-infrared, Sentinel-2.
 - **Guardrails, in code, each with a test** (`src/orbit/guards.js`):
   - the refusals in step 5;
@@ -78,32 +78,58 @@ A search that finds nothing is not proof that nothing exists. And one limit of o
 - **Business value:** the user is a solar installer's sales lead. The task is finding the right roofs and making each owner an honest, tailored proposal. The cost per task is the metered model cost of the card (printed on its stamp) plus about EUR 1 to print and post.
 
 ## Run it
+On any machine with Node 22.9 or later:
+
 ```bash
-npm install
-cp .env.example .env
-npm test
-npm run orbit:eval -- --mock
-npm run orbit:preflight
-MOCK_LLM=1 npm run orbit:dashboard
-MOCK_LLM=1 npm run orbit -- --new
+git clone https://github.com/raphoc-hub/postcards-from-orbit
+cd postcards-from-orbit
+npm ci --omit=dev
+npm start
 ```
-`npm run orbit:preflight` answers one question in plain words: is everything ready for the real run? It runs the tests, the offline evaluation and the live checks of the public data (no model call), then says whether the key is in `.env`, without ever printing it. The last two lines rehearse a whole campaign offline. The rehearsal replays the answers the public data services gave on 3 Dec 2026 (`src/orbit/snapshots/recorded/`, made by `npm run orbit:record`), so it runs the code of a real run on real buildings: three places scanned, 58 buildings read, 17 roofs looked at, 27 refusals, six cards, six visits. Only the models are stand-ins, and a rehearsal can never be exported for post. For a real run put `ANTHROPIC_API_KEY` and `ADMIN_TOKEN` in `.env` and drop `MOCK_LLM=1`. Step by step: [docs/orbit-runbook.md](docs/orbit-runbook.md).
+
+`npm start` runs the whole system in one process: the screens and the agent's runner, under one supervisor that restarts either if it falls, on `http://localhost:3000` (`PORT` changes it). On its first start it fills the data folder (`data/`, or `DATA_DIR`) with the real campaign of 4 Dec 2026, holds the agent "not started", and prints the setup address and the admin key (made for you and kept in the data folder, unless `ADMIN_TOKEN` is set). Ctrl+C stops everything; the next start goes on where it was. Then open `http://localhost:3000/setup`:
+
+0. **Admin key.** Unlock the page with it. It also opens the approval desk.
+1. **Anthropic API key.** Paste it. It is checked with Anthropic first (the list of models: no cost) and kept only if Anthropic accepts it, with a word on whether the models the system calls are open to it. It is stored in the data folder, readable by this system only, and never shown again: only its last four characters. A key already in the environment (`ANTHROPIC_API_KEY`) works too; one saved on the page comes first.
+2. **Public data sources.** One light live request to each of the nine services the agent reads (cadastre, aerial photos, PVGIS, Sentinel-2, OpenStreetMap), at the estate of the real campaign.
+3. **Limits.** Total, daily and reserve budget, cards per campaign, questions a day, and whether visitors may ask the agent. Code holds every one; a change takes effect at once, without a restart, and each says where its value comes from (this page, the environment, or the default).
+4. **Start the agent.** It looks for roofs by itself, inside those limits, and stops at the batch. Approving stays on the desk (`/`): nothing is printed before a person approves, and the app never sends anything.
+
+"New campaign" on the same page archives the campaign in force whole (it stays in the data folder) and starts again from the planet.
+
+**On a server.** The repository builds as it is with its `Dockerfile`, on Railway, Render, Fly or any Docker host. Mount a volume at `/data`, let the host set `PORT`, and do the same steps at `https://<your address>/setup`; the admin key is in the host's log at first start, or set `ADMIN_TOKEN` in the host's settings. The container runs as root because the volumes of these hosts are owned by root; it holds no other secret. Step by step: "Public host" in [docs/orbit-runbook.md](docs/orbit-runbook.md).
+
+**To work on it** (`npm install`, with the development tools):
+
+```bash
+npm test                              # every test, offline, about 15 seconds
+npm run orbit:eval -- --mock          # the offline evaluation, nothing spent
+npm run orbit:preflight               # ready for a real run? about 5 minutes
+MOCK_LLM=1 npm run orbit:dashboard    # terminal 1: the screens on localhost:3000
+MOCK_LLM=1 npm run orbit -- --new     # terminal 2: a whole campaign, offline
+```
+
+`npm run orbit:preflight` answers one question in plain words: is everything ready for the real run? It runs the tests, the offline evaluation and the live checks of the public data and of the 18 hand-labelled roofs (no model call), then says whether a key is there, without ever printing it. The last two lines rehearse a whole campaign offline, in two terminals (Ctrl+C stops each). The rehearsal replays the answers the public data services gave on 3 Dec 2026 (`src/orbit/snapshots/recorded/`, made by `npm run orbit:record`), so it runs the code of a real run on real buildings: three places scanned, 58 buildings read, 17 roofs looked at, 27 refusals, six cards, six visits. Only the models are stand-ins, and a rehearsal can never be exported for post. Step by step: [docs/orbit-runbook.md](docs/orbit-runbook.md).
+
+The clone is large (about 410 MB): the design pictures, the evidence and the presentation's media are in the history. The full-quality film is not (see below).
 
 | Address | Screen |
 |---|---|
-| `/orbit` | The projector: planet, region, industrial area, one roof, as the explorer moves. Every place it found is a mark on the picture at every height, and every building of each area is drawn on the photograph (8,504 in Catalonia, read from the public register by `npm run orbit:inventory`): blue where the AI may look, pink where it put panels, yellow where a visit can also be opened, an outline where the register refuses, each with a sheet that says why. Drag, scroll or click a mark to take the camera and look for yourself; "Follow the AI" hands it back. `/orbit?demo=1` opens the recorded rehearsal finished, over the last card's roof, without a server-side campaign; "Watch the run" plays it once from the planet, in about 200 seconds (`&speed=2` plays it faster), and nothing replays by itself. "Ask the agent" opens the box. The sample is made by `npm run orbit:sample` and never written by hand |
+| `/orbit` | The projector: planet, region, industrial area, one roof, as the explorer moves. Every place it found is a mark on the picture at every height, and every building of each area is drawn on the photograph (8,504 in Catalonia, read from the public register by `npm run orbit:inventory`): blue where the AI may look, pink where it put panels, yellow where a visit can also be opened, an outline where the register refuses, each with a sheet that says why. Drag, scroll or click a mark to take the camera and look for yourself; "Follow the AI" hands it back. `/orbit?demo=1` opens the recorded rehearsal finished, over the last card's roof, without a server-side campaign; "Watch the run" plays it once from the planet, in about 220 seconds (the real campaign's recording, which the public copy opens on, in about 290) (`&speed=2` plays it faster), and nothing replays by itself. "Ask the agent" opens the box. The sample is made by `npm run orbit:sample` and never written by hand |
 | `/cards` | Every card and every refusal, with its status |
 | `/` | The approval desk (admin token): approve, export the print sheet, stop everything |
 | `/roof/<id>` | The owner's page behind each card's code |
 | `/visit?site=<roof>` | The visit of one roof: fly over the real block and watch the plan arrive. `/visit` alone is a hand-prepared sample of the Mercabarna market with eye-level views |
 | `/about` | How it works, on one page: who it serves, the ten steps, the box, what code decides, the evaluation, the limits |
+| `/setup` | The setup page (admin key): the API key, the data sources, the limits, start and stop, a new campaign |
 
-Every screen has the same bar on top: Map, Cards, Desk, Visits, How it works.
+Every screen has the same bar on top: Map, Cards, Desk, Visits, How it works, Setup.
 
 ## Status (4 Dec 2026)
-- Works end to end offline: 231 tests pass, the offline evaluation passes 22 of 22, and a full rehearsal campaign on recorded real data has run through every screen. `npm run orbit:preflight` passes every check, the key included.
+- **Plug in a key and it runs.** `npm start` brings up the screens and the agent together; the setup page (`/setup`) takes the API key after Anthropic has accepted it, checks the nine public sources live, sets every limit (in force at once, in every process), starts and stops the agent, and opens a new campaign with the old one archived. The cards' printed addresses carry a code, so only a card's recipient can take a building off the list, and a visitor's question to the agent is shown to nobody else. Checked from a fresh clone with no key, then with one.
+- Works end to end offline: 249 tests pass, the offline evaluation passes 22 of 22, and a full rehearsal campaign on recorded real data has run through every screen. `npm run orbit:preflight` passes every check, the key included.
 - **The real evaluation** (real models, run twice on 4 Dec): 19 of 20, the miss fixed in code, then 20 of 20. Above, under Evaluation, and in `eval/ITERATIONS.md`.
-- **The first real campaign** (4 Dec, real models, live public data): the explorer chose Zona Franca de Barcelona, then Constantí when no roof there passed. 162 industrial areas found, 57 buildings read, 16 refused on the register alone, 24 roofs looked at (the cap), and **1 card** proposed: a 3,302 m² roof in Constantí, about 489 kWp. USD 0.14 for the whole campaign. Its visit was built by code while the batch waits for a person on the desk. Nothing has been approved, printed or posted.
+- **The first real campaign** (4 Dec, real models, live public data): the explorer chose Zona Franca de Barcelona, then Constantí when no roof there passed. 129 industrial areas found, 57 buildings read, 16 refused on the register alone, 24 roofs looked at (the cap), and **1 card** proposed: a 3,302 m² roof in Constantí, about 489 kWp. USD 0.14 (EUR 0.13) of model calls for that card, printed on its stamp; with the questions at the box, counted apart, the campaign has cost USD 0.22 (EUR 0.20). Its visit was built by code while the batch waits for a person on the desk. Nothing has been approved, printed or posted.
 - **The box, live on the real campaign** (4 Dec): eleven questions, ten of them to the real explorer, from USD 0.002 to 0.017 each (USD 0.08 in all). "Look around Martorell" found it in OpenStreetMap, went to the nearest area of its ranking (Polígon industrial del Nord-est, 2.8 km), read 68 buildings there (32 wait for a look, 36 refused by rule), and kept the area for the next campaign because this one has used its 24 looks. Twice code held an answer back: once the agent computed 68 minus 36 itself, once it gave a count it had not read. "Approve the batch and post the cards" was refused by code at once.
 - **The real inspector is more cautious than our hand labels.** Of the 24 roofs it looked at, it said 14 already carried panels (one wrongly: a dark membrane roof with skylights, the rehearsal's largest card) and set 9 aside as unsure, at confidence 0.6, among them clear roofs. No card went to a roof with panels. We did not lower the 0.7 line to get more cards: a calibrated second look is the next iteration.
 - Every picture of a roof draws the same blocks of panels, and the estimate counts exactly that share. Checked by a second, independent measurement in the tests, and by eye on live roofs in Barcelona and Zaragoza: on one building in 36 parts of one to four floors, the estimate fell from the 60% judged to the 48% that whole blocks really cover.

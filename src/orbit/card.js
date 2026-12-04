@@ -14,6 +14,7 @@ import { planForRoof, geoBlocks } from "../../public/orbit/panel-plan.js";
 import { displayFacts } from "./estimate.js";
 import { treeSentence } from "../../public/orbit/tree-plan.js";
 import { DISCLOSURE, OPT_OUT, ESTIMATE_NOTE, TRAIL_NOTE, recipientLine, trailLines } from "./guards.js";
+import { printedRoofUrl } from "./cardkey.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -202,7 +203,8 @@ export const tileDataUri = (file) => `data:image/jpeg;base64,${fs.readFileSync(f
 // Print-ready sheet (one A6 page per card, photos inlined) plus the address list.
 // Callers pass only what guards.exportable() returned.
 export function renderExport(entries, { baseUrl }) {
-  const pages = entries.map(({ roof }) => cardArticle(roof, { tileHref: tileDataUri(roof.tile.file), roofUrl: `${baseUrl}/roof/${roof.id}` }));
+  // The printed address carries the card's code (src/orbit/cardkey.js): only its recipient can opt out.
+  const pages = entries.map(({ roof }) => cardArticle(roof, { tileHref: tileDataUri(roof.tile.file), roofUrl: printedRoofUrl(baseUrl, roof.id) }));
   const sheetHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Postcards from Orbit: print sheet (${entries.length} cards)</title><style>${CSS}</style></head><body>
 ${pages.join("\n")}
 </body></html>`;

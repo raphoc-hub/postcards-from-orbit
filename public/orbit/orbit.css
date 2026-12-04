@@ -230,7 +230,7 @@ body.sheet { min-height: 100vh; }
 .bar .wordmark { align-self: center; }
 .bar .pagename { font: 500 1.7em/1 var(--f-label); letter-spacing: .03em; text-transform: uppercase; }
 .bar .runstate, .bar .push { margin-left: auto; }
-.statusline { margin: .7em 0 0; }
+.statusline { margin: .7em 0 0; white-space: normal; }
 .statusline .dot { display: inline-block; width: .5em; height: .5em; margin-right: .6em; background: var(--fg-3); vertical-align: .06em; }
 .statusline .dot.on { background: var(--mark); }
 .bar .runstate .dot { display: inline-block; width: .5em; height: .5em; margin-right: .6em; background: var(--fg-3); vertical-align: .06em; }
@@ -436,6 +436,7 @@ body.roofpage { font-size: 16px; }
 .askbox .asklist { list-style: none; margin: .9em 0 0; padding: 0; }
 .askbox .ask { padding: .75em 0 .7em; border-top: 1px solid var(--rule-soft); }
 .askbox .ask .q { margin: 0; font: 600 1em/1.3 var(--f-label); letter-spacing: .02em; }
+.askbox .ask .q.hidden-q { font-weight: 500; color: var(--fg-2); }
 .askbox .ask .q::before { content: "Q  "; color: var(--fg-3); font-family: var(--f-num); font-weight: 400; font-size: .8em; }
 .askbox .ask .a { margin: .35em 0 0; font: 400 .86em/1.5 var(--f-num); }
 .askbox .ask.guard .a { border-left: 2px solid var(--mark); padding-left: .7em; }
@@ -496,4 +497,43 @@ body.about { padding: 0 clamp(16px, 3.4vw, 56px) 4em; }
 @media (max-width: 900px) {
   .aboutgrid { grid-template-columns: 1fr; }
   .aboutgrid .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- the setup page (body.setup): the key, the sources, the limits, the agent ---------- */
+.setup .h .stepno { display: inline-block; min-width: 1.5em; font-family: var(--f-num); font-weight: 500; color: var(--fg-3); }
+.setup .main > section .kv { max-width: 44em; margin-top: .8em; }
+.setup .is-locked { opacity: .45; }
+.setup .is-locked .tokenrow, .setup .is-locked .actions { pointer-events: none; }
+.setup .tokenrow { max-width: 44em; }
+.setup .tokenrow .btn { flex: none; }
+.setup .kv > dd.mark, .setup td.mark { color: var(--mark); }
+.srctable { width: 100%; max-width: 60em; margin-top: .9em; border-collapse: collapse; font-size: .92em; }
+.srctable th { padding: .3em .8em .3em 0; text-align: left; font: 600 .82em/1.2 var(--f-label); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); border-bottom: 1px solid var(--rule); }
+.srctable td { padding: .45em .8em .4em 0; vertical-align: top; border-bottom: 1px solid var(--rule-soft); }
+.srctable td.note { font-size: .78em; }
+.srctable .r { text-align: right; padding-right: 0; white-space: nowrap; }
+.srctable td.empty { color: var(--fg-2); font: 400 .78em/1.45 var(--f-num); }
+.limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 1.1em 2em; max-width: 60em; margin-top: 1em; }
+.limits .limit { display: flex; flex-direction: column; gap: .3em; }
+.limits input[type="number"] { width: 100%; min-height: 2.3em; padding: .35em 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; font: 500 1.25em/1.2 var(--f-num); }
+.limits input[data-edited] { border-bottom-color: var(--mark); }
+.limits .note { font-size: .7em; }
+.setup .check { display: flex; align-items: center; gap: .6em; margin-top: 1.6em; font: 600 .95em/1.3 var(--f-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.setup .check input { width: 1.05em; height: 1.05em; margin: 0; accent-color: var(--fg); }
+.selfhost { max-width: 60em; margin-top: 1.9em; }
+.selfhost .steps { margin: 1em 0 0; padding: 0; list-style: none; counter-reset: step; }
+.selfhost .steps li { counter-increment: step; padding: .9em 0 .8em 2.4em; border-bottom: 1px solid var(--rule-soft); position: relative; }
+.selfhost .steps li::before { content: counter(step); position: absolute; left: 0; top: .78em; font: 500 1.3em/1 var(--f-num); color: var(--fg-3); }
+.selfhost .cmd { margin: .5em 0 0; padding: .7em .9em; background: var(--card); border: 1px solid var(--rule-soft); font: 400 .85em/1.5 var(--f-num); white-space: pre-wrap; overflow-wrap: anywhere; }
+body.setup.busy { cursor: progress; }
+
+/* A phone held upright: the screens' links wrap onto their own line instead of running off the
+   side, and the desk's tally reads as two columns of figures. */
+@media (max-width: 600px) {
+  .bar .links { flex-wrap: wrap; gap: .6em 1.1em; }
+  .bar .push { margin-left: 0; flex-basis: 100%; }
+  .bar .runstate { white-space: normal; }
+  .tally { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1em .8em; }
+  .tally > div { padding: 0; border: 0 !important; }
+  .tally b { font-size: 2.1em; }
 }

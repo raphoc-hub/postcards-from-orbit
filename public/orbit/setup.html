@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+
+<title>Postcards from Orbit · setup</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/orbit/system.css">
+<link rel="stylesheet" href="/assets/orbit/orbit.css">
+<script type="module" src="/assets/orbit/setup.js"></script>
+</head>
+<body class="orbit sheet desk setup">
+<div class="demobar" id="demobar" hidden></div>
+<header class="bar">
+  <a class="wordmark" href="/orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="5" transform="rotate(-26 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19.9" cy="7" r="2.1" fill="currentColor"/></svg>Postcards from Orbit</a>
+  <span class="pagename">Setup</span>
+  <nav class="links topnav push" aria-label="Screens"><a href="/orbit">Map</a><a href="/cards">Cards</a><a href="/">Desk</a><a href="/visit">Visits</a><a href="/about">How it works</a><a href="/setup" aria-current="page">Setup</a></nav>
+  <button class="btn solid" id="start" type="button" disabled>Start the agent</button>
+</header>
+<p class="runstate statusline"><i id="dot" class="dot"></i><b id="next">connecting</b><span id="nextNote"></span></p>
+
+<section class="selfhost" id="selfhost" hidden>
+  <h2 class="h">Run it on your own key</h2>
+  <p class="note">This is the public copy: recordings, with no server behind it, so nothing here can be set. The whole system is in the repository. On any machine with Node 22.9 or later:</p>
+  <ol class="steps">
+    <li><span class="label">Get it</span><pre class="cmd">git clone https://github.com/raphoc-hub/postcards-from-orbit
+cd postcards-from-orbit
+npm ci --omit=dev</pre></li>
+    <li><span class="label">Start it</span><pre class="cmd">npm start</pre><p class="note">The first lines it prints give the setup address and the admin key.</p></li>
+    <li><span class="label">Set it up</span><p class="note">Open <b class="num">http://localhost:3000/setup</b>, unlock it with the admin key, paste your Anthropic API key (checked before it is kept), check the data sources, set the limits, and start the agent.</p></li>
+  </ol>
+  <p class="note">On a server: the repository builds as it is with its <b class="num">Dockerfile</b> (Railway, Render, Fly or your own). Mount a volume at <b class="num">/data</b>. Step by step: <b class="num">docs/orbit-runbook.md</b>, "Public host".</p>
+</section>
+
+<main class="deskgrid" id="live">
+  <div class="main">
+    <section id="tokenCard">
+      <h2 class="h"><span class="stepno">0</span>Admin key</h2>
+      <p class="note">The admin key opens this page and the desk. It is ADMIN_TOKEN if you set one; otherwise <b>npm start</b> made one and printed it, and it is kept in the data folder (admin-token.txt).</p>
+      <div class="tokenrow"><input type="password" id="token" autocomplete="off" aria-label="Admin key"><button class="btn solid" id="saveToken" type="button">Unlock</button></div>
+    </section>
+
+    <section class="locked" id="keyCard">
+      <h2 class="h"><span class="stepno">1</span>Anthropic API key</h2>
+      <dl class="kv" id="keyKv"></dl>
+      <p class="note" id="keyNote"></p>
+      <div class="tokenrow"><input type="password" id="apikey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Anthropic API key"><button class="btn solid" id="saveKey" type="button">Check and save</button></div>
+      <p class="note">The key is checked with Anthropic first (the list of models: it costs nothing). A key Anthropic refuses is not kept. Once kept, it is in the data folder, readable by this system only, and never shown again: only its last four characters.</p>
+      <div class="actions"><button class="btn" id="checkKey" type="button">Check again</button><button class="btn" id="removeKey" type="button">Remove the saved key</button></div>
+    </section>
+
+    <section class="locked" id="sourcesCard">
+      <h2 class="h"><span class="stepno">2</span>Public data sources</h2>
+      <p class="note">Everything the agent reads is open public data, asked for live. One light request to each, at the industrial estate of the real campaign.</p>
+      <table class="srctable" id="sources"><tbody><tr><td class="empty" colspan="4">Not checked yet.</td></tr></tbody></table>
+      <p class="note" id="sourcesNote"></p>
+      <div class="actions"><button class="btn" id="checkSources" type="button">Check the sources</button></div>
+    </section>
+
+    <section class="locked" id="limitsCard">
+      <h2 class="h"><span class="stepno">3</span>Limits</h2>
+      <p class="note">Code holds every limit: no model can go past one. Changes take effect at once, without a restart. Where each value comes from is said beside it: this page, the environment (.env or the host's settings), or the default.</p>
+      <form id="limitsForm" class="limits" autocomplete="off"></form>
+      <p class="flag" id="limitsError" hidden></p>
+      <div class="actions"><button class="btn solid" id="saveLimits" type="button">Save the limits</button><button class="btn" id="resetLimits" type="button">Back to the environment and defaults</button></div>
+      <label class="check"><input type="checkbox" id="publicAsk"> <span>Visitors may ask the agent, without the admin key</span></label>
+      <p class="note" id="publicAskNote"></p>
+    </section>
+
+    <section class="locked" id="agentCard">
+      <h2 class="h"><span class="stepno">4</span>The agent</h2>
+      <dl class="kv" id="agentKv"></dl>
+      <p class="note">Started, the agent looks for roofs by itself, inside the limits above, and stops at the batch: nothing is printed or sent before a person approves it on the desk, and the app never sends anything itself.</p>
+      <div class="actions"><button class="btn solid" id="start2" type="button" disabled>Start the agent</button></div>
+    </section>
+  </div>
+
+  <aside class="side locked" id="side">
+    <section>
+      <h2 class="h">Campaign</h2>
+      <dl class="kv" id="campaignKv"><dt>Campaign</dt><dd>–</dd></dl>
+      <p class="note" id="commandNote"></p>
+      <p class="note">A new campaign starts again from the planet. The one in force is archived whole (its places, roofs, cards and batch) and stays in the data folder. Type its id to confirm.</p>
+      <div class="tokenrow"><input type="text" id="confirmId" autocomplete="off" spellcheck="false" aria-label="Campaign id to confirm" placeholder="type the campaign id"><button class="btn" id="newCampaign" type="button">New campaign</button></div>
+      <p class="note" id="archiveNote"></p>
+    </section>
+    <section>
+      <h2 class="h">Spend</h2>
+      <dl class="kv" id="spendKv"><dt>Spent</dt><dd>–</dd></dl>
+    </section>
+    <section>
+      <h2 class="h">This system</h2>
+      <dl class="kv" id="modeKv"><dt>Mode</dt><dd>–</dd></dl>
+      <p class="note">The address the cards' codes open is PUBLIC_DASHBOARD_URL (on Railway and Render it is found by itself).</p>
+    </section>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

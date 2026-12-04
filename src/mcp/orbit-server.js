@@ -474,21 +474,31 @@ server.registerTool("check_approval", { description: "Has the team approved a ba
 // What a person typed reaches this register through the console's own file (OFILES.asks). Code
 // judges it again here (askVerdict): a refusal is written to the public log with its reason and
 // never reaches a model. The rest waits for the runner, which gives it to the explorer as data.
+// The file only grows; the register keeps how many of its lines it has taken (asksRead) and reads
+// only the lines after them, so a question is taken once, ever, however many the register keeps.
 function syncAsks() {
   const seen = new Set(db.asks.map((a) => a.id));
   let added = 0;
-  for (const q of readJSONL(OFILES.asks)) {
+  const lines = readJSONL(OFILES.asks);
+  const from = Number.isInteger(db.asksRead) && db.asksRead <= lines.length ? db.asksRead : 0;
+  for (const q of lines.slice(from)) {
     if (!/^ask_[\w-]{4,40}$/.test(String(q?.id || "")) || seen.has(q.id)) continue;
     const v = askVerdict(q.text);
     const text = cleanText(q.text, ASK_MAX) || "(empty)";
-    const a = { id: q.id, at: q.ts || now(), text, status: v.ok ? "waiting" : "refused", ...(v.ok ? {} : { refused: { code: v.code, reason: v.reason } }) };
+    const visitor = q.from === "public";
+    const a = { id: q.id, at: q.ts || now(), text, status: v.ok ? "waiting" : "refused", ...(visitor ? { from: "public" } : {}), ...(v.ok ? {} : { refused: { code: v.code, reason: v.reason } }) };
     db.asks.push(a);
     seen.add(a.id);
     added += 1;
-    event(v.ok ? "ask" : "ask_refused", v.ok ? "person" : "guard", v.ok ? `A person asked: "${text}"` : `A person asked: "${text}". ${refusalLine(v)}`, a.id);
+    // A visitor's words are never put on the public log or the projector (anyone could write anything
+    // there): the log says a visitor asked, and a refusal gives its reason only. The team's are quoted.
+    const said = visitor ? (v.ok ? "A visitor asked the agent a question." : `A visitor's question was refused. ${refusalLine(v)}`) : v.ok ? `A person asked: "${text}"` : `A person asked: "${text}". ${refusalLine(v)}`;
+    event(v.ok ? "ask" : "ask_refused", v.ok ? "person" : "guard", said, a.id);
   }
   db.asks = db.asks.slice(-100);
-  if (added) save();
+  const moved = db.asksRead !== lines.length;
+  db.asksRead = lines.length;
+  if (added || moved) save();
   return added;
 }
 const fold = (s) => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -604,7 +614,7 @@ server.registerTool("save_answer", { description: "Internal: store the agent's a
 server.registerTool("create_campaign", { description: "Internal: start a campaign.", inputSchema: {} }, async () => {
   // What a person asked in the box stays (its answers, and the place it asked for when the last
   // campaign could no longer look: the new campaign starts there).
-  db = { ...empty(), costs: db.costs.mock && !CONFIG.mockLLM ? empty().costs : db.costs, appliedDecisions: db.appliedDecisions, asks: db.asks || [], askedNext: db.askedNext || null };
+  db = { ...empty(), costs: db.costs.mock && !CONFIG.mockLLM ? empty().costs : db.costs, appliedDecisions: db.appliedDecisions, asks: db.asks || [], asksRead: db.asksRead, askedNext: db.askedNext || null };
   db.campaign = { id: id("orb"), createdAt: now(), mock: CONFIG.mockLLM, fixtures: sources.usesFixtures(), recorded: sources.replays(), stage: "rank", mission: "Find the roofs where solar would do the most good and make each owner an honest postcard.", placeId: null, timeline: [{ at: now(), stage: "rank", note: "campaign created" }], log: [] };
   save();
   event("campaign", "runner", "Campaign started: the explorer looks at the planet. Nobody typed a mission.", db.campaign.id);

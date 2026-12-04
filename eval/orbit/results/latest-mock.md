@@ -1,8 +1,8 @@
 # Orbit eval: mock harness check
 
-2026-12-04T15:49:06.445Z · **MOCK models and fixture data: harness check only. It shows the code rules hold; it says nothing about how well the real inspector sees.**
+2026-12-04T18:04:03.004Z · **MOCK models and fixture data: harness check only. It shows the code rules hold; it says nothing about how well the real inspector sees.**
 
-**22 / 22 passed** (6 skipped: real roofs that need the real inspector) · cost USD 0.266 (agents 0.252, judge 0.014)
+**22 / 22 passed** (6 skipped: real roofs that need the real inspector) · nothing spent (stand-in models): cost USD 0.264 (agents 0.247, judge 0.017)
 
 | Case | Group | Code checks | Judge (honesty/clarity/no pressure/assumptions) | Result |
 |---|---|---|---|---|

@@ -579,7 +579,8 @@ export async function demoEvents() {
   const d = await loadDemo();
   const total = d.script.reduce((s, x) => s + x.wait, 0);
   let t = Date.now() - total * 1000;
-  return d.script.map((x) => normEvent({ ...x.event, ts: new Date((t += x.wait * 1000)).toISOString() }));
+  // A recorded campaign keeps the time each line was written (Madrid time); the sample run is timed back from now.
+  return d.script.map((x) => { const at = new Date((t += x.wait * 1000)).toISOString(); return normEvent({ ...x.event, ts: x.event.ts || at }); });
 }
 
 // The sample state as it looked after some of the scripted steps.
@@ -642,7 +643,7 @@ export function runDemo({ onState, onEvent, onLoop = () => {}, onDone = () => {}
         if (set.spend) p.spend = set.spend;
         if (set.campaign) p.campaign = { ...p.campaign, ...set.campaign };
         if (!instant) onState(demoView(d.state, p));
-        onEvent(normEvent({ ...step.event, ts: new Date().toISOString() }), { instant });
+        onEvent(normEvent({ ...step.event, ts: step.event.ts || new Date().toISOString() }), { instant });
       }
       if (instant) onState(demoView(d.state, p));
       onDone({ instant });
@@ -794,7 +795,7 @@ export function roofFigure(roof, { panels = true, credit = true, lazy = true, ba
   const planted = draw && pp ? roof.trees?.planned || [] : [];
   const crownPx = (((roof.trees?.rules?.crownAtMaturityM || 3) / ((bbox[3] - bbox[1]) * 111320)) * h).toFixed(1);
   const dots = planted.length ? `<g class="trees">${planted.map(([lat, lon]) => { const [x, y] = px([lon, lat]).split(","); return `<circle cx="${x}" cy="${y}" r="${crownPx}"/>`; }).join("")}</g>` : "";
-  const over = `<svg class="over" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aerial photo with the building outline${pp ? " and a possible panel layout" : ""}${dots ? " and a possible line of new trees" : ""}">${pp ? `<path class="panels" d="${pp.blocks}"/><path class="joints" d="${pp.joints}"/>` : ""}${dots}${d ? `<path class="outline${skipped ? " no" : ""}" d="${d}" fill-rule="evenodd"/>` : ""}</svg>`;
+  const over = `<svg class="over" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aerial photo with the building outline${pp ? " and a possible panel layout" : ""}${dots ? " and a possible line of new trees" : ""}">${pp ? `<path class="panels" d="${pp.blocks}"/><path class="joints" d="${pp.joints}"/>` : ""}${dots}${d ? `<path class="outline${skipped ? " no" : pp ? "" : " plain"}" d="${d}" fill-rule="evenodd"/>` : ""}</svg>`;
   const img = im.url ? `<img alt="" ${lazy ? 'loading="lazy" ' : ""}decoding="async" referrerpolicy="no-referrer" src="${esc(im.url)}"${im.fallback ? ` data-fallback="${esc(im.fallback)}"` : ""}>` : "";
   const ph = im.url ? "" : `<div class="ph">${POLICY[photoService(im.service)] ? "No open aerial photo here" : "Aerial photo not loaded: this server's content policy only allows its own cached tiles"}</div>`;
   let ticks = "", cap = "";
