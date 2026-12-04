@@ -12,7 +12,7 @@ How to go from the offline rehearsal to the first run with real models, then to 
 npm run orbit:preflight
 ```
 
-It runs the tests (198), the offline evaluation (17 of 17), the live check of the public data sources and of the 18 hand-labelled roofs, then reads the names of the settings in `.env`. Every line should say `ok`. Without the key its last line is "The one thing left: paste the key into .env"; with it, "Ready", followed by the two commands of sections 3 and 4. A line marked `check` is a setting to look at (a `MOCK_LLM` line left in `.env`, or regions other than Catalonia). `--offline` skips the live checks.
+It runs the tests (215), the offline evaluation (17 of 17), the live check of the public data sources and of the 18 hand-labelled roofs, then reads the names of the settings in `.env`. Every line should say `ok`. Without the key its last line is "The one thing left: paste the key into .env"; with it, "Ready", followed by the two commands of sections 3 and 4. A line marked `check` is a setting to look at (a `MOCK_LLM` line left in `.env`, or regions other than Catalonia). `--offline` skips the live checks.
 
 The same checks one by one, if a line fails: `npm test`, `npm run orbit:eval -- --mock`, `npm run orbit:smoke`, `npm run orbit:eval -- --live-check`.
 

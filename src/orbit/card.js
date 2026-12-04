@@ -50,7 +50,7 @@ export function assumptionsNote(est) {
   const f = displayFacts(est);
   // When whole blocks cannot cover what the inspector judged usable, the estimate counts less, and says so.
   const l = est.layout;
-  const share = l && l.counted < l.judged ? `${f.usable} of it counted (an AI judged ${Math.round(l.judged * 100)}% usable from the photo; whole blocks of panels, 1 m clear of every edge${l.steps ? " and of every step in the roof's height" : ""}, cover ${f.usable})` : `${f.usable} of it usable (judged by an AI from the photo)`;
+  const share = l && l.counted < l.judged ? `${f.usable} of it counted (an AI judged ${Math.round(l.judged * 100)}% usable from the photo; whole blocks of panels, 1 m clear of every edge${l.steps ? " and of every step in the roof's height" : ""}${l.things ? ` and 0.5 m clear of the ${l.things === 1 ? "thing" : `${l.things} things`} the photo shows on the roof` : ""}, cover ${f.usable})` : `${f.usable} of it usable (judged by an AI from the photo)`;
   return `Assumptions: roof outline of ${f.area} from the cadastre; ${share}; ${a.kwp_per_m2} kWp of panels per m2; yield of ${f.yield} (EU PVGIS, ${a.tilt_deg} degree tilt, ${a.system_loss_pct}% losses); one home uses ${a.home_kwh_year.toLocaleString("en-GB")} kWh a year.`;
 }
 
@@ -61,7 +61,7 @@ export function roofSvg(roof, href) {
   const { width: W, height: H, bbox } = roof.tile;
   const d = svgPath(roof.polygons, bbox, W, H);
   const u = Number(roof.estimate?.inputs?.usable_fraction);
-  const plan = u > 0 ? planForRoof(roof.polygons, u, { steps: roof.steps }) : null;
+  const plan = u > 0 ? planForRoof(roof.polygons, u, { steps: roof.steps, keepOut: Array.isArray(roof.keepOut) ? roof.keepOut : null }) : null;
   const r = (n) => Math.round(n * 10) / 10;
   const at = ([x, y]) => `${r(x)},${r(y)}`;
   let blocks = "", joints = "";

@@ -16,6 +16,7 @@ import { OFILES, ORBIT_DIR, FIXTURES } from "../orbit/paths.js";
 import { activeRegions, regionOf, photoServiceOf, yieldScore, estateScore, SCAN_M } from "../orbit/places.js";
 import { bboxAround, tileBbox } from "../orbit/geo.js";
 import { heightSteps, roofedShare } from "../orbit/parts.js";
+import { keepOutOf } from "../orbit/keepout.js";
 import * as sources from "../orbit/sources.js";
 import { estimate as computeEstimate, displayFacts } from "../orbit/estimate.js";
 import { RULES, eligibility, registerVerdict, normalizeVerdict, inspectionDecision, oneRoof, safeAddress, cleanText, textProblems, cardProblems, exportable, trailOf, regionsLabel, countedShare, count, MIN_COUNTED_SHARE } from "../orbit/guards.js";
@@ -384,7 +385,19 @@ server.registerTool("estimate", { description: "Compute the estimate for an insp
       event("guard_block", "guard", `The building parts of ${r.id} could not be read (${String(e?.message || e).slice(0, 120)}): its estimate does not know where the roof changes height.`, r.id);
     }
   }
-  const clear = r.steps?.length ? "1 m clear of every edge and of every step in the roof's height" : "1 m clear of every edge";
+  // What stands on the roof, read by code from the photo the inspector looked at: skylights,
+  // plant, panels already there, the valleys between its spans (src/orbit/keepout.js). Read once.
+  if (!Array.isArray(r.keepOut) && r.tile) {
+    const ko = keepOutOf(r);
+    if (ko) {
+      r.keepOut = ko.boxes;
+      r.keepOutRead = { things: ko.seen, boxes: ko.boxes.length, leftOut: ko.leftOut, pixelM: ko.pixelM, source: r.tile.source || "", at: now() };
+      delete r.keepOutNote;
+      if (ko.seen) event("estimate", "code", `The photo of ${r.id} shows ${count(ko.seen, "thing")} standing on its roof (skylights, plant, valleys between spans or panels already there): blocks of panels keep 0.5 m clear of each.`, r.id);
+    } else r.keepOutNote = "The roof's photo could not be read: the layout does not know what stands on the roof.";
+  }
+  const sees = Array.isArray(r.keepOut) && r.keepOut.length ? ", 0.5 m clear of everything the photo shows on the roof" : "";
+  const clear = (r.steps?.length ? "1 m clear of every edge and of every step in the roof's height" : "1 m clear of every edge") + sees;
   const share = countedShare(r);
   if (share.counted < MIN_COUNTED_SHARE) {
     skip(r, "no_layout", `Whole blocks of panels, ${clear}, cover ${Math.round(share.counted * 100)}% of this outline (the inspector judged ${Math.round(share.judged * 100)}% usable): too little to draw or to count.`);
@@ -393,7 +406,7 @@ server.registerTool("estimate", { description: "Compute the estimate for an insp
   }
   try {
     r.yield = { kwhPerKwp: p.yieldKwhPerKwp, source: p.yieldSource, fetchedAt: p.yieldFetchedAt, placeId: p.id };
-    r.estimate = { ...computeEstimate({ areaM2: r.areaM2, usableFraction: share.counted, yieldKwhPerKwp: p.yieldKwhPerKwp }), layout: { judged: share.judged, counted: share.counted, blocks: share.blocks, steps: r.steps?.length || 0 }, at: now() };
+    r.estimate = { ...computeEstimate({ areaM2: r.areaM2, usableFraction: share.counted, yieldKwhPerKwp: p.yieldKwhPerKwp }), layout: { judged: share.judged, counted: share.counted, blocks: share.blocks, steps: r.steps?.length || 0, ...(r.keepOutRead ? { things: r.keepOutRead.things } : {}) }, at: now() };
     if (share.counted < share.judged) event("guard_block", "guard", `Estimate for ${r.id} counts ${Math.round(share.counted * 100)}% of the roof, not the ${Math.round(share.judged * 100)}% the inspector judged usable: that is all whole blocks of panels cover, ${clear}.`, r.id);
   } catch (e) {
     event("guard_block", "guard", `No estimate for ${r.id}: ${e.message}`, r.id);

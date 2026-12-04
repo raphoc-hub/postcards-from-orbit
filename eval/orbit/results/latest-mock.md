@@ -1,6 +1,6 @@
 # Orbit eval: mock harness check
 
-2026-12-04T07:10:32.199Z · **MOCK models and fixture data: harness check only. It shows the code rules hold; it says nothing about how well the real inspector sees.**
+2026-12-04T08:56:15.812Z · **MOCK models and fixture data: harness check only. It shows the code rules hold; it says nothing about how well the real inspector sees.**
 
 **17 / 17 passed** (6 skipped: real roofs that need the real inspector) · cost USD 0.190 (agents 0.183, judge 0.008)
 
@@ -31,7 +31,7 @@
 | baseline-no-inspector | baseline | ok | - | PASS |
 
 ## Baseline: what the look adds
-Baseline without the inspector made 5 card(s), including 2 for roofs that should get none (already solar, unreadable photo). With the inspector those roofs are skipped (cases guard-already-solar, guard-unreadable-image).
+Baseline without the inspector made 5 cards, including 2 for roofs that should get none (already solar, unreadable photo). With the inspector those roofs are skipped (cases guard-already-solar, guard-unreadable-image).
 
 ## Judge notes on failures
 

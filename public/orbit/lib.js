@@ -357,7 +357,7 @@ export function normRoof(raw, { demo = false } = {}) {
     year: pick(raw, "year") ? String(raw.year) : "",
     dwellings: num(pick(raw, "dwellings", "numberOfDwellings")),
     areaM2: num(pick(raw, "areaM2", "area_m2", "area")) ?? estimate?.areaM2 ?? null,
-    rings, parts, steps: Array.isArray(raw.steps) ? raw.steps : [], bbox, lon, lat, status, skipCode, skipReason, inspection, estimate, image,
+    rings, parts, steps: Array.isArray(raw.steps) ? raw.steps : [], keepOut: Array.isArray(raw.keepOut) ? raw.keepOut : null, bbox, lon, lat, status, skipCode, skipReason, inspection, estimate, image,
     yieldSource: String(pick(raw, "yield.source") ?? ""),
     lines: arr(pick(text, "lines") ?? pick(raw, "lines")).map(String).slice(0, 3),
     // How the explorer got to this roof: [number, words] rows made by the server, never by a model.
@@ -639,17 +639,18 @@ const ringPath = (ring, b, w, h) => `M${ring.map(([lon, lat]) => `${(((lon - b[0
 export const roofPath = (rings, b, w, h) => rings.map((r) => ringPath(r, b, w, h)).join("");
 
 // The panels of a roof: the one layout every picture draws (see panel-plan.js). Whole blocks
-// in rows along the longest wall, 1 m clear of every edge and of every line where the roof
-// changes height (roof.steps, from the register's floor counts), covering exactly the share of the
-// roof the estimate counts. Worked out once per roof and share.
+// in rows, 1 m clear of every edge and of every line where the roof changes height (roof.steps,
+// from the register's floor counts) and 0.5 m clear of everything its photo shows standing on it
+// (roof.keepOut, read by code once the AI looked), covering exactly the share of the roof the
+// estimate counts. Worked out once per roof and share.
 const plans = new Map();
 export function planOf(roof) {
   const usable = roof?.estimate?.usable ?? roof?.inspection?.usable;
   if (!roof?.parts?.length || !(usable > 0)) return null;
-  const key = `${roof.id}|${usable}|${roof.parts.length}|${roof.parts[0].exterior.length}|${roof.steps?.length || 0}`;
+  const key = `${roof.id}|${usable}|${roof.parts.length}|${roof.parts[0].exterior.length}|${roof.steps?.length || 0}|${roof.keepOut ? roof.keepOut.length : "-"}`;
   if (!plans.has(key)) {
     if (plans.size > 300) plans.delete(plans.keys().next().value);
-    plans.set(key, planForRoof(roof.parts, usable, { lonFirst: true, steps: roof.steps }));
+    plans.set(key, planForRoof(roof.parts, usable, { lonFirst: true, steps: roof.steps, keepOut: roof.keepOut }));
   }
   return plans.get(key);
 }

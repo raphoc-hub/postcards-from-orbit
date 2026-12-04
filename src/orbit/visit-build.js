@@ -305,7 +305,7 @@ export function composeVisit(roof, partsXml, { id = roof?.id, place = null, buil
   if (!parts.length) throw new Error("The register returned no building parts for this window.");
   // The roof's one layout, the same blocks as on the card and on every screen, moved into
   // this visit's own coordinates (metres east and south of the middle of its window).
-  const { frame, ...laid } = planForRoof(polys, usable, { steps: roof.steps });
+  const { frame, ...laid } = planForRoof(polys, usable, { steps: roof.steps, keepOut: Array.isArray(roof.keepOut) ? roof.keepOut : null });
   const plan = { ...laid, blocks: laid.blocks.map((b) => [...toM(...frame.toLatLon(b)).map(r2), ...b.slice(2)]) };
   if (!plan.blocks.length) throw new Error("No block of panels fits on this roof's outline: no plan to show.");
   const trees = treesOfVisit(roof, crowns, toM, win.half);

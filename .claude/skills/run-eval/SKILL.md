@@ -1,9 +1,10 @@
 ---
 name: run-eval
-description: Run Rival's eval suite once (mock or real; Vigía's is npm run vigia:eval), read the report, and log the iteration in eval/ITERATIONS.md. Use when asked to evaluate, test the agent's judgement, or check a fix.
+description: Run Postcards from Orbit's evaluation once (offline harness, or real models when asked), read the report, and log the iteration in eval/ITERATIONS.md. Use when asked to evaluate, test the agent's judgement, or check a fix. Rival's suite is npm run eval; Vigía's is npm run vigia:eval.
 ---
-1. Run `npm run eval -- --mock` first (free) to make sure the harness is green.
-2. Only if asked for a real run: `npm run eval -- --label "iteration N"`. It costs about USD 0.5. Never loop it: the API key is shared.
-3. Read `eval/results/latest.md`. For each failure, separate "code check failed" from "judge failed", and read the judge's rationale.
-4. Fix the root cause (prompt, fraud rule or code), add a unit test if the bug was in code, then re-run only the failing cases with `--cases id1,id2`.
-5. Append the run to `eval/ITERATIONS.md`: date, score, what failed, what changed.
+1. Always first, free: `npm run orbit:eval -- --mock`. It must pass every case it runs (17 of 17 on 4 Dec 2026; the 6 inspection cases on real roofs need the real inspector and are skipped offline). The report is `eval/orbit/results/latest-mock.md`.
+2. Also free, about a minute, no model call: `npm run orbit:eval -- --live-check` confirms the 18 hand-labelled real roofs are still in their photo windows.
+3. Only if asked for a real run: `npm run orbit:eval -- --label "iteration N"`. It needs the key in `.env` (presence checked by `npm run orbit:preflight`, never printed). Run it once. Never loop it: the key is shared with the class.
+4. Read `eval/orbit/results/latest.md`. For each failure, separate a code check that failed from a judge that marked down a card, and read the judge's reason.
+5. Fix the root cause in code where a rule matters (`src/orbit/guards.js`, `src/orbit/estimate.js`), add a test in `test/orbit-*.test.js`, and re-run only the failing cases: `npm run orbit:eval -- --cases id1,id2 --label "iteration N+1"`.
+6. Append the run to `eval/ITERATIONS.md`: date, score, what failed, why, what changed. Then update sheet 14 of `presentation/deck/index.html` ("Run 1") with the real result.

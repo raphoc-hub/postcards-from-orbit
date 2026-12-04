@@ -202,17 +202,18 @@ export function inspectionDecision(verdict) {
 
 // ---------- the share of a roof an estimate may count ----------
 // What the inspector judged usable, and never more than whole blocks of panels can cover on
-// the outline, 1 m clear of every edge (public/orbit/panel-plan.js). Every picture of the
-// roof draws exactly this share, so the number on a card and the drawing always agree.
+// the outline, 1 m clear of every edge and step, and 0.5 m clear of everything the roof's photo
+// shows standing on it (roof.keepOut, src/orbit/keepout.js; public/orbit/panel-plan.js). Every
+// picture of the roof draws exactly this share, so the number on a card and the drawing agree.
 //   { judged, counted, blocks }: counted is 0 when no whole block fits.
 export const MIN_COUNTED_SHARE = 0.05;
 const shareMemo = new Map();
 export function countedShare(roof) {
   const judged = Number(roof?.inspection?.usable_fraction);
   if (!(judged > 0) || !roof?.polygons?.length) return { judged: judged > 0 ? judged : 0, counted: 0, blocks: 0 };
-  const key = JSON.stringify([roof.id, judged, roof.areaM2, roof.polygons.length, roof.polygons[0]?.exterior?.[0], roof.steps?.length || 0, roof.steps?.[0] || 0]);
+  const key = JSON.stringify([roof.id, judged, roof.areaM2, roof.polygons.length, roof.polygons[0]?.exterior?.[0], roof.steps?.length || 0, roof.steps?.[0] || 0, Array.isArray(roof.keepOut) ? roof.keepOut.length : -1, roof.keepOut?.[0] || 0]);
   if (!shareMemo.has(key)) {
-    const plan = planForRoof(roof.polygons, judged, { steps: roof.steps });
+    const plan = planForRoof(roof.polygons, judged, { steps: roof.steps, keepOut: Array.isArray(roof.keepOut) ? roof.keepOut : null });
     if (shareMemo.size > 400) shareMemo.delete(shareMemo.keys().next().value);
     shareMemo.set(key, { judged, counted: plan?.blocks?.length ? plan.drawnShare : 0, blocks: plan?.blocks?.length || 0 });
   }

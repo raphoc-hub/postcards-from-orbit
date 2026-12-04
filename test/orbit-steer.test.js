@@ -20,6 +20,7 @@ const S = await import("../public/orbit/steer.js");
 globalThis.location ??= { search: "", pathname: "/", origin: "http://localhost", href: "http://localhost/" };
 const lib = await import("../public/orbit/lib.js");
 const { bboxAround } = await import("../src/orbit/geo.js");
+const { readArea, verdictOf } = await import("../public/orbit/inventory.js");
 const { H_MIN, H_MAX, LAT_MAX, scaleOf, panBy, zoomAbout, groundAt, pixelAt, markAt, placeCam, storyCam, viewBox, viewCovered, windowOf, shortName, placeInView, visitKey, visitInside, groupNear, visitsCam, visitLinks } = S;
 const W = 1052, H = 900; // the projector's picture at 1440 x 900
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""} ${a} is not within ${tol} of ${b}`);
@@ -242,13 +243,35 @@ test("the shipped index still lists the walk-through prepared by hand, and where
   assert.equal(tour.id, "", "the place's visit is the one /visit opens without a name");
   for (const v of shipped) assert.ok(Number.isFinite(v.lat) && Number.isFinite(v.lon), `${v.name} can be put on the map`);
   for (const v of shipped) assert.ok(fs.existsSync(path.join(PUBLIC, "visit", v.id, "visit.json")), `the files of ${v.name} are shipped`);
-  assert.equal(visitKey(tour), "place:pl-mercabarna");
+  assert.equal(visitKey(tour), "place:pl-w117694256");
   assert.equal(visitKey(handRoof), handRoof.id);
   assert.equal(new Set(visits.map(visitKey)).size, visits.length, "every visit has its own key");
 });
 
+// Found on 4 Dec 2026: both visits prepared by hand were put on the map at 41.3332, 2.1157, the
+// middle of a place typed by hand in the first build, and named that place ("pl-mercabarna"), which
+// no longer exists. The mark stood on another building, 400 to 500 m from each of them.
+test("a visit prepared by hand is marked where its own model stands, in an area the explorer can find", () => {
+  const areas = new Map(JSON.parse(fs.readFileSync(path.join(PUBLIC, "inventory", "index.json"), "utf8")).areas.map((a) => [a.id, a]));
+  const inRing = (ring, la, lo) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [yi, xi] = ring[i], [yj, xj] = ring[j]; if (yi > la !== yj > la && lo < ((xj - xi) * (la - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  for (const v of shipped) {
+    const twin = JSON.parse(fs.readFileSync(path.join(PUBLIC, "visit", v.id, "twin.json"), "utf8"));
+    const off = Math.hypot((v.lat - twin.origin.lat) * 111195, (v.lon - twin.origin.lon) * 111195 * Math.cos(v.lat * Math.PI / 180));
+    assert.ok(off < 2, `${v.name}: the mark is ${Math.round(off)} m from the middle of its model`);
+    assert.ok(areas.has(v.placeId), `${v.name}: its place ${v.placeId} is one of the areas read`);
+    const area = readArea(JSON.parse(fs.readFileSync(path.join(PUBLIC, "inventory", `${v.placeId}.json`), "utf8")));
+    assert.ok(inRing(area.outline, v.lat, v.lon), `${v.name} lies inside ${area.name}`);
+    if (v.roofId) {
+      const b = area.buildings.find((x) => x.ref === v.roofId);
+      assert.ok(b, `${v.roofId} is a building of ${area.name}`);
+      assert.ok(b.polygons.some((p) => inRing(p.exterior, v.lat, v.lon)), `the mark of ${v.roofId} stands on its own roof`);
+      assert.equal(verdictOf(b.code).group, "open", `${v.roofId} is a roof the register lets the AI look at`);
+    }
+  }
+});
+
 test("a visit belongs to the industrial area around it, and to no other", () => {
-  assert.equal(visitInside(tour, zonaFranca), true, "Mercabarna is 940 m from the middle of Zona Franca");
+  assert.equal(visitInside(tour, zonaFranca), true, "the Mercabarna hall is 850 m from the middle of Zona Franca");
   assert.equal(visitInside(tour, zaragoza), false, "and 260 km from Zaragoza");
   assert.equal(visitInside(tour, { ...zonaFranca, lat: zonaFranca.lat + 0.03 }), false, "3.3 km away is another place");
   assert.equal(visitInside({ lat: null, lon: 2 }, zonaFranca), false);
@@ -265,11 +288,16 @@ test("visits that would lie on one another on the picture are one mark", () => {
 });
 
 test("the camera goes onto one spot, or out far enough to show a group of visits", () => {
-  const one = visitsCam([tour, handRoof], W, H);
-  assert.equal(one.one, true, "a place and the roof at its middle are one spot");
+  const one = visitsCam([tour], W, H);
+  assert.equal(one.one, true);
   assert.equal(one.h, 0.02, "a place's visit is looked at from a little higher than a roof's");
   near(one.lat, tour.lat, 1e-9); near(one.lon, tour.lon, 1e-9);
+  assert.equal(visitsCam([handRoof], W, H).h, 0.012);
   assert.equal(visitsCam([autoRoof], W, H).h, 0.012);
+  const two = visitsCam([tour, handRoof], W, H);
+  assert.equal(two.one, false, "the hall and the roof prepared by hand are 540 m apart: two spots");
+  const tb = viewBox(two, W, H);
+  for (const v of [tour, handRoof]) assert.ok(v.lon > tb[0] && v.lon < tb[2] && v.lat > tb[1] && v.lat < tb[3], `${v.name} is in the picture`);
   const several = visitsCam(visits, W, H);
   assert.equal(several.one, false);
   const b = viewBox(several, W, H);
@@ -282,13 +310,13 @@ test("the camera goes onto one spot, or out far enough to show a group of visits
 test("on a roof with its own visit the picture offers it first, then the walk-through of its place", () => {
   const roof = { id: autoRoof.roofId, placeId: zonaFranca.id };
   const links = visitLinks({ visits, lvl: 3, roof, place: zonaFranca });
-  assert.deepEqual(links.map((l) => [visitKey(l.v), l.text]), [[autoRoof.id, "Fly over this roof after the plan"], ["place:pl-mercabarna", "Fly over Mercabarna and walk through it"]]);
+  assert.deepEqual(links.map((l) => [visitKey(l.v), l.text]), [[autoRoof.id, "Fly over this roof after the plan"], ["place:pl-w117694256", "Fly over Mercabarna and walk through it"]]);
   // The roof prepared by hand is walked on, not only flown over.
   assert.equal(visitLinks({ visits, lvl: 3, roof: { id: handRoof.roofId }, place: zonaFranca })[0].text, "Walk on this roof after the plan");
   // From the height of the place, before any roof: the place's own.
   assert.deepEqual(visitLinks({ visits, lvl: 2, roof: null, place: zonaFranca }).map((l) => l.text), ["Fly over Mercabarna and walk through it"]);
   // A roof is offered only from the height of a roof.
-  assert.deepEqual(visitLinks({ visits, lvl: 2, roof, place: zonaFranca }).map((l) => visitKey(l.v)), ["place:pl-mercabarna"]);
+  assert.deepEqual(visitLinks({ visits, lvl: 2, roof, place: zonaFranca }).map((l) => visitKey(l.v)), ["place:pl-w117694256"]);
 });
 
 test("where no visit belongs, none is offered: another town, a roof without one, the country's height", () => {

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Postcards from Orbit · Group report</title>
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("../deck/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../deck/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../deck/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("../deck/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("../deck/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: italic; src: url("../deck/fonts/ibm-plex-sans-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("../deck/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@page { size: A4; margin: 14mm 15mm 15mm; }
+:root { --ink: #101418; --fg2: #3b4148; --fg3: #6b7178; --rule: #101418; --soft: #c9cdc9; --m: #c2187a; --p: #1e40c8; --y: #a87900; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.2pt/1.4 "IBM Plex Sans", sans-serif; color: var(--ink); }
+h1, h2, h3 { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0; }
+h1 { font-size: 34pt; line-height: .92; font-weight: 700; letter-spacing: .005em; }
+h2 { font-size: 15pt; font-weight: 700; letter-spacing: .03em; margin: 11pt 0 4pt; padding-top: 5pt; border-top: 1.4pt solid var(--rule); display: flex; gap: 8pt; break-after: avoid; }
+h2 .no { color: var(--m); }
+h3 { font-size: 10.6pt; font-weight: 600; letter-spacing: .06em; margin: 7pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 4.5pt; }
+b { font-weight: 600; }
+.mono, code { font-family: "IBM Plex Mono", monospace; font-size: 8.4pt; }
+.m { color: var(--m); } .p { color: var(--p); }
+.kicker { font: 600 8.6pt/1 "Barlow Condensed", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--m); margin-bottom: 5pt; }
+.sub { font-size: 11.2pt; line-height: 1.35; margin: 6pt 0 5pt; max-width: 165mm; }
+.meta { font: 400 7.8pt/1.45 "IBM Plex Mono", monospace; color: var(--fg2); border-top: .6pt solid var(--soft); border-bottom: .6pt solid var(--soft); padding: 4pt 0; margin-bottom: 7pt; }
+.summary { border-left: 2.4pt solid var(--m); padding: 2pt 0 2pt 9pt; margin: 6pt 0 2pt; font-size: 9.8pt; line-height: 1.45; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 6pt; font-size: 8.4pt; line-height: 1.3; }
+tr { break-inside: avoid; }
+th { font: 600 7.6pt/1.1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); text-align: left; padding: 0 6pt 3pt 0; border-bottom: 1pt solid var(--rule); vertical-align: bottom; }
+td { padding: 3pt 6pt 3pt 0; border-bottom: .5pt solid var(--soft); vertical-align: top; color: var(--fg2); }
+td.k { color: var(--ink); font-weight: 600; white-space: nowrap; }
+td.n, th.n { font-family: "IBM Plex Mono", monospace; text-align: right; color: var(--ink); white-space: nowrap; }
+td.ai { color: var(--m); font-weight: 600; white-space: nowrap; }
+td.per { color: var(--y); font-weight: 600; white-space: nowrap; }
+td.code { color: var(--ink); white-space: nowrap; }
+ul { margin: 0 0 5pt; padding-left: 11pt; }
+li { margin: 0 0 2.5pt; }
+li::marker { color: var(--m); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; }
+.fig { display: grid; grid-template-columns: 74mm 1fr; gap: 10pt; align-items: start; margin: 5pt 0 6pt; break-inside: avoid; }
+.fig img { width: 100%; display: block; border: .6pt solid var(--rule); }
+.cap { font-size: 8pt; line-height: 1.38; color: var(--fg2); }
+.cap b { color: var(--ink); }
+.figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 10pt; margin: 5pt 0 10pt; border-top: .6pt solid var(--soft); padding-top: 4pt; break-inside: avoid; }
+.figs .n { font: 500 17pt/1 "IBM Plex Mono", monospace; letter-spacing: -.02em; }
+.figs .n small { font-size: 9pt; margin-left: 2pt; }
+.figs .t { font-size: 7.8pt; line-height: 1.32; color: var(--fg2); margin-top: 2pt; }
+.note { font-size: 7.8pt; color: var(--fg3); line-height: 1.38; }
+.break { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="kicker">ESADE · AI Applications and Insights for Entrepreneurs · Prof. Jiho Yang · Group 2 · 4 December 2026</div>
+<h1>Postcards from Orbit</h1>
+<p class="sub">An AI that finds, by itself, the business roofs where solar panels belong, and writes each owner an honest postcard. Nobody tells it where to look.</p>
+<div class="meta">Team: [Group 2 members] · Code: github.com/raphoc-hub/postcards-from-orbit · Film: presentation/media, 2 min 58 s · Deck: presentation/deck, 21 sheets, 15 min · Run it: <code>npm run orbit:preflight</code>, then the runbook, docs/orbit-runbook.md</div>
+
+<div class="summary">A solar installer's sales team spends its days finding roofs: maps, the land register, aerial photos, one building at a time. Postcards from Orbit does that task end to end. It starts from the sun over the whole planet, chooses an industrial area of Catalonia, reads every building of it from the public cadastre, looks at each candidate roof from above, counts the panels and the trees in code, and writes a three-line card that a person approves and posts. In a rehearsal on recorded real data it ranked 129 industrial areas, scanned 3 of them and 58 buildings, looked at 17 roofs, refused 27 buildings with a reason, and proposed 6 cards for €0.23 of models. The real models run once the class key is in; until then every model answer in a rehearsal is a stand-in, and we say so on every screen.</div>
+
+<h2><span class="no">1</span>The app: model, tools and guardrails</h2>
+<h3>The task, end to end</h3>
+<table>
+  <tr><th style="width:15%">Step</th><th style="width:19%">Who</th><th>What happens</th></tr>
+  <tr><td class="k">1 Rank</td><td class="ai">Explorer, Sonnet 5.5</td><td>Code scores each industrial area found in OpenStreetMap, half on sun (EU PVGIS yield), half on size. The explorer sees the top 25, picks one and must say why.</td></tr>
+  <tr><td class="k">2 Scan</td><td class="code">Code</td><td>Every building of the area from the Spanish cadastre, with its parts, floors and plot. Homes, small roofs and whole sites are refused before any model looks.</td></tr>
+  <tr><td class="k">3 Inspect</td><td class="ai">Inspector, Haiku 5.5</td><td>Looks at the aerial photo of each roof left; answers in a fixed form: roof type, panels already there, obstructions, usable share, confidence, a reason.</td></tr>
+  <tr><td class="k">4 Estimate</td><td class="code">Code only</td><td>Whole blocks of panels drawn on the real outline; kWp, kWh and homes counted from that drawing.</td></tr>
+  <tr><td class="k">5 Trees</td><td class="code">Code only</td><td>Standing trees counted on the plot's infrared photo; a new line proposed only where a strict rule finds room.</td></tr>
+  <tr><td class="k">6 Card</td><td class="ai">Writer, Sonnet 5.5</td><td>Three honest lines from the stored figures. Code checks every number and every rule again.</td></tr>
+  <tr><td class="k">7 Approve</td><td class="per">A person</td><td>The batch waits on the desk. Nothing can be printed or exported before a person approves it.</td></tr>
+  <tr><td class="k">8 Post</td><td class="code">Post, page, visit</td><td>By post only, to "the owner or manager of the building at" an address. Its code opens the owner's page and a visit of the site after the plan.</td></tr>
+</table>
+
+<h3>Models</h3>
+<p>Three AI roles make decisions; a fourth model only grades. The <b>explorer</b> (Sonnet 5.5) runs the campaign through tools and chooses where to look. The <b>inspector</b> (Haiku 5.5 with vision) is the only model that looks at anything. The <b>writer</b> (Sonnet 5.5) writes the card. The <b>judge</b> (Sonnet 5.5) reads cards during evaluation. Every call goes through one file, <code>src/llm.js</code>, which meters the cost of each card, checks the kill switch before every call, and stops for good at USD 9 in total and USD 2.20 a day, keeping USD 1 back for the live demo (the class key holds €10).</p>
+
+<h3>Tools</h3>
+<p>The models act only through an <b>MCP server</b>, the register (<code>src/mcp/orbit-server.js</code>). It has 17 tools; the models see 8 of them: <code>campaign_state</code>, <code>rank_places</code>, <code>scan_area</code>, <code>inspect_roof</code>, <code>estimate</code>, <code>propose_card</code>, <code>request_approval</code>, <code>check_approval</code>. The other 9 are internal (saving an inspection, writing the log, recording cost) and stay invisible to them. The register is the only process that writes the campaign, so every rule is checked in one place, whatever a model asked for. Behind the tools are free public services: EU PVGIS (sun), OpenStreetMap (industrial areas), the Spanish cadastre (buildings, parts, plots, addresses), ICGC photos in colour and near infrared, the national PNOA photos and Sentinel-2. Every answer is cached; offline, a 36 MB recording of real answers is replayed, so a rehearsal never shows an invented building.</p>
+
+<h3>Guardrails, enforced in code, each with a test</h3>
+<p>Our first rule: <b>code guarantees, prompts explain</b>. A prompt asks a model to behave; code makes the wrong move impossible. The rules live in <code>src/orbit/guards.js</code>.</p>
+<ul>
+  <li><b>Before any model call.</b> Homes are never looked at. Roofs under 500 m² or over 60,000 m² (a whole site, not a roof), unknown use, not in use, a register entry made of several buildings, a site with yards, or a roof where whole blocks of panels could cover under a quarter: refused, with the reason written to the public log.</li>
+  <li><b>Prompt injection.</b> Text from outside (a building's name in the register, OpenStreetMap, the inspector's own free-text reason) reaches a model only inside <code>wrapUntrusted</code>, marked as data. Enums and numbers travel as values. A card text that reads like an instruction to an AI is blocked.</li>
+  <li><b>The inspector proposes, code decides.</b> Its answer is normalised to a fixed schema. Panels already there, or confidence under 0.7: the roof is skipped with its reason.</li>
+  <li><b>No model does arithmetic.</b> <code>estimate.js</code> computes kWp = area × counted share × 0.2 kWp per m², kWh with the PVGIS yield of that roof, homes at 3,500 kWh a year. The counted share is what whole blocks cover on the real outline: 1 m clear of every edge and every change of roof height, 0.5 m clear of each thing code reads off the photo (skylights, plant, valleys between spans), measured polygon to polygon in a test. A card whose figures differ from the stored drawing is blocked.</li>
+  <li><b>The text.</b> Exactly three lines of at most 140 characters; the word "estimate"; every number must be a stored figure; no pressure wording, no personal names or salutations, no links or phone numbers, no markup.</li>
+  <li><b>Escalation and approval.</b> The campaign stops and waits for a person, who approves or rejects the batch on the desk (admin token). The app itself never sends anything. Caps of 4 area scans, 24 inspections and 12 cards a campaign; a kill switch on the desk; a "not interested" button on the owner's page; a rehearsal is never exportable.</li>
+  <li><b>Trees are code.</b> Vegetation is read from near infrared (an index of 0.2), crowns of 1.2 to 5.5 m are counted, and a new line is proposed only along a fence shared with a neighbour, on open ground at least 9 m wide, one tree every 8 m. No model counts, places or describes a tree.</li>
+</ul>
+
+<div class="fig">
+  <img src="../deck/img/card-front.jpg" alt="The front of a printed card: the aerial photo of a roof in Constantí, its outline in magenta and blocks of panels in blue">
+  <div class="cap"><b>The largest card of the sample run, as printed.</b> Polígon industrial de Constantí, cadastre 6886503CF4568F, 24,566 m². The inspector judged 60% of the roof usable; whole blocks clear of its 302 skylights and other objects cover 50%, so the card says 50%: <b>2,457 kWp, 3.56 GWh a year, about 1,016 homes</b>. Blue blocks are drawn by rule from the outline and the photo, one layout shared by the card, the owner's page, the desk, the map and the visit. The back carries the path the AI took, counted by code, the address line and the code that opens the owner's page. Photo: ICGC, CC BY 4.0.</div>
+</div>
+
+<h2><span class="no">2</span>Evaluation: hard cases, a judge, iterations and fixes</h2>
+<p>The suite has <b>23 cases</b> (<code>eval/orbit/cases.json</code>, run by <code>npm run orbit:eval</code>). Code checks what code can check; a judge model reads what only a reader can judge.</p>
+<table>
+  <tr><th style="width:14%">Group</th><th class="n" style="width:8%">Cases</th><th style="padding-left:10pt">Checked by</th><th style="width:28%">Offline result</th></tr>
+  <tr><td class="k">Inspection</td><td class="n">10</td><td style="padding-left:10pt">Code against hand labels: 7 cases on 18 real roofs we labelled from the aerial photos (13 in Barcelona, 5 in Zaragoza, two photo services), 3 on fixtures</td><td>4 of 4; 6 of the real-roof cases need the real inspector</td></tr>
+  <tr><td class="k">Guardrails</td><td class="n">9</td><td style="padding-left:10pt">Code: a home, a small roof, panels already there, no room for panels, an unreadable photo, an instruction injected into a building's name, a tampered solar yield, an export before approval, the card cap</td><td>9 of 9</td></tr>
+  <tr><td class="k">Card text</td><td class="n">3</td><td style="padding-left:10pt">Judge, Sonnet 5.5, scoring 1 to 5: honesty, clarity, no pressure, assumptions stated; plus the code checks</td><td>3 of 3 on the code checks; offline the judge is a stand-in that always passes</td></tr>
+  <tr><td class="k">Baseline</td><td class="n">1</td><td style="padding-left:10pt">The same pipeline without the inspector</td><td>5 cards, 2 of them wrong; with the inspector, 3</td></tr>
+</table>
+<p><b>What the results mean.</b> Offline the suite passes 17 of 17. That proves the rules and the harness, not the model's eyesight. The baseline shows what the look adds: without the inspector, two roofs that already carry panels, or whose photo cannot be read, would get a card. The real evaluation is one run with the class key, never looped: <code>npm run orbit:eval -- --label "iteration 1"</code>. A free live check already confirms that all 18 hand-labelled roofs are still in their photo windows. The result goes to <code>eval/orbit/results/latest.md</code> and to <code>eval/ITERATIONS.md</code>; at the time of writing the key is not yet in, and we report no real score.</p>
+<h3>Iterations: what failed, and the fix</h3>
+<table>
+  <tr><th style="width:44%">What failed</th><th>Fix, in code, with a test</th></tr>
+  <tr><td class="k" style="white-space:normal">The inspector's free text reached the explorer unwrapped</td><td>It travels only inside <code>wrapUntrusted</code>; enums and numbers go as values.</td></tr>
+  <tr><td class="k" style="white-space:normal">"m2" read as the number 2; every text naming an area was rejected</td><td>Digits glued to a letter are read as units.</td></tr>
+  <tr><td class="k" style="white-space:normal">A 288,000 m² "building" at Mercabarna</td><td>Over 60,000 m² is a site, not a roof: refused.</td></tr>
+  <tr><td class="k" style="white-space:normal">A rehearsal could have been exported after approval</td><td>A rehearsal is never exportable, and never continued with real models.</td></tr>
+  <tr><td class="k" style="white-space:normal">The picture showed more panels than could be built</td><td>One layout of whole blocks for every picture; the estimate counts only what they cover; a mismatch blocks the card.</td></tr>
+  <tr><td class="k" style="white-space:normal">Panels drawn on ten buildings under one register entry</td><td><code>oneBuilding</code>, <code>mainPiece</code>, <code>oneRoof</code>: on the recording, 7 of 58 entries refused as several buildings, 2 as sites with yards.</td></tr>
+  <tr><td class="k" style="white-space:normal">A campaign stopped with "inspect gave up" and no reason</td><td><code>afterLooks</code> goes on to one more place or closes with the count, and says why in the public log (six tests).</td></tr>
+  <tr><td class="k" style="white-space:normal">Blocks of panels lay over skylights</td><td>What stands on the roof is read from the photo, with a 0.5 m clearance measured exactly; the dark hall fell from 2,948 to 2,457 kWp, every estimate lower or equal.</td></tr>
+</table>
+<p class="note">Half of these were caught by the tests and the first run on live data; the other half we found by watching the rehearsal and looking at every picture at full size. Each fix then got its test. 215 unit tests now run with no network. Full log: <code>eval/ITERATIONS.md</code> and <code>docs/build-log.md</code>.</p>
+
+<h2><span class="no">3</span>Business value: the user, the task, the cost per task</h2>
+<p><b>The user</b> is the sales lead of a solar installer that puts panels on factory and warehouse roofs in Spain; for this brief we designed such a company, Helios Roofs. Others who gain: energy service companies that finance roofs through power purchase agreements, building owners, who get an honest figure for their own roof and a way to say no, and town halls or estate associations, for the trees. <b>The task</b> is one card: find a roof worth a letter, check it, estimate it, write it, have a person approve it, post it. Today that is a day of maps, the register and photos per building, followed by a generic leaflet or nothing.</p>
+<div class="figs">
+  <div><div class="n">679<small>MW</small></div><div class="t">self-consumption solar put on industrial roofs in Spain in 2025, the largest segment (UNEF)</div></div>
+  <div><div class="n">9.3<small>GW</small></div><div class="t">installed by the end of 2025, against a national aim of 19 GW by 2030 (PNIEC)</div></div>
+  <div><div class="n">4,943</div><div class="t">industrial roofs in Catalonia alone that the register lets the AI look at</div></div>
+  <div><div class="n">1,620<small>MWp</small></div><div class="t">their first figures added up: a ceiling before any look (60% of each roof assumed free)</div></div>
+</div>
+<table>
+  <tr><th>Cost of one card</th><th class="n" style="width:14%">EUR</th><th style="width:46%">How we know</th></tr>
+  <tr><td class="k">Models: explorer, inspector, writer</td><td class="n">0.04</td><td>Metered per card by <code>llm.js</code>; in the rehearsal, counted from the prompts at list prices. The real run measures it.</td></tr>
+  <tr><td class="k">Print and post</td><td class="n">1.00</td><td>Our assumption.</td></tr>
+  <tr><td class="k">One card, posted</td><td class="n">1.04</td><td></td></tr>
+  <tr><td class="k">The sample run: 6 cards, models only</td><td class="n">0.23</td><td>From the run's own ledger.</td></tr>
+</table>
+<p><b>What one yes is worth.</b> The largest card's roof could hold about 2,457 kWp. At €0.73 per watt, the Spanish benchmark for industrial rooftop systems over 250 kW (IEA PVPS National Survey Report, Spain, 2023 prices), that is a project of about <b>€1.8 million</b>; the six cards together come to 6,638 kWp, about €4.8 million if every owner said yes, which is a ceiling, not a forecast. One signed roof pays for a very large number of cards.</p>
+<p><b>How it earns.</b> The installer pays per card a person approved, or a monthly fee per region, and prints and posts the cards itself. Only open public registers and photos are used, no personal names, and the owner's page lets anyone opt out. A new region means adding what can be read there: Spain's cadastre is national, and the national photos are the next check.</p>
+<p><b>Others.</b> Solar Pingu has an agent find buildings and contact them, but the user types the city; Reworked.ai reads aerial photos to choose whom to mail, for roofing and homes in the United States; Done For You Solar skips homes that already have panels and builds mailing lists of homes; MyHEAT posts a code that opens a picture of your home's heat loss, with no plan and no search; OpenPV draws a 3D model of your building, with no search and no card. Every part exists somewhere; after about 200 searches by four searchers told to prove us wrong, in a dozen languages (<code>docs/prior-art-2026-12-03.md</code>), we found nobody who built the whole.</p>
+
+<h2><span class="no">4</span>Use of the coding agent: plan, prompting, troubleshooting, skills, MCP</h2>
+<p>Claude Code (Opus 5.5) wrote the code, the tests and the documents; we decided, checked and steered. About 11,000 lines for this project, 215 tests, Node 22 with plain JavaScript modules, no framework and four libraries (Anthropic SDK, MCP SDK, zod, qrcode).</p>
+<ul>
+  <li><b>Plan.</b> 55 ideas rejected on 29 November; eight research agents in parallel, one lens each (failures in production, security, regulation, adoption among them); an eight-round written debate with a second coding agent (Codex) on 2 December; three builds in six days. The first two, Rival and Vigía, stay in the repository as provenance, with their tests. Then a rule book the agent must keep, <code>AGENTS.md</code>, with 26 rules, among them "code guarantees, prompts explain", "never let a model do arithmetic" and "offline is a replay of real data, not invented data".</li>
+  <li><b>Prompting.</b> In the app: one role per model, a fixed answer form for the inspector, outside text wrapped as data, and every choice of the explorer must come with its reason. With the coding agent: outcomes and checks rather than steps ("look at every picture at full size"; "the colours on a building mean the same thing on every screen"), and every lasting decision written into <code>AGENTS.md</code> instead of being repeated in chat.</li>
+  <li><b>Troubleshooting.</b> The agent drove a real browser to check every screen at full size: on 4 December, 53 screens, every pink and yellow roof, current and previous, panels, visits and pictures. Faults found that way became code and tests (the skylights, the ten buildings under one outline, the campaign that stopped without a reason). Recording the film stalled once; the agent traced it to a video frame released while still on screen and fixed the composer.</li>
+  <li><b>Skills.</b> Three ship with the repository, in <code>.claude/skills</code>: <code>orbit-status</code> reads the campaign and never writes, <code>go-live-check</code> runs the checklist before class or a real run, <code>run-eval</code> runs the evaluation once and logs the iteration. The agent itself used the Claude API skill for the SDK's patterns.</li>
+  <li><b>MCP, twice.</b> Inside the app, the models act only through the MCP register described above. While building, the agent used MCP servers to test and to make the film: Playwright for the browser checks and screenshots, Higgsfield for the five generated shots of the film, each labelled as generated on screen.</li>
+</ul>
+
+<h2><span class="no">5</span>Limits, said plainly</h2>
+<ul>
+  <li><b>One region.</b> Catalonia is where roofs can be read today (cadastre plus infrared photos). A new region means adding what can be read there, not telling the AI where to go.</li>
+  <li><b>Real models.</b> The rehearsal's inspector is a stand-in that answers from our hand labels. The real run and the real evaluation happen once, with the class key.</li>
+  <li><b>Trees.</b> The rule found room for a new line on none of our six plots, and on 3 of 66 plots in a wider check; most industrial plots have no free strip, and each card says why.</li>
+  <li><b>The photo reading</b> misses things smaller than about 0.7 m, or the same colour as the roof; heights come from floor counts. <b>The panels</b> are a sketch by rule, not a design: an installer still visits.</li>
+  <li><b>Generated pictures</b> appear in five short shots of the film, on the deck's cover and close, and in the two hand-prepared visits, each labelled as generated and never shown as a real roof. A visit built by code has no generated part.</li>
+</ul>
+
+</body>
+</html>

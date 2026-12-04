@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Postcards from Orbit · the film</title>
+<!-- Puts the demo film together on one canvas and records it, picture and score, as MP4.
+     Opened by make-film.mjs, which serves the frames filmed by capture.mjs, the generated shots and the
+     score under http://film.local/. The timeline is timeline.json. Nothing here is a picture of a place:
+     the places are the filmed frames of the live app; the generated shots carry their label on screen. -->
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+html, body { margin: 0; background: #000; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+const W = 1920, H = 1080;
+const C = { bg: "#0a0c0f", fg: "#f2f4f3", fg2: "rgba(242,244,243,.7)", fg3: "rgba(242,244,243,.46)", mark: "#ff3da5", plan: "#3b6bff", visit: "#ffd400", rule: "rgba(242,244,243,.2)" };
+const F = { label: '"Barlow Condensed", sans-serif', num: '"IBM Plex Mono", monospace', text: '"IBM Plex Sans", sans-serif' };
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+let OFFLINE = false; // rendering frame by frame: videos are only ever seeked, never played
+const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const fade = (t, a, b, inn = 0.4, out = 0.4) => Math.min(clamp01((t - a) / inn), clamp01((b - t) / out));
+
+const T = await (await fetch("/film/timeline.json")).json();
+await document.fonts.load('700 40px "Barlow Condensed"'); await document.fonts.load('600 20px "Barlow Condensed"');
+await document.fonts.load('400 20px "IBM Plex Mono"'); await document.fonts.load('500 20px "IBM Plex Mono"');
+await document.fonts.load('400 20px "IBM Plex Sans"'); await document.fonts.load('500 20px "IBM Plex Sans"');
+
+// ---------- sources ----------
+const segs = {};
+for (const name of new Set(T.clips.filter((c) => c.seg).map((c) => c.seg))) segs[name] = await (await fetch(`/frames/${name}/index.json`)).json();
+const videos = {};
+for (const src of new Set(T.clips.filter((c) => c.video).map((c) => c.video))) {
+  const v = document.createElement("video"); v.src = `/media/${src}`; v.muted = true; v.preload = "auto"; v.playsInline = true;
+  await new Promise((r) => { v.oncanplaythrough = r; v.load(); });
+  videos[src] = v;
+}
+// A frame of a filmed segment at a time of the segment: the last one drawn at or before it.
+const frameAt = (seg, s) => { const f = segs[seg].frames; let lo = 0, hi = f.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (f[m][1] <= s) lo = m; else hi = m - 1; } return lo; };
+// The filmed app changes picture on a 1/30 s grid of film time, whatever the page's drawing pace, so the
+// frames asked for ahead are exactly the frames drawn, in a still and in the recording alike.
+const STEP = 1 / 30, LOOK = 1.2, LANES = 4;
+const onGrid = (t) => Math.floor(t / STEP + 1e-6) * STEP;
+const segFrame = (c, t) => frameAt(c.seg, srcTime(c, onGrid(Math.max(c.at, t))));
+// Frames are decoded ahead of the clock (fetch, then createImageBitmap off the main thread), the one
+// needed soonest first, a few at a time; a frame whose moment has passed is never decoded. Drawing
+// counts every picture: on time, or late (then the nearest earlier frame of the same clip stands in).
+const key = (seg, i) => `${seg}/${i}`;
+const cache = new Map(), queued = new Map(), inflight = new Map();
+let clock = 0, pass = 0, running = 0;
+const want = (seg, i, need) => {
+  const k = key(seg, i);
+  if (cache.has(k) || inflight.has(k)) return;
+  const q = queued.get(k);
+  if (!q || q.pass !== pass || need < q.need) queued.set(k, { seg, i, need, pass });
+};
+const pump = () => {
+  while (running < LANES && queued.size) {
+    let best = null; for (const q of queued.values()) if (!best || q.need < best.need) best = q;
+    const k = key(best.seg, best.i); queued.delete(k);
+    if (best.pass !== pass || best.need < clock - STEP) continue; // no longer wanted, or its moment has passed
+    running++;
+    inflight.set(k, fetch(`/frames/${best.seg}/${segs[best.seg].frames[best.i][0]}`).then((r) => r.blob()).then((b) => createImageBitmap(b))
+      .then((bm) => { cache.set(k, bm); }).catch(() => {}).finally(() => { running--; inflight.delete(k); pump(); }));
+  }
+};
+const held = new Map(); // clip -> the picture it last drew, kept until the clip is over
+const stats = new Map(); // clip -> { drawn, late, run, worst }
+const getFrame = (c, i) => {
+  const st = stats.get(c) || { drawn: 0, late: 0, run: 0, worst: 0 }; stats.set(c, st); st.drawn++;
+  let bm = cache.get(key(c.seg, i));
+  if (bm) st.run = 0;
+  else {
+    st.late++; st.run++; st.worst = Math.max(st.worst, st.run);
+    const lo = frameAt(c.seg, srcTime(c, c.at));
+    for (let j = i - 1; j >= lo && !bm; j--) bm = cache.get(key(c.seg, j));
+    bm = bm || held.get(c) || null;
+  }
+  if (bm) held.set(c, bm);
+  return bm;
+};
+const srcTime = (c, t) => { // the segment's own time at film time t, through the clip's speed ramp
+  const local = t - c.at;
+  if (!c.ramp) return c.from + local * (c.speed || 1);
+  let s = c.from, prev = 0;
+  for (const [until, speed] of c.ramp) { const d = Math.min(local, until) - prev; if (d <= 0) break; s += d * speed; prev = until; }
+  if (local > prev) s += (local - prev) * c.ramp[c.ramp.length - 1][1];
+  return s;
+};
+const prefetch = (t) => {
+  clock = t; pass++;
+  const keep = new Set();
+  for (const c of T.clips) {
+    if (!c.seg || t < c.at - LOOK || t > c.at + c.dur + (c.xout || 0)) continue;
+    const end = Math.min(t + LOOK, c.at + c.dur + (c.xout || 0));
+    for (let tt = onGrid(Math.max(c.at, t)); tt <= end + 1e-6; tt += STEP) { const i = segFrame(c, tt); keep.add(key(c.seg, i)); want(c.seg, i, tt); }
+  }
+  // Frames no clip needs any more are let go; a picture a clip may still hold is kept until that clip is over.
+  for (const c of [...held.keys()]) if (t > c.at + c.dur + (c.xout || 0) + 0.5) held.delete(c);
+  const kept = new Set(held.values());
+  for (const [k, bm] of cache) if (!keep.has(k) && !kept.has(bm)) { cache.delete(k); bm.close?.(); }
+  pump();
+};
+const settle = async () => { for (let i = 0; i < 400 && (queued.size || inflight.size); i++) { pump(); await Promise.all(inflight.values()); } };
+
+// ---------- drawing ----------
+// The live app is shown in a frame on black, with a band below for the words, so no caption ever covers
+// an instrument of the app.
+const FRAME = { x: 140, y: 46, w: 1640, h: 1640 * 9 / 16 };
+const label = (txt, x, y, size = 22, color = C.fg3, align = "left", spacing = 0.14) => { g.font = `600 ${size}px ${F.label}`; g.letterSpacing = `${size * spacing}px`; g.fillStyle = color; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(txt.toUpperCase(), x, y); g.letterSpacing = "0px"; };
+function drawLive(c, t, k) {
+  const s = srcTime(c, onGrid(t)), bm = getFrame(c, segFrame(c, t));
+  const zoom = 1 + (c.push || 0.025) * clamp01((t - c.at) / c.dur);
+  const fr = c.full ? { x: 0, y: 0, w: W, h: H } : FRAME;
+  g.save(); g.globalAlpha = k;
+  g.beginPath(); g.rect(fr.x, fr.y, fr.w, fr.h); g.clip();
+  if (bm && bm.width) { const cx = fr.x + fr.w / 2, cy = fr.y + fr.h / 2, w = fr.w * zoom, h = fr.h * zoom; g.drawImage(bm, cx - w / 2 + (c.dx || 0) * (zoom - 1) * fr.w, cy - h / 2 + (c.dy || 0) * (zoom - 1) * fr.h, w, h); }
+  // the pointer, where the filmed mouse was
+  const m = segs[c.seg].mouse || [];
+  if (m.length && !c.noPointer) {
+    let j = -1; for (let q = 0; q < m.length; q++) { if (m[q][0] <= s) j = q; else break; }
+    if (j >= 0 && s - m[j][0] < 4) {
+      const [mt, mx, my, kind] = m[j], sx = fr.x + (mx / W) * fr.w * zoom + (fr.w - fr.w * zoom) / 2, sy = fr.y + (my / H) * fr.h * zoom + (fr.h - fr.h * zoom) / 2;
+      g.lineWidth = 2.5; g.strokeStyle = C.fg; g.beginPath(); g.arc(sx, sy, 13, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = C.mark; g.beginPath(); g.arc(sx, sy, 3.5, 0, Math.PI * 2); g.fill();
+      const click = m.slice(0, j + 1).reverse().find((e) => e[3] === 1);
+      if (click && s - click[0] < 0.7) { const p = (s - click[0]) / 0.7; g.globalAlpha = k * (1 - p); g.strokeStyle = C.mark; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy, 14 + p * 46, 0, Math.PI * 2); g.stroke(); }
+    }
+  }
+  g.restore();
+  if (!c.full) { g.save(); g.globalAlpha = k; g.strokeStyle = C.rule; g.lineWidth = 1; g.strokeRect(fr.x - 0.5, fr.y - 0.5, fr.w + 1, fr.h + 1);
+    // corner ticks, like a map sheet
+    g.strokeStyle = C.fg2; g.lineWidth = 2; for (const [x, y, dx, dy] of [[fr.x, fr.y, 1, 1], [fr.x + fr.w, fr.y, -1, 1], [fr.x, fr.y + fr.h, 1, -1], [fr.x + fr.w, fr.y + fr.h, -1, -1]]) { g.beginPath(); g.moveTo(x - dx * 14, y); g.lineTo(x + dx * 22, y); g.moveTo(x, y - dy * 14); g.lineTo(x, y + dy * 22); g.stroke(); }
+    if (c.tag) { label(c.tag, fr.x + fr.w, fr.y + fr.h + 34, 18, C.fg3, "right"); }
+    g.restore(); }
+}
+function drawVideo(c, t, k) {
+  const v = videos[c.video];
+  g.save(); g.globalAlpha = k;
+  const zoom = 1 + (c.push || 0) * clamp01((t - c.at) / c.dur);
+  g.drawImage(v, (W - W * zoom) / 2, (H - H * zoom) / 2, W * zoom, H * zoom);
+  // what it is, always on screen while it shows
+  g.fillStyle = "rgba(10,12,15,.78)"; g.fillRect(W - 540, 34, 500, 34);
+  g.font = `500 17px ${F.num}`; g.fillStyle = C.fg2; g.textAlign = "right"; g.fillText("GENERATED SHOT · NOT A REAL PLACE", W - 56, 57);
+  g.restore();
+}
+function drawCaption(cp, t) {
+  const k = fade(t, cp.at, cp.at + cp.dur, 0.45, 0.4);
+  if (k <= 0) return;
+  const rise = (1 - ease(clamp01((t - cp.at) / 0.6))) * 18;
+  const x = cp.x ?? FRAME.x, base = cp.y ?? (FRAME.y + FRAME.h + 84);
+  g.save(); g.globalAlpha = k;
+  if (cp.plate) { g.font = `500 ${cp.size || 40}px ${F.text}`; const w = Math.max(g.measureText(cp.text).width, 300) + 64; g.fillStyle = "rgba(10,12,15,.82)"; g.fillRect(x - 28, base - (cp.size || 40) - 56, w, (cp.size || 40) + 86); }
+  const bar = ease(clamp01((t - cp.at) / 0.35));
+  g.fillStyle = C.mark; g.fillRect(x - 18, base - (cp.size || 40) - 30, 4, ((cp.size || 40) + 42) * bar);
+  if (cp.kicker) label(cp.kicker, x, base - (cp.size || 40) - 8 + rise, 21, C.mark, "left", 0.16);
+  g.font = `500 ${cp.size || 40}px ${F.text}`; g.fillStyle = C.fg; g.textAlign = "left"; g.fillText(cp.text, x, base + rise);
+  g.restore();
+}
+// A title card: words and numbers set like the app's strip, on the night background, numbers counting up.
+function drawCard(c, t, k) {
+  const local = t - c.at;
+  g.save(); g.globalAlpha = k;
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  // a survey grid that drifts
+  g.strokeStyle = "rgba(242,244,243,.06)"; g.lineWidth = 1;
+  const off = (local * 12) % 120;
+  for (let x = -120 + off; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = -120 + off * 0.6; y < H; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  if (c.kicker) label(c.kicker, 140, 300, 26, C.mark, "left", 0.18);
+  if (c.title) { g.font = `700 ${c.titleSize || 132}px ${F.label}`; g.letterSpacing = "2px"; g.fillStyle = C.fg; g.textAlign = "left"; const lines = c.title.split("\n"); lines.forEach((ln, i) => { const kk = ease(clamp01((local - 0.15 - i * 0.18) / 0.7)); g.globalAlpha = k * kk; g.fillText(ln.toUpperCase(), 140, 430 + i * (c.titleSize || 132) * 0.95 + (1 - kk) * 30); }); g.letterSpacing = "0px"; g.globalAlpha = k; }
+  if (c.sub) { const kk = ease(clamp01((local - 0.8) / 0.7)); g.globalAlpha = k * kk; g.font = `400 40px ${F.text}`; g.fillStyle = C.fg2; g.fillText(c.sub, 140, (c.subY || 640)); g.globalAlpha = k; }
+  if (c.stats) {
+    const n = c.stats.length, w = (W - 280) / n;
+    c.stats.forEach(([value, name, color], i) => {
+      const kk = ease(clamp01((local - 0.3 - i * 0.22) / 1.6)), x = 140 + i * w;
+      g.globalAlpha = k * clamp01((local - 0.2 - i * 0.22) / 0.4);
+      g.strokeStyle = C.rule; g.beginPath(); g.moveTo(x, 640); g.lineTo(x, 800); g.stroke();
+      const num = typeof value === "number" ? Math.round(value * kk).toLocaleString("en-GB") : value;
+      g.font = `500 92px ${F.num}`; g.fillStyle = color ? C[color] : C.fg; g.textAlign = "left"; g.fillText(num, x + 26, 730);
+      label(name, x + 28, 782, 24, C.fg3, "left", 0.12);
+    });
+    g.globalAlpha = k;
+  }
+  if (c.foot) { g.font = `400 22px ${F.num}`; g.fillStyle = C.fg3; g.textAlign = "left"; g.fillText(c.foot, 140, H - 90); }
+  g.restore();
+}
+// The wordmark over the opening shot.
+function drawWordmark(c, t, k) {
+  const local = t - c.at;
+  g.save();
+  const a = k * ease(clamp01((local - 0.2) / 1.2));
+  g.globalAlpha = a;
+  g.font = `700 150px ${F.label}`; g.letterSpacing = "6px"; g.fillStyle = C.fg; g.textAlign = "center";
+  g.fillText("POSTCARDS FROM ORBIT", W / 2, H / 2 - 40);
+  g.letterSpacing = "0px";
+  const b = k * ease(clamp01((local - 1.6) / 1.0));
+  g.globalAlpha = b; g.font = `400 46px ${F.text}`; g.fillStyle = C.fg2; g.fillText(c.sub, W / 2, H / 2 + 40);
+  g.globalAlpha = k * ease(clamp01((local - 2.6) / 1.0)); label(c.kicker, W / 2, H / 2 + 120, 24, C.mark, "center", 0.2);
+  g.restore();
+}
+// A line that sweeps across the picture, like the one that sweeps an area when it first shows.
+function drawSweep(sw, t) {
+  const p = (t - sw.at) / sw.dur; if (p < 0 || p > 1) return;
+  const x = ease(p) * (W + 200) - 100;
+  g.save(); g.fillStyle = C.mark; g.globalAlpha = 0.9; g.fillRect(x, 0, 3, H);
+  g.globalAlpha = 0.18; g.fillRect(x - 60, 0, 60, H); g.restore();
+}
+
+function draw(t) {
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  for (const c of T.clips) {
+    if (t < c.at - (c.xin || 0) || t > c.at + c.dur + (c.xout || 0)) continue;
+    // a clip with no cross-fade cuts in and out at full strength, so a cut never passes through black
+    const k = Math.min(c.xin ? clamp01((t - c.at + c.xin) / (c.xin * 2)) : 1, c.xout ? clamp01((c.at + c.dur + c.xout - t) / (c.xout * 2)) : 1);
+    if (c.seg) drawLive(c, Math.max(c.at, t), k);
+    else if (c.video && OFFLINE) drawVideo(c, t, k);
+    else if (c.video) { const v = videos[c.video]; const want2 = (c.from || 0) + (Math.max(c.at, t) - c.at) * (c.rate || 1); if (v.paused) { v.playbackRate = c.rate || 1; v.currentTime = want2; v.play().catch(() => {}); } else if (Math.abs(v.currentTime - want2) > 0.25) v.currentTime = want2; drawVideo(c, t, k); }
+    else if (c.card) drawCard(c, t, k);
+    if (c.wordmark) drawWordmark(c, t, k);
+  }
+  if (!OFFLINE) for (const v of Object.values(videos)) { const on = T.clips.some((c) => c.video && videos[c.video] === v && t >= c.at - (c.xin || 0) - 0.1 && t <= c.at + c.dur + (c.xout || 0)); if (!on && !v.paused) v.pause(); }
+  for (const cp of T.captions || []) drawCaption(cp, t);
+  for (const sw of T.sweeps || []) drawSweep(sw, t);
+  const end = T.length - 2.5; if (t > end) { g.fillStyle = `rgba(0,0,0,${clamp01((t - end) / 2.5)})`; g.fillRect(0, 0, W, H); }
+}
+
+window.preview = async (t) => { prefetch(t); await settle(); for (const c of T.clips) if (c.video && t >= c.at - (c.xin||0) && t <= c.at + c.dur + (c.xout||0)) { const v = videos[c.video]; v.currentTime = (c.from || 0) + (t - c.at) * (c.rate || 1); await new Promise((r) => (v.onseeked = r)); } draw(t); return true; };
+
+// Render: every frame of the film in turn, each drawn only once everything it shows is ready (the filmed
+// frames decoded, the generated shots seeked), then encoded by the browser itself (WebCodecs: H.264 and
+// AAC) and handed to make-film.mjs, which writes the MP4. Frame n is the film at n/30 s exactly, so the
+// result does not depend on the machine's pace: no frame stands still, no sound is lost.
+const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const bytesOf = (src) => (src ? new Uint8Array(src instanceof ArrayBuffer ? src : src.buffer, src.byteOffset || 0, src.byteLength) : null);
+const seekTo = async (v, s) => {
+  s = Math.max(0, Math.min(s, v.duration - 0.001));
+  if (Math.abs(v.currentTime - s) < 1e-4 && v.readyState >= 2) return;
+  await new Promise((r) => { v.onseeked = r; v.currentTime = s; });
+};
+window.render = async (mbps = 12, fps = 30, seconds = 0) => {
+  const LEN = seconds || T.length; // a shorter length is only for checking the writer
+  OFFLINE = true;
+  for (const v of Object.values(videos)) v.pause();
+  const N = Math.round(LEN * fps), RATE = 48000;
+  let failed = null;
+  // the sound: the score with its level and its last three seconds of fade, mixed offline, then AAC
+  const ac = new OfflineAudioContext(2, Math.round(LEN * RATE), RATE);
+  const buf = await ac.decodeAudioData(await (await fetch(`/media/${T.score}`)).arrayBuffer());
+  const src = ac.createBufferSource(), gain = ac.createGain();
+  src.buffer = buf; src.connect(gain).connect(ac.destination);
+  gain.gain.setValueAtTime(T.gain || 0.9, 0); gain.gain.setValueAtTime(T.gain || 0.9, LEN - 3); gain.gain.linearRampToValueAtTime(0, LEN);
+  src.start(0, T.scoreFrom || 0);
+  const mix = await ac.startRendering();
+  const audio = { chunks: [], config: null };
+  const aenc = new AudioEncoder({ output: (ch, meta) => { const u = new Uint8Array(ch.byteLength); ch.copyTo(u); audio.chunks.push({ ts: ch.timestamp, dur: ch.duration, data: u }); if (meta?.decoderConfig?.description) audio.config = bytesOf(meta.decoderConfig.description).slice(); }, error: (e) => (failed = e) });
+  aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 });
+  const L = mix.getChannelData(0), R = mix.getChannelData(1);
+  for (let i = 0; i < mix.length; i += 4800) {
+    const n = Math.min(4800, mix.length - i), data = new Float32Array(n * 2); data.set(L.subarray(i, i + n), 0); data.set(R.subarray(i, i + n), n);
+    const ad = new AudioData({ format: "f32-planar", sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / RATE) * 1e6), data }); aenc.encode(ad); ad.close();
+  }
+  await aenc.flush(); aenc.close();
+  if (failed) throw failed;
+  const total = audio.chunks.reduce((n, c) => n + c.data.length, 0), all = new Uint8Array(total); let o = 0;
+  for (const c of audio.chunks) { all.set(c.data, o); o += c.data.length; }
+  await window.saveAudio(b64(all), audio.chunks.map((c) => [c.ts, c.dur, c.data.length]), audio.config ? b64(audio.config) : "");
+  // the picture
+  let batch = [], bytes = 0, config = null, lastTs = -1, reordered = 0;
+  const send = async () => { if (!batch.length) return; const all = new Uint8Array(bytes); let o = 0; for (const c of batch) { all.set(c.data, o); o += c.data.length; } const meta = batch.map((c) => [c.ts, c.key ? 1 : 0, c.data.length]); batch = []; bytes = 0; await window.saveVideo(b64(all), meta, config ? b64(config) : ""); };
+  const venc = new VideoEncoder({ output: (ch, meta) => { const u = new Uint8Array(ch.byteLength); ch.copyTo(u); if (meta?.decoderConfig?.description) config = bytesOf(meta.decoderConfig.description).slice(); if (ch.timestamp <= lastTs) reordered++; lastTs = ch.timestamp; batch.push({ ts: ch.timestamp, key: ch.type === "key", data: u }); bytes += u.length; }, error: (e) => (failed = e) });
+  venc.configure({ codec: "avc1.640028", width: W, height: H, bitrate: mbps * 1e6, bitrateMode: "variable", framerate: fps, latencyMode: "quality", hardwareAcceleration: "prefer-hardware", avc: { format: "avc" } });
+  stats.clear();
+  const started = performance.now();
+  for (let n = 0; n < N; n++) {
+    const t = n / fps;
+    prefetch(t); await settle();
+    for (const c of T.clips) if (c.video && t >= c.at - (c.xin || 0) && t <= c.at + c.dur + (c.xout || 0)) await seekTo(videos[c.video], (c.from || 0) + (Math.max(c.at, t) - c.at) * (c.rate || 1));
+    draw(t);
+    const fr = new VideoFrame(cv, { timestamp: Math.round((n * 1e6) / fps), duration: Math.round(1e6 / fps) });
+    venc.encode(fr, { keyFrame: n % (fps * 2) === 0 }); fr.close();
+    while (venc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2));
+    if (failed) throw failed;
+    if (bytes > 4e6) await send();
+    if (n % (fps * 10) === 0) await window.progress?.(n, N, (performance.now() - started) / 1000);
+  }
+  await venc.flush(); venc.close(); await send();
+  if (failed) throw failed;
+  const clips = [...stats].filter(([, st]) => st.late).map(([c, st]) => ({ at: c.at, seg: c.seg, drawn: st.drawn, late: st.late, worst: st.worst }));
+  return { frames: N, fps, seconds: LEN, reordered, stale: clips.reduce((n, c) => n + c.late, 0), clips, wall: Math.round((performance.now() - started) / 1000) };
+};
+
+// Record: the score is the clock, so picture and sound stay together whatever the page's pace.
+window.record = async (mbps = 12) => {
+  const ac = new AudioContext({ sampleRate: 48000 });
+  const buf = await ac.decodeAudioData(await (await fetch(`/media/${T.score}`)).arrayBuffer());
+  const dest = ac.createMediaStreamDestination(), gain = ac.createGain(), src = ac.createBufferSource();
+  src.buffer = buf; src.connect(gain).connect(dest);
+  prefetch(0); await settle(); stats.clear();
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: "video/mp4;codecs=avc1.640028,mp4a.40.2", videoBitsPerSecond: mbps * 1e6, audioBitsPerSecond: 192e3 });
+  rec.ondataavailable = async (e) => { if (e.data.size) { const b = new Uint8Array(await e.data.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); await window.saveChunk(btoa(s)); } };
+  const stopped = new Promise((r) => (rec.onstop = r));
+  const t0 = ac.currentTime + 0.25;
+  gain.gain.setValueAtTime(T.gain || 0.9, 0);
+  gain.gain.setValueAtTime(T.gain || 0.9, t0 + T.length - 3);
+  gain.gain.linearRampToValueAtTime(0, t0 + T.length);
+  rec.start(1000);
+  src.start(t0, T.scoreFrom || 0);
+  let late = 0, frames = 0, errors = 0;
+  await new Promise((done) => {
+    const tick = () => {
+      const t = ac.currentTime - t0;
+      if (t >= T.length) { done(); return; }
+      requestAnimationFrame(tick); // the next frame is asked for first: one bad frame never stops the film
+      try {
+        prefetch(Math.max(0, t));
+        const before = performance.now();
+        draw(Math.max(0, t));
+        frames++; if (performance.now() - before > 30) late++;
+      } catch (e) { errors++; console.error(`frame at ${t.toFixed(2)} s: ${e.message}`); }
+    };
+    requestAnimationFrame(tick);
+  });
+  rec.stop(); src.stop(); await stopped;
+  // every clip of the filmed app: how many pictures were drawn late, and the longest run of them
+  const clips = [...stats].filter(([, st]) => st.late).map(([c, st]) => ({ at: c.at, seg: c.seg, drawn: st.drawn, late: st.late, worst: st.worst }));
+  return { frames, late, errors, seconds: T.length, stale: clips.reduce((n, c) => n + c.late, 0), clips };
+};
+window.ready = true;
+</script>
+</body>
+</html>

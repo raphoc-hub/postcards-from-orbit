@@ -1,0 +1,365 @@
+{
+ "about": "The demo film, second by second. seg: frames filmed from the live app (capture.mjs), from that segment's second `from`, at `speed` (or a `ramp` of [until, speed]). video: a generated shot (labelled on screen). card: a title set in the app's type. Cuts follow the score: quiet to 33.5 s, the beat from 33.5, a break at 51, full until 130, calm after, a swell at 144, silence by 176.",
+ "length": 178,
+ "score": "generated/score.mp3",
+ "gain": 0.92,
+ "clips": [
+  {
+   "video": "generated/shot-1-orbit.mp4",
+   "at": 0,
+   "dur": 8.0,
+   "push": 0.05,
+   "xout": 0.5,
+   "wordmark": true,
+   "sub": "Nobody tells it where to look.",
+   "kicker": "An AI that finds roofs for solar panels, by itself"
+  },
+  {
+   "seg": "run",
+   "at": 8.0,
+   "dur": 25.5,
+   "from": 5.0,
+   "speed": 1.0,
+   "xin": 0.5,
+   "tag": "The live app · sample run, replaying recorded real data"
+  },
+  {
+   "video": "generated/shot-2-descent.mp4",
+   "at": 33.5,
+   "dur": 7.5,
+   "push": 0.03
+  },
+  {
+   "seg": "run",
+   "at": 41.0,
+   "dur": 10.0,
+   "from": 30.5,
+   "speed": 3.3,
+   "tag": "The live app · sample run, 3x"
+  },
+  {
+   "card": true,
+   "at": 51.0,
+   "dur": 3.0,
+   "xin": 0.15,
+   "xout": 0.15,
+   "kicker": "One roof at a time",
+   "title": "The AI looks.\nCode counts."
+  },
+  {
+   "seg": "run",
+   "at": 54.0,
+   "dur": 12.0,
+   "from": 80.0,
+   "ramp": [
+    [
+     4,
+     3.0
+    ],
+    [
+     8,
+     3.5
+    ],
+    [
+     12,
+     2.0
+    ]
+   ],
+   "tag": "The live app · sample run, 2x to 3.5x"
+  },
+  {
+   "seg": "run",
+   "at": 66.0,
+   "dur": 12.0,
+   "from": 139.5,
+   "speed": 4.5,
+   "tag": "The live app · sample run, 4.5x"
+  },
+  {
+   "seg": "run",
+   "at": 78.0,
+   "dur": 8.0,
+   "from": 193.5,
+   "speed": 4.0,
+   "tag": "The live app · sample run, 4x"
+  },
+  {
+   "card": true,
+   "at": 86.0,
+   "dur": 4.0,
+   "xin": 0.2,
+   "xout": 0.2,
+   "kicker": "From the planet to six roofs, by itself",
+   "stats": [
+    [
+     96,
+     "points of sun sampled"
+    ],
+    [
+     129,
+     "industrial areas found"
+    ],
+    [
+     8504,
+     "buildings read"
+    ],
+    [
+     6,
+     "postcards",
+     "mark"
+    ]
+   ]
+  },
+  {
+   "seg": "area",
+   "at": 90.0,
+   "dur": 16.0,
+   "from": 7.5,
+   "xin": 0.3,
+   "tag": "The live app · rehearsal on recorded real data · the viewer has the camera",
+   "ramp": [
+    [
+     7,
+     2.5
+    ],
+    [
+     16,
+     1
+    ]
+   ]
+  },
+  {
+   "seg": "roof",
+   "at": 106.0,
+   "dur": 10.0,
+   "from": 4.5,
+   "speed": 1.0,
+   "tag": "The live app · one roof's sheet"
+  },
+  {
+   "video": "generated/shot-3-plan.mp4",
+   "at": 116.0,
+   "dur": 8.0,
+   "xin": 0.3,
+   "push": 0.02
+  },
+  {
+   "seg": "visit2",
+   "at": 124.0,
+   "dur": 6.0,
+   "from": 2.0,
+   "speed": 1.0,
+   "xin": 0.3,
+   "tag": "The live app · visit built by code"
+  },
+  {
+   "seg": "cards",
+   "at": 130.0,
+   "dur": 6.0,
+   "from": 2.0,
+   "speed": 1.5,
+   "xin": 0.4,
+   "tag": "The live app · every card and every refusal"
+  },
+  {
+   "seg": "desk",
+   "at": 136.0,
+   "dur": 6.0,
+   "from": 2.0,
+   "speed": 1.3,
+   "xin": 0.3,
+   "tag": "The live app · approval desk"
+  },
+  {
+   "video": "generated/shot-4-postcard.mp4",
+   "at": 142.0,
+   "dur": 8.0,
+   "xin": 0.3
+  },
+  {
+   "seg": "owner",
+   "at": 150.0,
+   "dur": 8.0,
+   "from": 2.0,
+   "speed": 2.2,
+   "xin": 0.3,
+   "tag": "The live app · the owner's page"
+  },
+  {
+   "seg": "visit",
+   "at": 158.0,
+   "dur": 8.0,
+   "from": 9.0,
+   "speed": 1.0,
+   "xin": 0.3,
+   "tag": "The live app · visit built by code"
+  },
+  {
+   "video": "generated/shot-5-pullback.mp4",
+   "at": 166.0,
+   "dur": 7.0,
+   "rate": 1.0,
+   "xin": 0.4,
+   "xout": 0.4
+  },
+  {
+   "card": true,
+   "at": 173.0,
+   "dur": 5.0,
+   "xin": 0.4,
+   "kicker": "ESADE · AI Applications and Insights for Entrepreneurs · Group 2",
+   "title": "Postcards\nfrom Orbit",
+   "titleSize": 150,
+   "sub": "Nobody tells it where to look.",
+   "subY": 760,
+   "foot": "Live app filmed on recorded real data. Generated shots are labelled on screen. December 2026."
+  }
+ ],
+ "captions": [
+  {
+   "at": 9.0,
+   "dur": 6.2,
+   "kicker": "01 · The planet",
+   "text": "It starts from the whole planet. Nobody typed a mission."
+  },
+  {
+   "at": 16.0,
+   "dur": 7.4,
+   "kicker": "02 · The region",
+   "text": "It samples the sun, then keeps where roofs can be read: Catalonia."
+  },
+  {
+   "at": 24.0,
+   "dur": 4.6,
+   "kicker": "03 · The places",
+   "text": "Place after place: sun, size, open data."
+  },
+  {
+   "at": 29.0,
+   "dur": 4.3,
+   "kicker": "04 · The areas",
+   "text": "129 industrial areas, ranked by sun and size."
+  },
+  {
+   "at": 34.3,
+   "dur": 6.2,
+   "plate": true,
+   "kicker": "05 · Down",
+   "text": "Then it goes down to one industrial area."
+  },
+  {
+   "at": 41.5,
+   "dur": 9.2,
+   "kicker": "06 · Every building of the register",
+   "text": "Homes, whole sites, scattered pieces: refused in code, with a reason."
+  },
+  {
+   "at": 54.4,
+   "dur": 3.6,
+   "kicker": "07 · It moves on",
+   "text": "Too few roofs pass here, so it goes elsewhere, and says why."
+  },
+  {
+   "at": 58.2,
+   "dur": 3.6,
+   "kicker": "07 · It moves on",
+   "text": "Next: Constantí, 42 buildings in the register."
+  },
+  {
+   "at": 62.0,
+   "dur": 3.8,
+   "kicker": "08 · The inspector",
+   "text": "An AI model looks at the aerial photo of each roof that is left."
+  },
+  {
+   "at": 66.4,
+   "dur": 5.6,
+   "kicker": "09 · Code, not a model",
+   "text": "The estimate is code: it reads what stands on each roof."
+  },
+  {
+   "at": 72.2,
+   "dur": 5.6,
+   "kicker": "09 · Code, not a model",
+   "text": "Panels keep clear of skylights. Trees on each plot are counted, by code."
+  },
+  {
+   "at": 78.4,
+   "dur": 7.4,
+   "kicker": "10 · Six postcards",
+   "text": "Six roofs passed every check. Each card waits for a person."
+  },
+  {
+   "at": 90.6,
+   "dur": 7.2,
+   "kicker": "11 · Your turn",
+   "text": "Every building of every area is on the map, and each can be asked."
+  },
+  {
+   "at": 98.0,
+   "dur": 7.8,
+   "kicker": "The colours",
+   "text": "Blue: may take panels. Pink: the AI put panels on it. Yellow: a visit."
+  },
+  {
+   "at": 106.4,
+   "dur": 9.4,
+   "kicker": "12 · One roof",
+   "text": "Its sheet: the register's checks, the AI's verdict, the estimate, the trees."
+  },
+  {
+   "at": 116.5,
+   "dur": 7.2,
+   "plate": true,
+   "kicker": "13 · The plan",
+   "text": "Panels go round the skylights and machines."
+  },
+  {
+   "at": 124.4,
+   "dur": 5.4,
+   "kicker": "13 · The plan, drawn by rule",
+   "text": "On the real roof: 0.5 m clear of 232 things its photo shows."
+  },
+  {
+   "at": 130.4,
+   "dur": 5.4,
+   "kicker": "14 · Nothing hidden",
+   "text": "Every card, and every refusal with its reason."
+  },
+  {
+   "at": 136.4,
+   "dur": 5.4,
+   "kicker": "15 · A person decides",
+   "text": "Nothing is printed until a person approves the batch."
+  },
+  {
+   "at": 142.6,
+   "dur": 7.2,
+   "plate": true,
+   "kicker": "16 · By post",
+   "text": "The card goes to the owner or manager of the building."
+  },
+  {
+   "at": 150.4,
+   "dur": 7.4,
+   "kicker": "17 · The owner's page",
+   "text": "Every assumption, every number, and a way to say no."
+  },
+  {
+   "at": 158.4,
+   "dur": 7.4,
+   "kicker": "18 · The visit",
+   "text": "Their roof after the plan, built by code from public data."
+  }
+ ],
+ "sweeps": [
+  {
+   "at": 89.8,
+   "dur": 0.9
+  },
+  {
+   "at": 129.7,
+   "dur": 0.9
+  }
+ ]
+}

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Postcards from Orbit · Group 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage">
+<div id="sweep"></div>
+
+<!-- 1 · cover -->
+<section class="slide" data-time="20" data-part="ESADE · Group 2 · 4 December 2026">
+  <video class="bleed" data-bg src="../media/generated/shot-1-orbit.mp4" muted loop playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="gen">GENERATED SHOT · NOT A REAL PLACE</div>
+  <div class="cover-text">
+    <p class="kicker rise" style="--i:0">ESADE · AI Applications and Insights for Entrepreneurs · Group 2</p>
+    <h1 class="split">Postcards from Orbit</h1>
+    <p class="lead rise" style="--i:8">Nobody tells it where to look.</p>
+    <p class="sub rise" style="--i:9">An AI that finds, by itself, the business roofs where solar panels belong, and writes each owner an honest postcard.</p>
+  </div>
+  <aside class="notes" data-who="[Speaker 1] · 0:20">Good morning. We are Group 2, and this is Postcards from Orbit.
+In one sentence: nobody tells it where to look. It starts from the whole planet, ends on one roof, and writes the owner of that roof a postcard.
+The picture behind me is a generated shot, and it is labelled. Everything else you will see comes from the live app and from public data.</aside>
+</section>
+
+<!-- 2 · the company and the user -->
+<section class="slide" data-time="40" data-part="The company and the user">
+  <p class="kicker">01 · The company and the user</p>
+  <div class="row" style="gap:96px">
+    <div class="col grow gap-m">
+      <h2 class="small rise" style="--i:0">Which roofs, and what do we tell the owner?</h2>
+      <p class="lead rise" style="--i:1">Our user is the <b>sales lead of a solar installer</b> that puts panels on factory and warehouse roofs in Spain. For this brief we designed that company: <b>Helios Roofs</b>.</p>
+      <table class="t rise" style="--i:2; margin-top:12px">
+        <tr><th style="width:220px">Task</th><th>Today, by hand</th><th>With Postcards from Orbit</th></tr>
+        <tr><td class="k">Find the roofs</td><td>maps, the register, photos, one building at a time</td><td>the AI chooses the area, reads every building, looks at each roof</td></tr>
+        <tr><td class="k">Write to the owner</td><td>a generic leaflet, or nothing</td><td>a postcard of their own roof with the plan and the numbers</td></tr>
+        <tr><td class="k">Decide</td><td>gut feeling</td><td>every refusal and every figure written down, a person approves</td></tr>
+      </table>
+    </div>
+    <div class="col" style="width:560px">
+      <p class="label rise" style="--i:2; margin-bottom:12px">Spain, self-consumption solar, 2025</p>
+      <div class="fig rise" style="--i:3"><span class="n"><span data-count="679">679</span><small>MW</small></span><span class="t">put on <b>industrial</b> roofs in one year: the largest segment</span></div>
+      <div class="fig rise" style="--i:4"><span class="n"><span data-count="1139">1,139</span><small>MW</small></span><span class="t">installed in all segments in 2025</span></div>
+      <div class="fig rise" style="--i:5"><span class="n"><span data-count="9.3" data-dec="1">9.3</span><small>GW</small></span><span class="t">installed in total by the end of 2025, against a national aim of 19 GW by 2030</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Sources: UNEF figures for 2025, reported by pv magazine (2 Feb 2026) and Energías Renovables (29 Jan 2026); aim: PNIEC 2023 to 2030.</span></div>
+  <aside class="notes" data-who="[Speaker 1] · 0:40">Who is this for? A company that sells and installs solar panels on business roofs: factories, warehouses, logistics halls.
+In Spain that is the biggest part of the self-consumption market: 679 megawatts went onto industrial roofs last year alone.
+Their sales lead has the same question every week: which roofs, and what do we tell the owner? Today the answer is found by hand, one building at a time, and the letter is generic.
+For the brief we designed the company, Helios Roofs. The user is its sales lead. The task is to find the right roofs and make each owner an honest, tailored proposal.</aside>
+</section>
+
+<!-- 3 · the idea -->
+<section class="slide" data-time="35" data-part="The idea">
+  <p class="kicker">02 · The idea</p>
+  <h2 class="rise" style="--i:0">From the planet to one roof, by itself.</h2>
+  <div class="funnel">
+    <div class="lvl code rise" style="--i:1"><span class="n" data-count="96">96</span><div><div class="bar grow-x" style="width:54%;--i:1"></div></div><p class="w"><span class="who">Code</span>points of the globe sampled for sun, <b>33</b> of them on land</p></div>
+    <div class="lvl code rise" style="--i:2"><span class="n" data-count="1">1</span><div><div class="bar grow-x" style="width:7%;--i:2"></div></div><p class="w"><span class="who">Code</span>region where roofs can be read today: <b>Catalonia</b></p></div>
+    <div class="lvl code rise" style="--i:3"><span class="n" data-count="129">129</span><div><div class="bar grow-x" style="width:57%;--i:3"></div></div><p class="w"><span class="who">Code</span>industrial areas found in OpenStreetMap, ranked</p></div>
+    <div class="lvl code rise" style="--i:4"><span class="n" data-count="8504">8,504</span><div><div class="bar grow-x" style="width:100%;--i:4"></div></div><p class="w"><span class="who">Code</span>buildings in the register, each with a verdict</p></div>
+    <div class="lvl ai rise" style="--i:5"><span class="n" data-count="3">3</span><div><div class="bar grow-x" style="width:15%;--i:5"></div></div><p class="w"><span class="who m">AI</span>areas it chose to scan, in its own order</p></div>
+    <div class="lvl ai rise" style="--i:6"><span class="n" data-count="17">17</span><div><div class="bar grow-x" style="width:36%;--i:6"></div></div><p class="w"><span class="who m">AI</span>roofs it looked at from above</p></div>
+    <div class="lvl ai rise" style="--i:7"><span class="n" data-count="6">6</span><div><div class="bar grow-x" style="width:25%;--i:7"></div></div><p class="w"><span class="who m">AI</span>postcards, waiting for a person</p></div>
+  </div>
+  <div class="foot"><span class="src">The sample run: a rehearsal replaying recorded real public data (cadastre, aerial photos, OpenStreetMap, EU PVGIS). Bars on a log scale.</span></div>
+  <aside class="notes" data-who="[Speaker 1] · 0:35">Here is the whole idea on one sheet.
+It samples the sun at 96 points of the globe. It keeps the one region where roofs can be read today, Catalonia, because the building register and the aerial photos there are open and sharp.
+It finds 129 industrial areas on its own and ranks them. It reads all 8,504 buildings of the register. Then the AI chooses three areas, looks at 17 roofs, and writes 6 postcards.
+Nobody typed a town, an address or a list. White is code, pink is the AI.</aside>
+</section>
+
+<!-- 4 · the film -->
+<section class="slide film" data-time="180" data-title="The demo film">
+  <video preload="auto" playsinline poster="img/proj-globe.jpg"><source src="../media/postcards-from-orbit-film.mp4" type="video/mp4"><source src="../media/postcards-from-orbit-film-light.mp4" type="video/mp4"></video>
+  <div class="hint">Click or press K to play the film</div>
+  <div class="progress"></div>
+  <aside class="notes" data-who="[Speaker 1] · 3:00 (film)">Let us show you. This is the live app, filmed on a replay of real public data. The few shots marked "generated shot" are not real places; everything else is the app.
+(The film runs 2 minutes 58. Press K to pause. When it ends, press the right arrow.)</aside>
+</section>
+
+<!-- 5 · the chain -->
+<section class="slide" data-time="40" data-part="How it works">
+  <p class="kicker">03 · How it works, end to end</p>
+  <h2 class="small rise" style="--i:0">Eight steps. Three AI roles. The rest is code.</h2>
+  <div class="chain">
+    <div class="line"></div><div class="runner"></div>
+    <div class="st ai rise" style="--i:1"><div class="dot"></div><span class="num">1</span><div class="verb">Rank</div><div class="who">Explorer · Sonnet 5.5</div><p class="what">Code scores sun on a world grid (EU PVGIS) and industrial areas from OpenStreetMap. The explorer picks from the top 25 and says why.</p></div>
+    <div class="st code rise" style="--i:2"><div class="dot"></div><span class="num">2</span><div class="verb">Scan</div><div class="who">Code</div><p class="what">Every building of the area from the Spanish cadastre. Homes, small roofs, whole sites: refused here, before any look.</p></div>
+    <div class="st ai rise" style="--i:3"><div class="dot"></div><span class="num">3</span><div class="verb">Inspect</div><div class="who">Inspector · Haiku 5.5</div><p class="what">Looks at the aerial photo of each roof left. Answers in a fixed form: type, panels already there, usable share, confidence.</p></div>
+    <div class="st code rise" style="--i:4"><div class="dot"></div><span class="num">4</span><div class="verb">Estimate</div><div class="who">Code only</div><p class="what">Whole blocks of panels drawn on the outline, clear of what the photo shows. kWp, kWh and homes counted from that drawing.</p></div>
+    <div class="st code rise" style="--i:5"><div class="dot"></div><span class="num">5</span><div class="verb">Trees</div><div class="who">Code only</div><p class="what">Trees counted on the infrared photo of the plot. A new line only where a strict rule finds room.</p></div>
+    <div class="st ai rise" style="--i:6"><div class="dot"></div><span class="num">6</span><div class="verb">Card</div><div class="who">Writer · Sonnet 5.5</div><p class="what">Three honest lines from the stored figures. Code checks every number again; a mismatch blocks the card.</p></div>
+    <div class="st person rise" style="--i:7"><div class="dot"></div><span class="num">7</span><div class="verb">Approve</div><div class="who">A person</div><p class="what">The batch waits on the desk. Nothing can be printed or exported before a person approves.</p></div>
+    <div class="st code rise" style="--i:8"><div class="dot"></div><span class="num">8</span><div class="verb">Post</div><div class="who">Post, page, visit</div><p class="what">By post only. The code on the card opens the owner's page and a visit of their site after the plan.</p></div>
+  </div>
+  <p class="body rise mt-l" style="--i:9">Pink: an AI role. Yellow: a person. White: code. A fourth model, the <b>judge</b> (Sonnet 5.5), only grades cards during evaluation.</p>
+  <aside class="notes" data-who="[Speaker 2] · 0:40">Here is the whole chain, step by step.
+One, rank: code samples the sun and finds the industrial areas; the explorer, a Sonnet model, picks where to go and says why.
+Two, scan: code reads every building from the Spanish cadastre and refuses homes, small roofs and whole sites before any model looks.
+Three, inspect: a vision model looks at each roof that is left.
+Four and five, estimate and trees: code only.
+Six, the writer writes three lines from the stored numbers, and code checks every number again.
+Seven, a person approves. Eight, it goes by post.
+The three pink steps are the AI. The yellow one is a person. Everything else is code. Let me take you through the important ones.</aside>
+</section>
+
+<!-- 6 · where to look -->
+<section class="slide" data-time="40" data-enter="map" data-part="How it works">
+  <p class="kicker">04 · Steps 1 and 2 · Where to look</p>
+  <div class="row" style="gap:56px">
+    <div class="cv map fade" style="width:1000px;height:740px"></div>
+    <div class="col gap-m grow">
+      <h2 class="small rise" style="--i:0;font-size:60px">It finds the industrial areas, then chooses.</h2>
+      <p class="body rise" style="--i:1">Every area gets a score in code: <b>half sun</b> (700 kWh per kWp scores 0, 1,700 scores 100) and <b>half size</b> (20 ha scores 0, 1,000 ha scores 100, on a log scale).</p>
+      <p class="body rise" style="--i:2">The explorer sees the top 25 and chooses. In the sample run it went to <b class="m">Zona Franca</b>: only 1 of 9 roofs passed, so it said so and moved on. <b class="m">Applus+ IDIADA</b>: one building, none open. <b class="m">Constantí</b>: 42 buildings, 5 cards.</p>
+      <div class="legend rise" style="--i:3"><span><i style="background:#3b6bff"></i>may take panels</span><span><i style="background:rgba(242,244,243,.5)"></i>refused, with a reason</span><span><i style="border:2px solid #ff3da5"></i>areas it scanned</span><span><i style="background:#ff3da5;outline:2px solid #ffd400;outline-offset:3px"></i>its six cards</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Drawn from public/orbit/inventory: 129 areas, 8,504 buildings, read on 4 Dec 2026. OpenStreetMap contributors (ODbL); Dirección General del Catastro.</span></div>
+  <aside class="notes" data-who="[Speaker 2] · 0:40">This map is drawn from our own data, not a picture. Every outline is an industrial area the AI found in OpenStreetMap; every dot is a building of the register.
+Each area gets a score in code: half sun, half size. The explorer sees the top 25 and chooses.
+In the sample run it started at Zona Franca in Barcelona. Only one roof out of nine passed, so it wrote down why and moved on. The next area had a single building. The third, Constantí near Tarragona, gave five cards.
+That is the point: it decides where to go, and it says why in the public log.</aside>
+</section>
+
+<!-- 7 · the register decides first -->
+<section class="slide" data-time="40" data-enter="focus" data-part="How it works">
+  <p class="kicker">05 · Step 2 · The register decides before any look</p>
+  <h2 class="small rise" style="--i:0">8,504 buildings. 3,561 never reach a model.</h2>
+  <div class="stack mt-m rise" style="--i:1">
+    <div class="grow-x" style="width:58.13%;background:#3b6bff;--i:1"></div>
+    <div class="grow-x" style="width:27.59%;background:rgba(242,244,243,.72);--i:2"></div>
+    <div class="grow-x" style="width:6.36%;background:rgba(242,244,243,.55);--i:3"></div>
+    <div class="grow-x" style="width:2.96%;background:rgba(242,244,243,.42);--i:4"></div>
+    <div class="grow-x" style="width:0.5%;background:rgba(242,244,243,.3);--i:5"></div>
+    <div class="grow-x" style="width:4.47%;background:transparent;border:2px dotted rgba(242,244,243,.7);--i:6"></div>
+  </div>
+  <div class="row mt-m" style="gap:56px">
+    <div class="col grow">
+      <div class="stack-key" style="grid-template-columns:repeat(2,1fr)">
+        <div class="rise" style="--i:2"><span class="n p" data-count="4943">4,943</span><p class="w">open: the AI may look at them</p></div>
+        <div class="rise" style="--i:3"><span class="n" data-count="2346">2,346</span><p class="w">roofs under 500 m²</p></div>
+        <div class="rise" style="--i:4"><span class="n" data-count="541">541</span><p class="w">entries of several buildings</p></div>
+        <div class="rise" style="--i:5"><span class="n" data-count="252">252</span><p class="w">unknown use in the register</p></div>
+        <div class="rise" style="--i:6"><span class="n">23 · 19</span><p class="w">not in use · too large to be one roof</p></div>
+        <div class="rise" style="--i:7"><span class="n" data-count="380">380</span><p class="w">homes: never looked at</p></div>
+      </div>
+      <p class="body rise mt-m" style="--i:8;font-size:26px">One function, <span class="mono">registerVerdict</span>, decides for the scan and for this inventory, so the two can never disagree. A test compares them.</p>
+    </div>
+    <div class="col" style="width:820px">
+      <div class="cv focus fade" style="width:820px;height:450px;--i:2"></div>
+      <p class="capline">Polígon industrial de Constantí, all 187 buildings. <span class="p">Blue</span> may take panels, outline refused, dotted homes, <span class="m">magenta</span> looked at, <span class="m">pink</span> the AI put panels on it, <span class="y">yellow</span> its visit can be opened.</p>
+    </div>
+  </div>
+  <aside class="notes" data-who="[Speaker 2] · 0:40">Before any model is called, the public register decides. Of 8,504 buildings, 3,561 are set aside in code with a reason: roofs under 500 square metres, entries made of several buildings, unknown use, and the 380 homes, which are never looked at.
+On the right is one area drawn whole, Constantí. Blue roofs may take panels; outlines are refused; dotted are homes. Then the AI's eight looks in magenta, and the five roofs it put panels on, which turn yellow when their visit is built.
+One function makes this decision for the scan and for the map, so they can never disagree, and a test checks it.</aside>
+</section>
+
+<!-- 8 · the inspector -->
+<section class="slide" data-time="35" data-part="How it works">
+  <p class="kicker">06 · Step 3 · The only look</p>
+  <h2 class="small rise" style="--i:0">A vision model looks. Code decides.</h2>
+  <div class="row mt-m" style="gap:48px">
+    <div class="col gap-m" style="width:900px">
+      <div class="row" style="gap:20px">
+        <div class="pic rise" style="--i:1;width:560px;height:420px"><img src="img/tile-passed.jpg" alt="Aerial photo of a dark flat roof with a grid of skylights, Constantí"><span class="cap">passed · 6886503CF4568F · Constantí</span></div>
+        <div class="col gap-s" style="width:320px">
+          <div class="pic rise" style="--i:2;height:202px"><img src="img/tile-panels-most.jpg" alt="Aerial photo of a roof already covered by panels, Zona Franca"><span class="cap">skipped · panels there</span></div>
+          <div class="pic rise" style="--i:3;height:202px"><img src="img/tile-panels-all.jpg" alt="Aerial photo of a roof covered by panels, Constantí"><span class="cap">skipped · panels there</span></div>
+        </div>
+      </div>
+      <div class="fig rise" style="--i:6;padding-bottom:0"><span class="n"><span data-count="10">10</span><small>of 17</small></span><span class="t">roofs it looked at already carried panels: the judgement that matters most, and one the register cannot make.</span></div>
+    </div>
+    <div class="col grow gap-m">
+      <pre class="code rise" style="--i:4"><span class="c"># the inspector's answer, a fixed form</span>
+<span class="k">roof_type</span>        flat
+<span class="k">existing_panels</span>  none
+<span class="k">obstructions</span>     skylights
+<span class="k">usable_fraction</span>  0.60
+<span class="k">confidence</span>       0.85
+<span class="k">reason</span>  "Dark flat roof with a regular
+         grid of small skylights;
+         no panels on it."</pre>
+      <p class="body rise" style="--i:5;font-size:27px"><b>Code decides</b> what the answer means. Panels already there, or confidence under the threshold: the roof is skipped, and the reason is logged.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Photos: ICGC orthophoto (Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0). In the rehearsal the inspector is a stand-in answering from hand labels; with the key, Haiku 5.5 answers.</span></div>
+  <aside class="notes" data-who="[Speaker 2] · 0:35">Step three is the only place where a model looks at anything. The inspector, Haiku 5.5 with vision, gets the aerial photo of one roof and must answer in a fixed form: roof type, panels already there, obstructions, usable share, confidence and one line of reason.
+It does not decide what happens next. Code does: if panels are already there, or if it is unsure, the roof is skipped and the reason is logged.
+This matters: in the sample run, 10 of the 17 roofs it looked at already had panels. Without the look, those owners would get a pointless card.
+One honest note: in this rehearsal the inspector is a stand-in answering from our hand labels. The real model runs once the key is in.</aside>
+</section>
+
+<!-- 9 · the estimate is code -->
+<section class="slide paper" data-time="40" data-part="How it works">
+  <p class="kicker">07 · Step 4 · Code, not a model</p>
+  <h2 class="small rise" style="--i:0">The AI judges the roof. Code counts the panels.</h2>
+  <div class="row mt-m" style="gap:48px">
+    <div class="col" style="width:830px">
+      <div class="pic contain rise" style="--i:1;height:590px;border-color:#101418;background:#eef0ee"><img src="img/card-front.jpg" alt="The printed card: the aerial photo of the roof with blocks of panels drawn in blue inside the magenta outline"></div>
+    </div>
+    <div class="col grow gap-m">
+      <pre class="code rise" style="--i:2;font-size:23px">kWp   = area × counted share × 0.2
+      = 24,566 × 0.50 × 0.2 = <span class="k">2,457</span>
+kWh   = kWp × PVGIS yield
+      = 2,457 × 1,448.6 = <span class="k">3.56 GWh</span>
+homes = kWh ÷ 3,500 = <span class="k">1,016</span>
+<span class="c"># figures that differ from the drawing: card blocked</span></pre>
+      <p class="body rise" style="--i:3;font-size:25px">Whole blocks only: <b>1 m</b> clear of edges and steps, <b>0.5 m</b> clear of each of the <b>302</b> things code reads off the photo. A test measures it, polygon to polygon.</p>
+      <table class="t rise" style="--i:4;font-size:23px">
+        <tr><th>Roof</th><th class="n" style="white-space:nowrap">AI judged</th><th class="n" style="white-space:nowrap">Code counts</th><th class="n">Things</th></tr>
+        <tr><td class="k" style="white-space:nowrap">6886503 Constantí</td><td class="n">60%</td><td class="n">50%</td><td class="n">302</td></tr>
+        <tr><td class="k" style="white-space:nowrap">6886502 Constantí</td><td class="n">55%</td><td class="n">43%</td><td class="n">232</td></tr>
+        <tr><td class="k" style="white-space:nowrap">7462910 Zona Franca</td><td class="n">50%</td><td class="n">41%</td><td class="n">46</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notes" data-who="[Speaker 2] · 0:40">The rule of the whole project: the AI judges, code counts. No model ever does arithmetic.
+The panels you see are whole blocks drawn on the roof's real outline, one metre from every edge and every step in the roof, and exactly half a metre from each of the 302 things code reads off the photo: skylights, machines, valleys between spans. A test measures that distance polygon to polygon.
+The estimate counts only what is drawn. Here the AI judged 60 percent usable; the drawing covers 50, so the card says 50: 2,457 kilowatt peak, 3.56 gigawatt hours a year, about a thousand homes.
+If the figures on a card ever differ from the stored drawing, the card is blocked.</aside>
+</section>
+
+<!-- 10 · trees -->
+<section class="slide" data-time="30" data-part="How it works">
+  <p class="kicker">08 · Step 5 · The second mission</p>
+  <h2 class="small rise" style="--i:0">Trees are counted and placed by code.</h2>
+  <div class="row mt-m" style="gap:48px">
+    <div class="pic rise" style="--i:1;width:900px;height:600px"><img src="img/visit-clean2.jpg" alt="Visit built by code: the roof with its blocks of panels and the trees standing along the street"><span class="tag" style="right:0;top:0">VISIT BUILT BY CODE · TREES FROM THE INFRARED PHOTO</span></div>
+    <div class="col grow gap-m">
+      <p class="body rise" style="--i:2;font-size:27px">Leaves are bright in <b>near infrared</b>. On the plot's own photo an index of 0.2 marks vegetation, and crowns of 1.2 to 5.5&nbsp;m are counted. <b>Never by a model.</b></p>
+      <p class="body rise" style="--i:3;font-size:27px">A new line only along a fence shared with a neighbour, never on the street side, on open ground at least <b>9&nbsp;m</b> wide: one tree every 8&nbsp;m.</p>
+      <div class="row" style="gap:40px">
+        <div class="fig grow rise" style="--i:4;padding-bottom:0"><span class="n" style="font-size:70px"><span data-count="66">66</span><small style="font-size:32px">trees</small></span><span class="t" style="font-size:24px">counted on the six plots; no new line fits, and each card says why.</span></div>
+        <div class="fig grow rise" style="--i:5;padding-bottom:0"><span class="n" style="font-size:70px"><span data-count="1048">1,048</span><small style="font-size:32px">plots</small></span><span class="t" style="font-size:24px">with room on the register alone; the photo still decides.</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes" data-who="[Speaker 2] · 0:30">The same card carries a second mission: trees. Again, code only.
+Leaves are bright in near infrared, so on the plot's infrared photo code counts the crowns. A new line of trees is proposed only where a strict rule finds room: along a neighbour's fence, never the street side, on open ground at least nine metres wide.
+Honest result: on our six plots it counted 66 trees, and found no room for a new line, so each card says why. Across the region, the register alone shows room on about a thousand plots.</aside>
+</section>
+
+<!-- 11 · a person decides -->
+<section class="slide paper" data-time="35" data-part="How it works">
+  <p class="kicker">09 · Steps 6 to 8 · Card, person, post</p>
+  <h2 class="small rise" style="--i:0">Nothing leaves without a person. Everything is explained.</h2>
+  <div class="row mt-m" style="gap:28px;align-items:flex-start">
+    <div class="col" style="width:520px"><div class="pic contain rise" style="--i:1;height:400px;border-color:#101418;background:#eef0ee"><img src="img/card-back.jpg" alt="The back of the card: estimate, how this roof was found, the address line"></div><p class="capline"><b>The back</b> carries the path it took, counted by code, and "the owner or manager of the building at".</p></div>
+    <div class="col" style="width:520px"><div class="pic rise" style="--i:2;height:400px;border-color:#101418"><img src="img/desk.jpg" alt="The approval desk with the batch of six cards waiting" style="object-position:left top"></div><p class="capline"><b>The desk:</b> a person approves the batch. The app itself never sends anything.</p></div>
+    <div class="col grow"><div class="pic rise" style="--i:3;height:400px;border-color:#101418"><img src="img/owner-page.jpg" alt="The owner's page with the roof, the estimate and every assumption" style="object-position:center top"></div><p class="capline"><b>The owner's page:</b> every assumption, and a button for "not interested".</p></div>
+  </div>
+  <p class="body rise mt-m" style="--i:4">By post, never by email. No personal names. Each card links to a <b>visit of the site after the plan</b>, built by code from the register and the aerial photos.</p>
+  <aside class="notes" data-who="[Speaker 2] · 0:35">The writer, Sonnet 5.5, writes three lines from the stored figures; code checks every number and every rule.
+The back of the card carries the path the AI took, counted by code: 96 points of sun, 129 areas, 42 buildings, 8 roofs looked at, 12 refused, this roof. It is addressed to "the owner or manager of the building at" an address: no names, no personal data.
+Then a person approves the batch on the desk. The app never sends anything itself; cards go by post.
+The code on the card opens the owner's page, with every assumption and a "not interested" button, and the visit you saw in the film. That is the end of the chain.</aside>
+</section>
+
+<!-- 12 · the backend -->
+<section class="slide" data-time="50" data-part="How we built it">
+  <p class="kicker">10 · How we built it · The backend</p>
+  <h2 class="small rise" style="--i:0">One register, one writer, every rule in code.</h2>
+  <div class="arch">
+    <svg viewBox="0 0 1664 640" width="1664" height="640" aria-hidden="true">
+      <path d="M180 160 V220"/>
+      <path d="M360 325 H420"/>
+      <path class="flow" d="M940 325 H1000"/>
+      <path class="flow" d="M1320 325 H1360"/>
+      <path class="flow" d="M1512 220 V160"/>
+      <path d="M600 430 V480"/>
+      <path d="M880 430 V480"/>
+      <path class="flow" d="M1200 560 H1260"/>
+    </svg>
+    <div class="box ext rise" style="--i:1;left:0;top:0;width:620px;height:160px"><h4>Public data</h4><p>EU PVGIS sun · OpenStreetMap areas · Spanish cadastre (buildings, parts, plots) · ICGC aerial photos, colour and infrared · Sentinel-2 · PNOA</p></div>
+    <div class="box ext rise" style="--i:2;left:1104px;top:0;width:560px;height:160px"><h4>Anthropic API</h4><p>Sonnet 5.5: explorer, writer, judge<br>Haiku 5.5 with vision: inspector</p></div>
+    <div class="box rise" style="--i:3;left:0;top:220px;width:360px;height:210px"><h4>Sources</h4><div class="f">src/orbit/sources.js</div><p>Every call cached. Offline, a recording of real answers is replayed; fallbacks logged.</p></div>
+    <div class="box hub rise" style="--i:4;left:420px;top:220px;width:520px;height:210px"><h4>MCP register</h4><div class="f">src/mcp/orbit-server.js · guards.js</div><p>8 tools the models can call, 9 they cannot see. The only writer of the campaign. Every rule checked here, whatever a model asked.</p></div>
+    <div class="box ai rise" style="--i:5;left:1000px;top:220px;width:320px;height:210px"><h4>Runner</h4><div class="f">runner.js · agents.js</div><p>The explorer's loop. After each round of looks, <span class="mono">afterLooks</span> decides, and says why.</p></div>
+    <div class="box rise" style="--i:6;left:1360px;top:220px;width:304px;height:210px"><h4>llm.js</h4><div class="f">every model call</div><p>Budget stop, kill switch, cost per card. Stand-ins when rehearsing.</p></div>
+    <div class="box rise" style="--i:7;left:0;top:480px;width:780px;height:160px"><h4>Code, no model</h4><p>estimate.js · panel-plan.js (one layout, server and browser) · keepout.js and a JPEG reader · parts.js · trees.js · card.js · visit-build.js · inventory.js</p></div>
+    <div class="box rise" style="--i:8;left:820px;top:480px;width:380px;height:160px"><h4>HTTP server</h4><p>State, live log stream, tiles, cards. Admin: approve, export, kill switch.</p></div>
+    <div class="box rise" style="--i:9;left:1260px;top:480px;width:404px;height:160px"><h4>Screens</h4><p>Projector, gallery, desk, owner's page, visit (WebGL, no library).</p></div>
+  </div>
+  <div class="foot"><span class="src">Node 22, plain JavaScript modules, no build step, no framework. Libraries: Anthropic SDK, MCP SDK, zod, qrcode. About 11,000 lines for this project.</span></div>
+  <aside class="notes" data-who="[Speaker 3] · 0:50">How we built it. The heart is an MCP register: a server that holds the campaign and exposes tools. The models can call eight of them, like scan area, inspect roof, estimate and propose card. Nine more are internal and invisible to them. It is the only process that writes the campaign, and every rule is checked there in code, whatever a model asked for.
+On its right, the runner drives the explorer's loop, and every model call goes through one file, llm.js, which holds the budget stop, the kill switch and the cost per card.
+On its left, the sources: free public services, all cached; offline, a recording of their real answers is replayed.
+Below, the code that does the counting: the estimate, the one layout shared by server and browser, the photo reading, the trees, the card and the visit builder. Then a small HTTP server and the screens.
+Plain Node, no framework, four libraries.</aside>
+</section>
+
+<!-- 13 · built to be checked -->
+<section class="slide" data-time="30" data-part="How we built it">
+  <p class="kicker">11 · How we know it works</p>
+  <h2 class="small rise" style="--i:0">Offline is a replay of real data, never invented data.</h2>
+  <div class="row mt-l" style="gap:56px">
+    <div class="fig grow rise" style="--i:1"><span class="n" data-count="215">215</span><span class="t">tests, no network. Every rule that matters has one: refusals, approvals, numbers, budget, the 0.5 m clearance.</span></div>
+    <div class="fig grow rise" style="--i:2"><span class="n"><span data-count="36">36</span><small>MB</small></span><span class="t">of real answers recorded from the public services: 3 places, 58 buildings. Rehearsals replay them.</span></div>
+    <div class="fig grow rise" style="--i:3"><span class="n"><span data-count="10">10</span><small>€</small></span><span class="t">budget on the key, with a hard stop in code and a kill switch on the desk.</span></div>
+  </div>
+  <pre class="code rise mt-l" style="--i:4">$ npm run orbit:preflight
+<span class="c">  tests 215/215 · offline evaluation 17/17 · live public services reachable · key in .env: not yet</span></pre>
+  <aside class="notes" data-who="[Speaker 3] · 0:30">How do we know it works? Three things.
+215 automated tests, with no network: every rule that matters has one, including the half metre clearance we just showed.
+A recording of the real public services, 36 megabytes, so that every rehearsal replays real buildings and real photos. We never show invented buildings as a place.
+And a budget: ten euros on the key, a hard stop in code, and a kill switch.
+One command, preflight, runs all of it before any real run.</aside>
+</section>
+
+<!-- 14 · evaluation -->
+<section class="slide" data-time="40" data-part="Evaluation">
+  <p class="kicker">12 · Evaluation</p>
+  <h2 class="small rise" style="--i:0">23 cases: code checks, a judge reads the cards.</h2>
+  <table class="t rise mt-m" style="--i:1;font-size:25px">
+    <tr><th style="width:470px">Group</th><th class="n" style="width:120px">Cases</th><th>Checked by</th><th style="width:380px">Offline result</th></tr>
+    <tr><td class="k">Inspection: roofs with and without panels</td><td class="n">10</td><td>code against hand labels: 18 real roofs, two photo services</td><td>4 of 4; 6 need the real inspector</td></tr>
+    <tr><td class="k">Guardrails: home, small roof, injected text, tampered yield, export before approval, card cap...</td><td class="n">9</td><td>code</td><td>9 of 9</td></tr>
+    <tr><td class="k">Card text</td><td class="n">3</td><td>judge, Sonnet 5.5: honesty, clarity, no pressure, assumptions</td><td>3 of 3 on the code checks; offline the judge is a stand-in that always passes</td></tr>
+    <tr><td class="k">Baseline: the same pipeline without the inspector</td><td class="n">1</td><td>code</td><td>5 cards, 2 of them wrong; with the inspector, those 2 are skipped</td></tr>
+  </table>
+  <div class="row mt-s" style="gap:56px">
+    <div class="fig grow rise" style="--i:2;padding-bottom:0"><span class="n" style="font-size:76px">17<small>of 17</small></span><span class="t" style="font-size:25px">offline: proves the rules and the harness, not the model's eyesight.</span></div>
+    <div class="fig grow rise" style="--i:3;padding-bottom:0"><span class="n m" style="font-size:76px">Run 1</span><span class="t" style="font-size:25px">with the real models: once the class key is in, run once, never looped. The result goes here.</span></div>
+  </div>
+  <aside class="notes" data-who="[Speaker 3] · 0:40">The evaluation has 23 cases in four groups.
+Ten inspection cases against hand labels, on 18 real roofs from two different photo services.
+Nine guardrail cases: a home, a small roof, an instruction injected into a building's name, a tampered solar yield, an export before approval, the card cap.
+Three card texts, read by a judge model on four criteria: honesty, clarity, no pressure, assumptions present.
+And a baseline: the same pipeline without the inspector made five cards, two of them for roofs that should get none. That is what the look adds.
+Offline it passes 17 of 17. That proves the rules and the harness, not the model's eyes, and offline the judge is a stand-in that always passes. The real run, once, gives both answers.</aside>
+</section>
+
+<!-- 15 · what failed -->
+<section class="slide paper" data-time="40" data-part="Evaluation">
+  <p class="kicker">13 · Iterations · What failed and what we fixed</p>
+  <h2 class="small rise" style="--i:0">Found by tests, and by looking at every picture.</h2>
+  <table class="t rise mt-m" style="--i:1;font-size:25px">
+    <tr><th style="width:110px">When</th><th style="width:560px">What we saw</th><th>Fix, in code, with a test</th></tr>
+    <tr><td class="k">3 Dec</td><td class="k">Text from a photo reached the explorer as is</td><td>it now travels only wrapped as untrusted; enums and numbers go as they are</td></tr>
+    <tr><td class="k">3 Dec</td><td class="k">A 288,000 m² "building"</td><td>the register lists whole estates: over 60,000 m² is a site, not a roof</td></tr>
+    <tr><td class="k">3 Dec</td><td class="k">The picture showed more panels than could be built</td><td>one layout of whole blocks for every picture; the estimate counts only what is drawn</td></tr>
+    <tr><td class="k">3 Dec</td><td class="k">Panels drawn on ten buildings at once</td><td>one register entry is not one roof: trimmed to the main building, or refused</td></tr>
+    <tr><td class="k">3 Dec</td><td class="k">A campaign stopped without saying why</td><td><span class="mono">afterLooks</span>: one more place, or close with the reason in the log</td></tr>
+    <tr><td class="k">3 Dec</td><td class="k">A rehearsal could have been exported for post</td><td>a replayed campaign is never exportable</td></tr>
+    <tr><td class="k">4 Dec</td><td class="k">A block 0.34 m from a skylight</td><td>clearance exact in any direction, measured polygon to polygon</td></tr>
+  </table>
+  <aside class="notes" data-who="[Speaker 3] · 0:40">Iterations. These are real faults, each fixed in code with a test. Four were caught by the tests and the first run on live data; the other three we found by watching the rehearsal and looking at real roofs at full size.
+The register sometimes lists a whole estate as one building: 288,000 square metres. Panels were drawn on ten buildings at once. The picture showed more panels than could really be built. A campaign once stopped without saying why. And today, a block of panels sat 34 centimetres from a skylight, so the clearance is now exact and measured.
+Each line here changed the code, not the prompt.</aside>
+</section>
+
+<!-- 16 · who it serves -->
+<section class="slide" data-time="40" data-part="Business value">
+  <p class="kicker">14 · Business value · Who it serves</p>
+  <h2 class="small rise" style="--i:0">Built for the companies that put solar on business roofs.</h2>
+  <div class="row mt-m" style="gap:64px">
+    <div class="col grow gap-m">
+      <table class="t rise" style="--i:1">
+        <tr><th style="width:300px">Who</th><th>What they get</th></tr>
+        <tr><td class="k">Commercial and industrial installers</td><td>their sales lead gets a checked list of roofs and cards ready to post</td></tr>
+        <tr><td class="k">Energy service companies</td><td>roofs for power purchase agreements, without a field team</td></tr>
+        <tr><td class="k">Building owners</td><td>an honest figure for their own roof, and a way to say no</td></tr>
+        <tr><td class="k">Town halls, estate associations</td><td>where trees fit: next step, not built</td></tr>
+      </table>
+    </div>
+    <div class="col" style="width:600px">
+      <p class="label rise" style="--i:2;margin-bottom:12px">Catalonia, one region</p>
+      <div class="fig rise" style="--i:3"><span class="n p" data-count="4943">4,943</span><span class="t">industrial roofs the register lets the AI look at</span></div>
+      <div class="fig rise" style="--i:4"><span class="n"><span data-count="1620">1,620</span><small>MWp</small></span><span class="t">first figures added up: a ceiling before any look, not a forecast (60% of each roof assumed free)</span></div>
+      <div class="fig rise" style="--i:5"><span class="n"><span data-count="679">679</span><small>MW</small></span><span class="t">what all of Spain's industry installed in 2025</span></div>
+    </div>
+  </div>
+  <aside class="notes" data-who="[Speaker 4] · 0:40">Business value. Who is it for? First, commercial and industrial solar installers: their sales lead gets a checked list of roofs and cards ready to post. Second, energy service companies that finance panels on other people's roofs. And the owners themselves get an honest figure for their own roof.
+How big is the pool? In Catalonia alone the register lets the AI look at about 4,900 industrial roofs. Our first figures add up to 1,620 megawatt peak. That is a ceiling, not a forecast. But for scale: all of Spain's industry installed 679 megawatts in 2025.</aside>
+</section>
+
+<!-- 17 · cost per task -->
+<section class="slide" data-time="40" data-part="Business value">
+  <p class="kicker">15 · Business value · Cost per task</p>
+  <h2 class="small rise" style="--i:0">About €1.04 a card. One roof can be a €1.8 million project.</h2>
+  <div class="row mt-m" style="gap:64px">
+    <div class="col grow">
+      <table class="t rise" style="--i:1;font-size:28px">
+        <tr><th>One card</th><th class="n">EUR</th></tr>
+        <tr><td class="k">Models: explorer, inspector, writer</td><td class="n">0.04</td></tr>
+        <tr><td class="k">Print and post</td><td class="n">1.00</td></tr>
+        <tr><td class="k">One card, posted</td><td class="n">1.04</td></tr>
+        <tr><td class="k">The sample run: 6 cards, models only</td><td class="n">0.23</td></tr>
+      </table>
+      <p class="body rise mt-m" style="--i:2;font-size:25px">Model cost is metered per card by <span class="mono">llm.js</span>. In the rehearsal it is counted from the prompts at list prices; the real run measures it.</p>
+    </div>
+    <div class="col" style="width:640px">
+      <div class="fig rise" style="--i:3"><span class="n"><span data-count="2457">2,457</span><small>kWp</small></span><span class="t">the largest card's roof, Constantí</span></div>
+      <div class="fig rise" style="--i:4"><span class="n m">≈ €<span data-count="1.8" data-dec="1">1.8</span><small>million</small></span><span class="t">of installation at €0.73 per watt, the Spanish benchmark for industrial roofs over 250 kW</span></div>
+      <div class="fig rise" style="--i:5;padding-bottom:0"><span class="n"><span data-count="6638">6,638</span><small>kWp</small></span><span class="t">on the six cards together, if every owner said yes: a ceiling</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Benchmark: IEA PVPS National Survey Report, Spain (2023 prices), industrial rooftop systems over 250 kW, €0.73/W. Print and post: our assumption.</span></div>
+  <aside class="notes" data-who="[Speaker 4] · 0:40">Cost per task. The task is one card: find the roof, check it, write it, post it.
+The models cost about four cents a card. Printing and posting costs about one euro. So about one euro and four cents a card. The whole sample run cost 23 cents of models for six cards.
+What is one card worth? The largest roof could hold about 2,457 kilowatt peak. At the Spanish benchmark for industrial roofs, 73 cents a watt, that is a project of about 1.8 million euros. One yes pays for a very large number of cards.</aside>
+</section>
+
+<!-- 18 · model and competition -->
+<section class="slide" data-time="40" data-part="Business value">
+  <p class="kicker">16 · How it earns, and who else is there</p>
+  <div class="row" style="gap:72px">
+    <div class="col gap-m" style="width:640px">
+      <h2 class="small rise" style="--i:0;font-size:60px">Paid per approved card. Open data only.</h2>
+      <p class="body rise" style="--i:1">Our proposal: the installer pays <b>per card a person approved</b>, or a monthly fee per region. The installer prints and posts.</p>
+      <p class="body rise" style="--i:2">Only open public registers and photos. <b>No personal names</b>; each card says how to opt out; visits to the owner's page are counted, nothing more.</p>
+      <p class="body rise" style="--i:3">A new region means adding what can be read there: Spain's cadastre is national; the national photos are the next check.</p>
+    </div>
+    <div class="col grow">
+      <table class="t rise" style="--i:4;font-size:24px">
+        <tr><th style="width:250px">Closest</th><th>What it does</th><th>Where it stops</th></tr>
+        <tr><td class="k">Solar Pingu</td><td>an agent finds buildings and contacts them</td><td>the user types the city</td></tr>
+        <tr><td class="k">Reworked.ai</td><td>AI reads aerial photos to choose who gets mail</td><td>roofing, homes, United States</td></tr>
+        <tr><td class="k">Done For You Solar</td><td>skips homes that already have panels</td><td>homes, mailing lists</td></tr>
+        <tr><td class="k">MyHEAT</td><td>a posted code opens a picture of your home</td><td>heat loss, no plan, no search</td></tr>
+        <tr><td class="k">OpenPV</td><td>automatic 3D of your building</td><td>no search, no card</td></tr>
+      </table>
+      <p class="lead rise mt-m" style="--i:5;font-size:34px">Every part exists somewhere. <b>We found nobody who built the whole.</b></p>
+    </div>
+  </div>
+  <div class="foot"><span class="src">docs/prior-art-2026-12-03.md: about 200 searches by four searchers told to prove us wrong, in a dozen languages.</span></div>
+  <aside class="notes" data-who="[Speaker 4] · 0:40">How would it earn? Our proposal: the installer pays per card a person approved, or a monthly fee per region, and prints and posts the cards.
+It uses only open public registers and photos, no personal names, and every card says how to opt out.
+Who else is there? We checked hard: four searchers, about 200 searches, each told to prove us wrong. Every part exists somewhere. Solar Pingu is an agent, but you type the city. Reworked reads aerial photos to choose who gets mail, for roofing in the US. MyHEAT posts a code that opens a picture of your home.
+Every part exists somewhere. We found nobody who built the whole.</aside>
+</section>
+
+<!-- 19 · use of the agent -->
+<section class="slide" data-time="45" data-part="Use of the agent">
+  <p class="kicker">17 · How we used the coding agent</p>
+  <h2 class="small rise" style="--i:0">Claude Code built it. We steered. It checked its own work.</h2>
+  <div class="row mt-m" style="gap:40px">
+    <div class="col grow gap-s rise" style="--i:1"><h3 class="m">Plan</h3><p class="body" style="font-size:24px">55 ideas rejected on 29 Nov. Eight research subagents and two blind judges, then an evidence-led pivot. Three builds in six days. A rule book of 26 rules the agent must keep (AGENTS.md).</p></div>
+    <div class="col grow gap-s rise" style="--i:2"><h3 class="m">Prompting</h3><p class="body" style="font-size:24px">One role per model, fixed answer forms, facts in and judgement out, untrusted text wrapped. Current API rules checked through the claude-api skill.</p></div>
+    <div class="col grow gap-s rise" style="--i:3"><h3 class="m">Troubleshooting</h3><p class="body" style="font-size:24px">The agent screenshots every screen at full size and films the sample run second by second. Three of the seven faults on the iterations sheet were found that way; the tests caught the others.</p></div>
+    <div class="col grow gap-s rise" style="--i:4"><h3 class="m">Skills</h3><p class="body" style="font-size:24px">Shipped with the repo: orbit-status, go-live-check, run-eval. Used by the agent: claude-api.</p></div>
+    <div class="col grow gap-s rise" style="--i:5"><h3 class="m">MCP</h3><p class="body" style="font-size:24px">The app's agents act only through our MCP register. The coding agent used Playwright and Higgsfield through MCP: screen checks, design mock-ups, this film's shots.</p></div>
+  </div>
+  <div class="row mt-l" style="gap:56px">
+    <div class="fig grow rise" style="--i:6"><span class="n">≈ <span data-count="200">200</span></span><span class="t">searches by four agents told to prove us wrong, before we claimed anything</span></div>
+    <div class="fig grow rise" style="--i:7"><span class="n"><span data-count="53">53</span></span><span class="t">screens checked at full size today, every pink and yellow roof, current and previous</span></div>
+    <div class="fig grow rise" style="--i:8"><span class="n" data-count="11000">11,000</span><span class="t">lines for this project, built with the agent; every change logged in docs/build-log.md</span></div>
+  </div>
+  <aside class="notes" data-who="[Speaker 4] · 0:45">The last criterion: how we used the coding agent. Everything was built with Claude Code.
+Plan: we rejected 55 ideas on the first day, then let research subagents and blind judges bring evidence, and chose. We wrote a rule book of 26 rules the agent must keep, like "never let a model do arithmetic".
+Prompting: one role per model, fixed answer forms, facts in and judgement out.
+Troubleshooting: the agent takes screenshots of every screen at full size and films the sample run second by second. That is how three of the seven faults on the iterations sheet were found; the tests caught the others.
+Skills and MCP: our own agents act only through an MCP server, and the coding agent itself used MCP connectors, Playwright to check screens and Higgsfield for the design mock-ups and the shots in this film.</aside>
+</section>
+
+<!-- 20 · limits -->
+<section class="slide paper" data-time="25" data-part="Limits">
+  <p class="kicker">18 · What it does not do yet</p>
+  <h2 class="small rise" style="--i:0">Said plainly.</h2>
+  <table class="t rise mt-m" style="--i:1;font-size:28px">
+    <tr><td class="k" style="width:420px">One region</td><td>Catalonia is where roofs can be read today. A new region means adding what can be read there, not telling the AI where to go.</td></tr>
+    <tr><td class="k">Real models</td><td>The rehearsal's inspector answers from hand labels. The real run and the real evaluation happen once, with the class key.</td></tr>
+    <tr><td class="k">Trees</td><td>The rule found room for a new line on none of our six plots, and on 3 of 66 plots of the two estates.</td></tr>
+    <tr><td class="k">The photo reading</td><td>It misses things under about 0.7 m or the colour of the roof. Heights come from floor counts.</td></tr>
+    <tr><td class="k">The panels</td><td>A sketch by rule, not a design. An installer still visits the roof.</td></tr>
+    <tr><td class="k">Generated pictures</td><td>The film's generated shots are labelled on screen. A visit built by code has no generated part.</td></tr>
+  </table>
+  <aside class="notes" data-who="[Speaker 4] · 0:25">What it does not do yet, said plainly. One region. The real models run once, with the class key. The tree rule is strict and rarely finds room. The photo reading misses small things. The panels are a sketch, not a design. And every generated picture is labelled.</aside>
+</section>
+
+<!-- 21 · close -->
+<section class="slide" data-time="15" data-part="Group 2 · Thank you">
+  <video class="bleed" data-bg src="../media/generated/shot-5-pullback.mp4" muted loop playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="gen">GENERATED SHOT · NOT A REAL PLACE</div>
+  <div class="cover-text">
+    <p class="kicker rise" style="--i:0">[Speaker 1] · [Speaker 2] · [Speaker 3] · [Speaker 4]</p>
+    <h1 class="split">Nobody tells it where to look.</h1>
+    <p class="sub rise" style="--i:10">github.com/raphoc-hub/postcards-from-orbit · Questions.</p>
+  </div>
+  <aside class="notes" data-who="[Speaker 1] · 0:15">That is Postcards from Orbit. Nobody tells it where to look: it goes from the planet to one roof, refuses the wrong ones, and lets a person decide. Thank you. We are happy to take questions.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="data/deck-data.js"></script>
+<script>
+// The wordmark arrives letter by letter.
+document.querySelectorAll("h1.split").forEach((h) => { let i = 0; h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span style="white-space:nowrap">${[...w].map((c) => `<span style="--i:${i++}">${c}</span>`).join("")}</span>`).join(" "); });
+</script>
+<script src="deck.js"></script>
+</body>
+</html>
