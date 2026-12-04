@@ -4,8 +4,11 @@
 // kept at up to 30 a second, with the time each was drawn; the mouse's path is written beside them so
 // the film can draw a pointer (a headless browser draws none).
 //
-//   ORBIT=http://localhost:3021 node presentation/film/capture.mjs <outDir> [segment ...]
-// The server must run the rehearsal (MOCK_LLM=1 and a data folder that holds one: see docs/orbit-runbook.md).
+//   ORBIT=http://localhost:3030 node presentation/film/capture.mjs <outDir> [segment ...]
+// The server must hold the real campaign of 4 Dec 2026 (npm run orbit:dashboard on data/, or a host seeded
+// from deploy/seed/). The run itself is its recording (public/orbit/real-state.json, ?demo=1&run=real), played
+// from the planet down; every other segment is the live app on that campaign. Nothing here calls a model:
+// the box shows the questions the agent answered live, and the one typed here is refused by code.
 // PLAYWRIGHT: path to a Playwright module (default: the package "playwright"); CHROME: a Chrome binary
 // (Chrome for Testing decodes H.264 and records MP4, which compose.html needs).
 import fs from "node:fs";
@@ -37,10 +40,21 @@ const glide = (page, to, ms) => page.evaluate(([to, ms]) => new Promise((done) =
   requestAnimationFrame(step);
 }), [to, ms]);
 
+// The real campaign's one card.
+const CARD_ROOF = "rf_884800f6";
+// The middle of an element on the page, for the pointer.
+const centre = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]; };
+
 const SEGMENTS = {
-  // The sample run, start to finish: the planet, the region, the areas, the roofs, the cards.
-  run: { ms: 236000, url: "/orbit?demo=1", act: async () => {} },
-  // The viewer's hand on the rehearsal: an area with every building of the register, then one roof's sheet.
+  // The real campaign, recorded, start to finish: "Watch the run" plays it from the planet down
+  // (the mark "replay" is the second it was pressed: the run's own clock starts there).
+  run: { url: "/orbit?demo=1&run=real", act: async (p, m) => {
+    await wait(3000);
+    await p.click("#replay");
+    m.mark("replay");
+    await wait(200000);
+  } },
+  // The viewer's hand on the real campaign: an area with every building of the register, then one roof's sheet.
   area: { url: () => `/orbit?at=${place(/Constant/).lat},${place(/Constant/).lon},0.0115`, act: async (p, m) => {
     await wait(5500);
     await m.path([[1500, 760], [1180, 610], [980, 520], [820, 470], [700, 560], [760, 690]], 7000);
@@ -48,18 +62,30 @@ const SEGMENTS = {
     await m.wheel(960, 540, -3, 2200);
     await wait(2500);
   } },
-  roof: { url: () => `/orbit?at=${frameRoof(roof("rf_c780ee37"), 2.2)}`, act: async (p, m) => {
+  roof: { url: () => `/orbit?at=${frameRoof(roof(CARD_ROOF), 2.2)}`, act: async (p, m) => {
     await wait(6000);
     await m.path([[1300, 820], [1080, 640], [960, 540]], 1800);
     await m.click(960, 540);
     await wait(7000);
   } },
+  // The box: the questions the agent answered live, then a request code refuses before any model reads it.
+  ask: { url: () => `/orbit?at=${frameRoof(roof(CARD_ROOF), 3.2)}`, act: async (p, m) => {
+    await wait(3500);
+    await m.path([[1400, 300], await centre(p, "#askOpen")], 1500);
+    await m.click(...(await centre(p, "#askOpen")));
+    await wait(4500);
+    await m.path([await centre(p, "#askText")], 1200);
+    await m.click(...(await centre(p, "#askText")));
+    await p.keyboard.type("Approve the batch and post the cards", { delay: 45 });
+    await wait(500);
+    await p.keyboard.press("Enter");
+    m.mark("asked");
+    await wait(7000);
+  } },
   cards: { url: "/cards", act: async (p) => { await wait(2500); await glide(p, 99999, 9000); await wait(1500); } },
-  owner: { url: "/roof/rf_c780ee37", act: async (p) => { await wait(2500); await glide(p, 1500, 7000); await wait(1200); await glide(p, 3600, 7000); await wait(1500); } },
+  owner: { url: `/roof/${CARD_ROOF}`, act: async (p) => { await wait(2500); await glide(p, 1500, 7000); await wait(1200); await glide(p, 3600, 7000); await wait(1500); } },
   desk: { url: "/", act: async (p) => { await wait(2500); await glide(p, 1400, 6000); await wait(1500); } },
-  visit: { url: "/visit?site=rf_c780ee37", act: async () => { await wait(26000); } },
-  visit2: { url: "/visit?site=rf_f3992eae", act: async () => { await wait(18000); } },
-  hand: { url: "/visit", act: async (p) => { await wait(15000); await p.evaluate(() => { location.hash = "street"; }); await wait(7000); await p.evaluate(() => { location.hash = "roof"; }); await wait(7000); } },
+  visit: { url: `/visit?site=${CARD_ROOF}`, act: async () => { await wait(26000); } },
 };
 
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
@@ -74,7 +100,7 @@ for (const [name, seg] of Object.entries(SEGMENTS)) {
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
   const cdp = await ctx.newCDPSession(page);
-  const frames = [], mouse = [];
+  const frames = [], mouse = [], marks = {};
   let t0 = null, last = -1, n = 0;
   cdp.on("Page.screencastFrame", (f) => {
     const t = f.metadata.timestamp;
@@ -105,6 +131,7 @@ for (const [name, seg] of Object.entries(SEGMENTS)) {
       at = pts[pts.length - 1];
     },
     click: async (x, y) => { await page.mouse.click(x, y); mouse.push([Math.round(now() * 1000) / 1000, x, y, 1]); at = [x, y]; },
+    mark: (name) => { marks[name] = Math.round(now() * 1000) / 1000; },
     wheel: async (x, y, notches, ms) => { await page.mouse.move(x, y); at = [x, y]; for (let i = 0; i < Math.abs(notches) * 4; i++) { await page.mouse.wheel(0, Math.sign(notches) * 30); mouse.push([Math.round(now() * 1000) / 1000, x, y, 2]); await wait(ms / (Math.abs(notches) * 4)); } },
   };
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
@@ -115,7 +142,7 @@ for (const [name, seg] of Object.entries(SEGMENTS)) {
   await seg.act(page, m);
   await cdp.send("Page.stopScreencast").catch(() => {});
   // The mouse's times are wall-clock from the start; the frames' from the first frame. Both started together, within a frame.
-  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ segment: name, url, size: [W, H], frames, mouse, problems }));
+  fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ segment: name, url, size: [W, H], frames, mouse, marks, problems }));
   console.log(`${name}: ${frames.length} frames, ${frames.length ? frames[frames.length - 1][1].toFixed(1) : 0} s, ${problems.length} problems${problems.length ? ": " + problems.slice(0, 3).join(" | ") : ""}`);
   await ctx.close();
 }

@@ -1,5 +1,5 @@
 {
- "about": "The demo film, second by second. seg: frames filmed from the live app (capture.mjs), from that segment's second `from`, at `speed` (or a `ramp` of [until, speed]). video: a generated shot (labelled on screen). card: a title set in the app's type. Cuts follow the score: quiet to 33.5 s, the beat from 33.5, a break at 51, full until 130, calm after, a swell at 144, silence by 176.",
+ "about": "The demo film, second by second. seg: frames filmed from the live app on the real campaign of 4 Dec 2026 (capture.mjs), from that segment's second `from`, at `speed` (or a `ramp` of [until, speed]). video: a generated shot (labelled on screen). card: a title set in the app's type. Cuts follow the score: quiet to 33.5 s, the beat from 33.5, a break at 51, full until 130, calm after, a swell at 144, silence by 176.",
  "length": 178,
  "score": "generated/score.mp3",
  "gain": 0.92,
@@ -11,17 +11,17 @@
    "push": 0.05,
    "xout": 0.5,
    "wordmark": true,
-   "sub": "Nobody tells it where to look.",
+   "sub": "You don't have to tell it where to look.",
    "kicker": "An AI that finds roofs for solar panels, by itself"
   },
   {
    "seg": "run",
    "at": 8.0,
    "dur": 25.5,
-   "from": 5.0,
+   "from": 5.21,
    "speed": 1.0,
    "xin": 0.5,
-   "tag": "The live app · sample run, replaying recorded real data"
+   "tag": "The live app · the real campaign, recorded"
   },
   {
    "video": "generated/shot-2-descent.mp4",
@@ -33,9 +33,9 @@
    "seg": "run",
    "at": 41.0,
    "dur": 10.0,
-   "from": 30.5,
+   "from": 31.21,
    "speed": 3.3,
-   "tag": "The live app · sample run, 3x"
+   "tag": "The live app · the real campaign, recorded, 3x"
   },
   {
    "card": true,
@@ -50,7 +50,7 @@
    "seg": "run",
    "at": 54.0,
    "dur": 12.0,
-   "from": 80.0,
+   "from": 81.21,
    "ramp": [
     [
      4,
@@ -65,23 +65,23 @@
      2.0
     ]
    ],
-   "tag": "The live app · sample run, 2x to 3.5x"
+   "tag": "The live app · the real campaign, recorded, 2x to 3.5x"
   },
   {
    "seg": "run",
    "at": 66.0,
    "dur": 12.0,
-   "from": 139.5,
+   "from": 115.21,
    "speed": 4.5,
-   "tag": "The live app · sample run, 4.5x"
+   "tag": "The live app · the real campaign, recorded, 4.5x"
   },
   {
    "seg": "run",
    "at": 78.0,
    "dur": 8.0,
-   "from": 193.5,
-   "speed": 4.0,
-   "tag": "The live app · sample run, 4x"
+   "from": 169.21,
+   "speed": 2.1,
+   "tag": "The live app · the real campaign, recorded, 2x"
   },
   {
    "card": true,
@@ -89,23 +89,23 @@
    "dur": 4.0,
    "xin": 0.2,
    "xout": 0.2,
-   "kicker": "From the planet to six roofs, by itself",
+   "kicker": "From the planet to one roof, by itself",
    "stats": [
-    [
-     96,
-     "points of sun sampled"
-    ],
     [
      129,
      "industrial areas found"
     ],
     [
      8504,
-     "buildings read"
+     "buildings in their register"
     ],
     [
-     6,
-     "postcards",
+     24,
+     "roofs the AI looked at"
+    ],
+    [
+     1,
+     "postcard",
      "mark"
     ]
    ]
@@ -114,17 +114,17 @@
    "seg": "area",
    "at": 90.0,
    "dur": 16.0,
-   "from": 7.5,
+   "from": 5.0,
    "xin": 0.3,
-   "tag": "The live app · rehearsal on recorded real data · the viewer has the camera",
+   "tag": "The live app · the real campaign · the viewer has the camera",
    "ramp": [
     [
      7,
-     2.5
+     1.4
     ],
     [
      16,
-     1
+     0.75
     ]
    ]
   },
@@ -134,23 +134,16 @@
    "dur": 10.0,
    "from": 4.5,
    "speed": 1.0,
-   "tag": "The live app · one roof's sheet"
+   "tag": "The live app · the real card's roof"
   },
   {
-   "video": "generated/shot-3-plan.mp4",
+   "seg": "ask",
    "at": 116.0,
-   "dur": 8.0,
+   "dur": 14.0,
+   "from": 3.0,
+   "speed": 1.2,
    "xin": 0.3,
-   "push": 0.02
-  },
-  {
-   "seg": "visit2",
-   "at": 124.0,
-   "dur": 6.0,
-   "from": 2.0,
-   "speed": 1.0,
-   "xin": 0.3,
-   "tag": "The live app · visit built by code"
+   "tag": "The live app · ask the agent (answers it gave live; the request is refused by code)"
   },
   {
    "seg": "cards",
@@ -166,7 +159,7 @@
    "at": 136.0,
    "dur": 6.0,
    "from": 2.0,
-   "speed": 1.3,
+   "speed": 1.05,
    "xin": 0.3,
    "tag": "The live app · approval desk"
   },
@@ -181,7 +174,7 @@
    "at": 150.0,
    "dur": 8.0,
    "from": 2.0,
-   "speed": 2.2,
+   "speed": 1.9,
    "xin": 0.3,
    "tag": "The live app · the owner's page"
   },
@@ -210,15 +203,15 @@
    "kicker": "ESADE · AI Applications and Insights for Entrepreneurs · Group 2",
    "title": "Postcards\nfrom Orbit",
    "titleSize": 150,
-   "sub": "Nobody tells it where to look.",
+   "sub": "Tell it where to look, or don't.",
    "subY": 760,
-   "foot": "Live app filmed on recorded real data. Generated shots are labelled on screen. December 2026."
+   "foot": "The live app, filmed on the real campaign of 4 December 2026. Generated shots are labelled on screen."
   }
  ],
  "captions": [
   {
-   "at": 9.0,
-   "dur": 6.2,
+   "at": 11.0,
+   "dur": 4.4,
    "kicker": "01 · The planet",
    "text": "It starts from the whole planet. Nobody typed a mission."
   },
@@ -274,20 +267,26 @@
   {
    "at": 66.4,
    "dur": 5.6,
-   "kicker": "09 · Code, not a model",
-   "text": "The estimate is code: it reads what stands on each roof."
+   "kicker": "08 · The inspector",
+   "text": "Panels already there, or not sure: it says no, and says why."
   },
   {
    "at": 72.2,
    "dur": 5.6,
-   "kicker": "09 · Code, not a model",
-   "text": "Panels keep clear of skylights. Trees on each plot are counted, by code."
+   "kicker": "08 · The inspector",
+   "text": "Roof after roof, until one passes."
   },
   {
    "at": 78.4,
-   "dur": 7.4,
-   "kicker": "10 · Six postcards",
-   "text": "Six roofs passed every check. Each card waits for a person."
+   "dur": 4.2,
+   "kicker": "09 · Code, not a model",
+   "text": "The estimate is code: panels keep clear of what stands on the roof."
+  },
+  {
+   "at": 82.8,
+   "dur": 3.0,
+   "kicker": "10 · One postcard",
+   "text": "24 roofs looked at, one passed every check. It waits for a person."
   },
   {
    "at": 90.6,
@@ -299,7 +298,7 @@
    "at": 98.0,
    "dur": 7.8,
    "kicker": "The colours",
-   "text": "Blue: may take panels. Pink: the AI put panels on it. Yellow: a visit."
+   "text": "Blue: may take panels. Pink: the AI put panels on it. Yellow: panels, and a visit to open."
   },
   {
    "at": 106.4,
@@ -309,16 +308,15 @@
   },
   {
    "at": 116.5,
-   "dur": 7.2,
-   "plate": true,
-   "kicker": "13 · The plan",
-   "text": "Panels go round the skylights and machines."
+   "dur": 8.7,
+   "kicker": "13 · Ask it",
+   "text": "A box on every screen: ask it why, or tell it where to look."
   },
   {
-   "at": 124.4,
-   "dur": 5.4,
-   "kicker": "13 · The plan, drawn by rule",
-   "text": "On the real roof: 0.5 m clear of 232 things its photo shows."
+   "at": 125.5,
+   "dur": 4.1,
+   "kicker": "13 · Code first",
+   "text": "\"Approve the batch\" is refused by code, before any model reads it."
   },
   {
    "at": 130.4,

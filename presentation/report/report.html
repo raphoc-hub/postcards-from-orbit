@@ -154,7 +154,7 @@ li::marker { color: var(--m); }
   <li><b>Prompting.</b> In the app: one role per model, a fixed answer form for the inspector, outside text wrapped as data, and every choice of the explorer must come with its reason. With the coding agent: outcomes and checks rather than steps ("look at every picture at full size"), and every lasting decision written into <code>AGENTS.md</code>.</li>
   <li><b>Troubleshooting.</b> The agent drove a real browser to check every screen at full size: on 4 December, 53 screens, every roof, panel, visit and picture. Faults found that way became code and tests (the skylights, the ten buildings under one outline, the campaign that stopped without a reason).</li>
   <li><b>Skills.</b> Three ship with the repository, in <code>.claude/skills</code>: <code>orbit-status</code> reads the campaign, <code>go-live-check</code> runs the checklist before a real run, <code>run-eval</code> runs the evaluation once and logs it.</li>
-  <li><b>MCP, twice.</b> Inside the app, the models act only through the MCP register described above. While building, the agent used Playwright (browser checks) and Higgsfield (the five generated shots of the film, labelled).</li>
+  <li><b>MCP, twice.</b> Inside the app, the models act only through the MCP register described above. While building, the agent used Playwright (browser checks) and Higgsfield (the four generated shots of the film, labelled).</li>
 </ul>
 
 <h2><span class="no">5</span>Limits, said plainly</h2>
@@ -163,7 +163,7 @@ li::marker { color: var(--m); }
   <li><b>A cautious inspector.</b> The one real campaign (4 December, Zona Franca then Constantí) read 57 buildings, refused 16 on the register alone, looked at 24 roofs and proposed 1 card, for USD 0.14; the rehearsal made 6. The inspector refused 14 roofs as already carrying panels, one of them wrongly (a dark membrane roof with skylights, the rehearsal's largest card), and set 9 roofs aside at confidence 0.6, under the 0.7 line, clear ones among them. Nothing it proposed was wrong; its mistakes cost cards. We did not lower the line to get more cards: a second, calibrated look is the next iteration.</li>
   <li><b>Trees.</b> Room for a new line on none of our six plots and 3 of 66 in a wider check; each card says why.</li>
   <li><b>The photo reading</b> misses things smaller than about 0.7 m, or the same colour as the roof; heights come from floor counts. <b>The panels</b> are a sketch by rule, not a design: an installer still visits.</li>
-  <li><b>Generated pictures</b> (five shots of the film, the deck's cover and close, two hand-prepared visits) are labelled as generated, never shown as a real roof.</li>
+  <li><b>Generated pictures</b> (four shots of the film, the deck's cover and close, two hand-prepared visits) are labelled as generated, never shown as a real roof.</li>
 </ul>
 
 </body>

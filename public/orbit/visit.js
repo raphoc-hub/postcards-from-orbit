@@ -635,9 +635,9 @@ async function start() {
   // that page exists. A visit prepared by hand can outlive the campaign its roof had a card in:
   // then there are no numbers to show, and no link to a page that would say "no such roof".
   if (site.roofId) {
-    roofHasPage(site.roofId, !!demo).then((yes) => {
+    roofHasPage(site.roofId, new URLSearchParams(location.search).has("demo")).then((yes) => {
       if (!yes) return;
-      $("#numbers").href = `/roof/${encodeURIComponent(site.roofId)}${demo}`;
+      $("#numbers").href = `/roof/${encodeURIComponent(site.roofId)}${keep ? `?${keep}` : ""}`;
       $("#numbers").hidden = false;
     }).catch(() => {});
   }

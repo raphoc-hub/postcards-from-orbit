@@ -47,6 +47,13 @@ test("the public link: every file the pages and their scripts load is in the cop
   const index = JSON.parse(fs.readFileSync(path.join(dir, "visit", "index.json"), "utf8"));
   assert.ok(index.sites.length >= 2 && Array.isArray(index.pages), "the visits' list, with its pages");
   for (const s of index.sites.filter((s) => s.id)) assert.ok(fs.existsSync(path.join(dir, "visit", s.id, "visit.json")), `visit ${s.id} listed but not shipped`);
+  // The real campaign's card has its visit in the copy (from the host's seed), with a link to its roof's page.
+  const real = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "orbit", "real-state.json"), "utf8")).state;
+  for (const c of real.cards.filter((c) => !["rejected", "blocked"].includes(c.status))) {
+    assert.ok(index.sites.some((s) => s.roofId === c.roofId && s.id), `the real card's roof ${c.roofId} has no visit in the copy`);
+    assert.ok(index.pages.includes(c.roofId), `the visit of ${c.roofId} links to no page`);
+    assert.ok(fs.existsSync(path.join(dir, "visit", c.roofId, "twin.json")), `the 3D model of ${c.roofId}'s visit is missing`);
+  }
 });
 
 test("the public link: the app server's own security policy, not for search engines, no campaign data", () => {
