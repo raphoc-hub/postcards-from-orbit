@@ -57,7 +57,7 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
   const input = root.querySelector("#askText");
   const list = root.querySelector(".asklist");
   const note = root.querySelector(".askstate");
-  let asks = [], local = [], recorded = null, timer = null, known = new Map();
+  let asks = [], local = [], recorded = null, timer = null, known = new Map(), publicAsk = null;
   const say = (m) => ((note.hidden = !m), (note.textContent = m || ""));
   const paint = () => {
     const all = [...local, ...asks].sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, max);
@@ -81,6 +81,9 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
       if (r.ok) {
         const got = await r.json();
         asks = got.asks || [];
+        // A host where anyone may ask (ORBIT_PUBLIC_ASK): no admin key needed, a visitor's own caps.
+        if (got.publicAsk && !publicAsk) root.querySelector(".askhint").textContent += ` Anyone may ask here: each answer costs about one or two US cents of model time, so a visitor gets ${got.perDay || "a few"} a day.`;
+        publicAsk = !!got.publicAsk;
         for (const a of asks) {
           const was = known.get(a.id);
           if (was === "waiting" && a.status !== "waiting") onAnswer(a);
@@ -98,7 +101,9 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
     const at = new Date().toISOString();
     // Without a server to ask (the public copy, sample data, or no admin key yet), a refusal is decided
     // here, by the same code the server runs. With one, the server decides and logs it publicly.
-    if (!v.ok && (offline || !getToken() || v.code === "empty")) {
+    if (!offline && publicAsk === null) await poll();
+    const open = !getToken() && publicAsk;
+    if (!v.ok && (offline || (!getToken() && !open) || v.code === "empty")) {
       local.unshift({ id: `local-${Date.now()}`, at, text: text.slice(0, ASK_MAX) || "(empty)", status: "refused", answer: refusalLine(v), when: "decided on this page, by the same code as the server" });
       paint();
       return;
@@ -114,12 +119,14 @@ export function mountAskBox(root, { onAnswer = () => {}, max = 6 } = {}) {
       paint();
       return;
     }
-    if (!getToken()) {
+    if (!getToken() && !open) {
       say("Unlock the desk with the admin key first: the agent's answers cost money.");
       return;
     }
     try {
-      const r = await fetch("/api/admin/orbit/ask", { method: "POST", headers: { "content-type": "application/json", "x-admin-token": getToken() }, body: JSON.stringify({ text }) });
+      const r = open
+        ? await fetch("/api/orbit/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })
+        : await fetch("/api/admin/orbit/ask", { method: "POST", headers: { "content-type": "application/json", "x-admin-token": getToken() }, body: JSON.stringify({ text }) });
       const got = await r.json().catch(() => ({}));
       if (r.status === 401) return say("Unlock the desk with the admin key first: the agent's answers cost money.");
       if (!r.ok) return say(got.error || "The question was not taken.");

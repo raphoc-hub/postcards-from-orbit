@@ -3,7 +3,8 @@
 // admin token; every action needs it.
 import { $, esc, dayHhmm, getToken, setToken } from "../common.js";
 import { mountAskBox } from "./ask-box.js";
-import { getState, normState, openStream, demoEvents, feedItem, roofFigure, wireImages, adminCall, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, FORCE_DEMO, cardPostmark } from "./lib.js";
+import { getState, normState, openStream, demoEvents, feedItem, roofFigure, wireImages, adminCall, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, FORCE_DEMO, cardPostmark, keepRun, runLine, RUN, mountRunSwitch } from "./lib.js";
+mountRunSwitch();
 
 let state = null, extra = {}, isDemo = false, unlocked = false, demoWhy = "";
 const local = { approvals: {}, exported: false, killed: false }; // what was pressed while on sample data
@@ -41,7 +42,7 @@ function cardRow(id, heldBy) {
     <p class="note">To the owner or manager of the building at ${r?.address ? esc(r.address) : `<i>no printable address on record</i>`}</p>
     ${r?.optedOut ? `<p class="flag">The owner opted out. This card will not be exported, whatever is decided here.</p>` : ""}
     ${held ? `<p class="flag">Held: ${esc(held)}</p>` : ""}
-    <p class="note"><b class="num">${esc(c.code)}</b>${c.costEur === null ? "" : ` · model cost ${esc(euro(c.costEur))}`} · ${!isDemo && c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">see the card</a> · ` : ""}<a href="${esc(c.roofUrl || `/roof/${encodeURIComponent(c.roofId)}`)}${FORCE_DEMO ? "?demo=1" : ""}" target="_blank" rel="noopener">its public page</a></p>
+    <p class="note"><b class="num">${esc(c.code)}</b>${c.costEur === null ? "" : ` · model cost ${esc(euro(c.costEur))}`} · ${!isDemo && c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">see the card</a> · ` : ""}<a href="${esc(keepRun(c.roofUrl || `/roof/${encodeURIComponent(c.roofId)}`))}" target="_blank" rel="noopener">its public page</a></p>
   </div>${cardPostmark(c.status)}</div>`;
 }
 
@@ -49,14 +50,14 @@ function render() {
   const s = state, k = s.counters, c = s.campaign;
   const can = unlocked || isDemo;
   $("#demobar").hidden = !isDemo;
-  if (isDemo) $("#demobar").textContent = `Sample data (${demoWhy}). Buttons work so the flow can be rehearsed, but nothing is sent or saved.`;
+  if (isDemo) $("#demobar").textContent = `${runLine(demoWhy)} Buttons work here so the flow can be rehearsed, but nothing is sent or saved.`;
   $("#stage").textContent = ` · ${humanise(c.stage || c.status) || "not started"}${c.mock ? " · rehearsal (mock model)" : ""}`;
   $("#dot").className = `dot ${!c.killed && (isDemo || c.runnerAlive) ? "on" : ""}`;
-  $("#runner").textContent = c.killed ? "stopped by the team" : isDemo ? "sample data · nothing is sent" : c.runnerAlive ? `runner: ${c.runnerStatus || "alive"}` : "runner not running";
+ $("#runner").textContent = c.killed ? "stopped by the team" : isDemo ? `${RUN.short} · nothing is sent` : c.runnerAlive ? `runner: ${c.runnerStatus || "alive"}` : "runner not running";
   $("#kill").textContent = c.killed ? "Resume" : "Stop everything";
   $("#kill").disabled = $("#export").disabled = !can;
   $("#tokenCard").hidden = unlocked || isDemo; // sample data needs no token
-  $("#tokenHint").textContent = isDemo ? "Sample data: no token is needed and nothing is sent." : "ADMIN_TOKEN from .env, or data/admin-token.txt. Without it this page only reads.";
+  $("#tokenHint").textContent = isDemo ? "Recorded data: no token is needed and nothing is sent." : "ADMIN_TOKEN from .env, or data/admin-token.txt. Without it this page only reads.";
   $("#token").disabled = $("#saveToken").disabled = isDemo;
   $("#kPlaces").textContent = n0(k.places);
   $("#kBuildings").textContent = k.buildings === null ? "–" : n0(k.buildings);
@@ -136,7 +137,7 @@ async function decide(approvalId, decision) {
   if (decision === "rejected" && !confirm("Reject this batch? Its cards will not be printed.")) return;
   if (isDemo) {
     local.approvals[approvalId] = decision;
-    toast(`Sample data: batch ${decision}. Nothing was sent.`);
+    toast(`Recorded data: batch ${decision} on this page only. Nothing was sent.`);
     return refresh();
   }
   const r = await adminCall("POST", "/api/admin/orbit/approve", { approvalId, decision, note });
@@ -162,7 +163,7 @@ async function exportNow() {
     const ready = state.cards.filter((c) => c.status === "approved");
     if (!ready.length) return showExport({ error: "Nothing can be exported: no card is in a batch approved by a person." }, false);
     local.exported = true;
-    showExport({ cards: ready.length, note: "Sample data: no file was written. With the real app, the print sheet and the address list appear here.", addresses: ready.map((c) => ({ cardId: c.code, recipient: `The owner or manager of the building at ${state.roofs.find((r) => r.id === c.roofId)?.address || "(no address)"}` })) }, true);
+    showExport({ cards: ready.length, note: "Recorded data: no file was written. With the real app, the print sheet and the address list appear here.", addresses: ready.map((c) => ({ cardId: c.code, recipient: `The owner or manager of the building at ${state.roofs.find((r) => r.id === c.roofId)?.address || "(no address)"}` })) }, true);
     return refresh();
   }
   $("#export").disabled = true;
@@ -176,7 +177,7 @@ async function kill() {
   if (stop && !confirm("Stop Orbit now? No model call and no step will run until you resume.")) return;
   if (isDemo) {
     local.killed = stop;
-    toast(`Sample data: ${stop ? "stopped" : "resumed"}. Nothing was sent.`);
+    toast(`Recorded data: ${stop ? "stopped" : "resumed"} on this page only. Nothing was sent.`);
     return refresh();
   }
   const r = await adminCall("POST", "/api/admin/orbit/control", { killed: stop });

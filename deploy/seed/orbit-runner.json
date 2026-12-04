@@ -1,0 +1,10 @@
+{
+  "campaignId": "orb_372e41a5",
+  "attempts": {
+    "rank": 1,
+    "scan": 1,
+    "inspect": 2,
+    "card": 1,
+    "visit:rf_884800f6": 1
+  }
+}

@@ -79,7 +79,10 @@ export function publicState() {
   for (const f of readJSONL(OFILES.feedback)) (feedback[f.roofId] ||= { not_interested: 0, wrong: 0 })[f.kind] += 1;
   const made = db.cards.filter((x) => x.status !== "blocked");
   const direct = (id) => db.costs.byRoof?.[id] || 0;
-  const shared = Math.max(0, (db.costs.usd || 0) - made.reduce((s, x) => s + direct(x.roofId), 0));
+  // What the box's answers cost is not what a card cost: a card carries only the calls that made it.
+  const askUsd = db.costs.byAgent?.["explorer:ask"] || 0;
+  const makingUsd = Math.max(0, (db.costs.usd || 0) - askUsd);
+  const shared = Math.max(0, makingUsd - made.reduce((s, x) => s + direct(x.roofId), 0));
   const eur = (usd) => Math.round((usd / CONFIG.usdPerEur) * 1e4) / 1e4;
   const cardCost = (x) => direct(x.roofId) + (made.length ? shared / made.length : 0);
   const skipped = db.roofs.filter((r) => r.status === "skipped");
@@ -101,7 +104,7 @@ export function publicState() {
     asks: db.asks.slice(-12).map(publicAsk),
     askedNext: db.askedNext ? { placeId: db.askedNext.placeId, name: db.askedNext.name } : null,
     counters: { placesLooked: db.places.length, placesScanned: db.places.filter((p) => p.scanned).length, buildingsScanned: db.roofs.length, roofsInspected: db.roofs.filter((r) => r.inspection).length, cardsProposed: made.length, cardsApproved: db.cards.filter((x) => ["approved", "exported"].includes(x.status)).length, skipped: skipped.length, skippedByReason, visits: Object.values(visits).reduce((s, n) => s + n, 0), optOuts: db.roofs.filter((r) => r.optedOut).length },
-    spend: { usd: Math.round((db.costs.usd || 0) * 1e5) / 1e5, eur: eur(db.costs.usd || 0), perCardUsd: made.length ? Math.round(((db.costs.usd || 0) / made.length) * 1e5) / 1e5 : null, perCardEur: made.length ? eur((db.costs.usd || 0) / made.length) : null, printPostEurPerCard: PRINT_POST_EUR, keyTotalUsd: Math.round(totalUsd * 1e5) / 1e5, budgetUsd: CONFIG.budget.totalUsd, budgetEur: CONFIG.budget.keyEur, mock: !!db.costs.mock },
+    spend: { usd: Math.round((db.costs.usd || 0) * 1e5) / 1e5, eur: eur(db.costs.usd || 0), askUsd: Math.round(askUsd * 1e5) / 1e5, perCardUsd: made.length ? Math.round((makingUsd / made.length) * 1e5) / 1e5 : null, perCardEur: made.length ? eur(makingUsd / made.length) : null, printPostEurPerCard: PRINT_POST_EUR, keyTotalUsd: Math.round(totalUsd * 1e5) / 1e5, budgetUsd: CONFIG.budget.totalUsd, budgetEur: CONFIG.budget.keyEur, mock: !!db.costs.mock },
   };
 }
 
@@ -189,8 +192,19 @@ function limited(key, max, ms) {
 function clientIp(req) {
   const remote = req.socket.remoteAddress || "";
   const loop = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote);
+  // On a host behind its own proxy (TRUST_PROXY=1, set in the Dockerfile) the visitor is the
+  // address the proxy added last: anything before it the visitor could have written.
+  if (trustProxy()) return String(req.headers["x-forwarded-for"] || "").split(",").map((x) => x.trim()).filter(Boolean).pop() || remote;
   return (loop && (req.headers["cf-connecting-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0].trim())) || remote;
 }
+const flag = (name) => ["1", "true", "yes", "on"].includes(String(process.env[name] || "").toLowerCase());
+const trustProxy = () => flag("TRUST_PROXY");
+// The box open to anyone (ORBIT_PUBLIC_ASK=1, set on the public host only). On the laptop asking
+// needs the admin key. Either way code judges the words first and the same caps hold; a visitor
+// also gets at most PUBLIC_ASK.perMinute questions a minute and PUBLIC_ASK.perDay a day.
+export const publicAskOn = () => flag("ORBIT_PUBLIC_ASK");
+export const PUBLIC_ASK = { perMinute: 3, perDay: 10 };
+const askedToday = new Map(); // hashed visitor (the hash changes every day) → questions that reached the agent
 const baseUrl = (req) => CONFIG.dashboard.publicUrl || `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
 const isAdmin = (req, token) => {
   const g = Buffer.from(String(req.headers["x-admin-token"] || ""));
@@ -271,6 +285,26 @@ export function visitIndex() {
 const PAGES = { "/": ["console.html", "index.html"], "/orbit": ["orbit.html", "screen.html", "projector.html"], "/cards": ["cards.html", "gallery.html"], "/roof": ["roof.html"], "/visit": ["visit.html"], "/about": ["about.html"] };
 const seenVisit = new Map();
 
+// The box: a person asks the agent, or tells it where to look. Code judges the words first
+// (public/orbit/ask-rules.js) and answers a refusal at once; the rest waits for the runner.
+// This server only appends to its own file: the register takes it from there.
+function takeAsk(res, body, { who = "" } = {}) {
+  const v = askVerdict(body.text);
+  const today = todayKey();
+  if (v.ok && limited("ask", 6, 60_000)) throw new HttpError(429, "At most 6 questions a minute.");
+  if (v.ok && readJSONL(OFILES.asks).filter((q) => q.verdict === "ok" && todayKey(new Date(q.ts)) === today).length >= RULES.maxAsksPerDay) throw new HttpError(429, `At most ${RULES.maxAsksPerDay} questions a day reach the agent (each one costs money). Ask again tomorrow.`);
+  if (v.ok && who && (askedToday.get(who) || 0) >= PUBLIC_ASK.perDay) throw new HttpError(429, `At most ${PUBLIC_ASK.perDay} questions a day from one visitor reach the agent (each one costs money).`);
+  if (v.ok && who) {
+    if (askedToday.size > 5000) askedToday.clear(); // the hashes change every day: yesterday's are useless
+    askedToday.set(who, (askedToday.get(who) || 0) + 1);
+  }
+  const ask = { id: `ask_${crypto.randomBytes(6).toString("hex")}`, ts: new Date().toISOString(), text: cleanText(body.text, ASK_MAX), verdict: v.ok ? "ok" : v.code, ...(who ? { from: "public" } : {}) };
+  appendJSONL(OFILES.asks, ask);
+  const hb = heartbeat();
+  if (!v.ok) return json(res, 200, { ok: true, id: ask.id, status: "refused", refused: { code: v.code, reason: v.reason }, answer: refusalLine(v) });
+  return json(res, 200, { ok: true, id: ask.id, status: "waiting", runnerAlive: !!hb?.alive, note: hb?.alive ? "The agent answers in a few seconds." : "The runner is not running: the agent answers once it runs (npm run orbit)." });
+}
+
 export function createServer() {
   const token = adminToken();
   return http.createServer(async (req, res) => {
@@ -316,7 +350,7 @@ export function createServer() {
       // The box's questions and answers, light enough to ask for every two seconds while one waits.
       if (req.method === "GET" && p === "/api/orbit/asks") {
         const db = view();
-        return json(res, 200, { asks: db.asks.slice(-12).map(publicAsk), askedNext: db.askedNext ? { placeId: db.askedNext.placeId, name: db.askedNext.name } : null, runnerAlive: !!heartbeat()?.alive });
+        return json(res, 200, { asks: db.asks.slice(-12).map(publicAsk), askedNext: db.askedNext ? { placeId: db.askedNext.placeId, name: db.askedNext.name } : null, runnerAlive: !!heartbeat()?.alive, publicAsk: publicAskOn(), perDay: publicAskOn() ? PUBLIC_ASK.perDay : null });
       }
       let m;
       if (req.method === "GET" && (m = p.match(/^\/api\/orbit\/roof\/([\w-]{1,40})$/))) {
@@ -359,6 +393,16 @@ export function createServer() {
         return json(res, 200, { ok: true, optedOut: true });
       }
 
+      // The box, open to anyone where the host allows it (publicAskOn): the same code as the desk's,
+      // with a visitor's own caps on top.
+      if (req.method === "POST" && p === "/api/orbit/ask") {
+        if (!publicAskOn()) return json(res, 403, { error: "Here only the team can ask the agent (each answer costs money): unlock the desk with the admin key." });
+        const who = hashIp(clientIp(req));
+        if (limited(`ask:${who}`, PUBLIC_ASK.perMinute, 60_000)) throw new HttpError(429, `At most ${PUBLIC_ASK.perMinute} questions a minute from one visitor.`);
+        const body = await readBody(req, 4000);
+        return takeAsk(res, body, { who });
+      }
+
       // ----- admin -----
       if (p.startsWith("/api/admin/orbit/")) {
         if (!isAdmin(req, token)) return json(res, 401, { error: "Admin token required." });
@@ -390,18 +434,7 @@ export function createServer() {
         // The box: a person asks the agent, or tells it where to look. Code judges the words first
         // (public/orbit/ask-rules.js) and answers a refusal at once; the rest waits for the runner.
         // This server only appends to its own file: the register takes it from there.
-        if (req.method === "POST" && p === "/api/admin/orbit/ask") {
-          const body = await readBody(req, 4000);
-          const v = askVerdict(body.text);
-          const today = todayKey();
-          if (v.ok && limited("ask", 6, 60_000)) throw new HttpError(429, "At most 6 questions a minute.");
-          if (v.ok && readJSONL(OFILES.asks).filter((q) => q.verdict === "ok" && todayKey(new Date(q.ts)) === today).length >= RULES.maxAsksPerDay) throw new HttpError(429, `At most ${RULES.maxAsksPerDay} questions a day reach the agent (each one costs money).`);
-          const ask = { id: `ask_${crypto.randomBytes(6).toString("hex")}`, ts: new Date().toISOString(), text: cleanText(body.text, ASK_MAX), verdict: v.ok ? "ok" : v.code };
-          appendJSONL(OFILES.asks, ask);
-          const hb = heartbeat();
-          if (!v.ok) return json(res, 200, { ok: true, id: ask.id, status: "refused", refused: { code: v.code, reason: v.reason }, answer: refusalLine(v) });
-          return json(res, 200, { ok: true, id: ask.id, status: "waiting", runnerAlive: !!hb?.alive, note: hb?.alive ? "The agent answers in a few seconds." : "The runner is not running: the agent answers once it runs (npm run orbit)." });
-        }
+        if (req.method === "POST" && p === "/api/admin/orbit/ask") return takeAsk(res, await readBody(req, 4000));
         if (req.method === "POST" && p === "/api/admin/orbit/control") {
           const { killed } = await readBody(req);
           writeJSON(FILES.control, { killed: !!killed, at: new Date().toISOString() });

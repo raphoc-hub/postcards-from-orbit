@@ -612,7 +612,7 @@ async function start() {
       // No visit under this name: say so, and say when there is one. (Not the device's fault.)
       const el = $("#fail"), say = document.createElement("span"), back = document.createElement("a");
       say.textContent = SITE ? `There is no visit of roof ${SITE} yet. A roof gets its visit once it has a card: code builds it a few seconds after the card is proposed.` : "There is no visit here yet.";
-      back.href = `/orbit${new URLSearchParams(location.search).has("demo") ? "?demo=1" : ""}`;
+      back.href = `/orbit${location.search}`;
       back.textContent = "Back to the map";
       say.append(document.createElement("br"), document.createElement("br"), back);
       el.replaceChildren(say);
@@ -626,9 +626,9 @@ async function start() {
     $("#fail").hidden = false;
     return;
   }
-  // Go back to the same projector view you came from (the sample replay keeps its ?demo=1).
-  const demo = new URLSearchParams(location.search).has("demo") ? "?demo=1" : "";
-  $("#back").href = `/orbit${demo}`;
+  // Go back to the same projector view you came from (a recorded run keeps its ?demo=1 or ?run=).
+  const keep = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => k === "demo" || k === "run")).toString();
+  $("#back").href = `/orbit${keep ? `?${keep}` : ""}`;
   // A visit of one roof links to that roof's own page, where every number and assumption is, when
   // that page exists. A visit prepared by hand can outlive the campaign its roof had a card in:
   // then there are no numbers to show, and no link to a page that would say "no such roof".

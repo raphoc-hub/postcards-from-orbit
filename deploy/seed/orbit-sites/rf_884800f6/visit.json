@@ -1,0 +1,26 @@
+{
+ "name": "Polígon industrial de Constantí · after the plan",
+ "place": "Polígon industrial de Constantí",
+ "placeId": "pl-w122751024",
+ "roofId": "rf_884800f6",
+ "auto": true,
+ "lat": 41.1607,
+ "lon": 1.172587,
+ "builtAt": "2026-12-04T14:35:09.464Z",
+ "twin": "twin.json",
+ "aboveDisclosure": "Real: the aerial photo and the building outlines, from public sources. Estimated: building heights, from the register's floor counts. Drawn by rule, not from photos: walls, light, shadows, the sky and the panels. The panels are a sketch sized to the estimate, not a design. They cover about 74% of this roof, the share the estimate assumes. Real: where each tree stands, read off the infrared aerial photo. Estimated: its height, from the width of its crown.",
+ "source": {
+  "cadastreRef": "6883519CF4568S",
+  "part": "the whole building, about 3,305 m2 of roof seen from above",
+  "aerial": "ICGC orthophoto, Institut Cartografic i Geologic de Catalunya, CC BY 4.0",
+  "madeWith": "Code only (src/orbit/visit-build.js): no image model, no hand work.",
+  "model": "114 building parts with floor counts from the Spanish cadastre (INSPIRE BU:BuildingPart) and aerial photos (ICGC orthophoto) of a 560 m window.",
+  "plan": "327 blocks of panels, about 2,445 m2, laid by rule along the roof's longest edge.",
+  "trees": "212 trees stand in the model where the infrared photo shows a crown (ICGC colour-infrared orthophoto, Institut Cartografic i Geologic de Catalunya, CC BY 4.0). The rule found no free strip for a new line on this roof's plot, so the plan adds none.",
+  "fetchedAt": {
+   "register": "2026-12-04T14:34:39.360Z",
+   "photos": "2026-12-04T14:35:07.875Z"
+  }
+ },
+ "nodes": []
+}

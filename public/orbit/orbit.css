@@ -408,6 +408,8 @@ body.roofpage { font-size: 16px; }
 .topnav a:hover, .topnav .navbtn:hover { color: var(--fg); border-bottom-color: var(--mark); }
 .topnav [aria-current="page"], .topnav .navbtn[aria-expanded="true"] { border-bottom: 2px solid var(--mark); padding-bottom: .12em; }
 .topnav .navbtn[hidden] { display: none; }
+/* The switch between the two recorded runs (lib.js mountRunSwitch): quieter than a screen's name. */
+.topnav .runswitch { color: var(--fg-2); font-weight: 500; border-bottom-style: dotted; }
 .projector .topnav { font-size: .8em; letter-spacing: .12em; }
 .projector .topnav a, .projector .topnav .navbtn { color: var(--fg-2); border-bottom-color: transparent; }
 .projector .topnav a:hover, .projector .topnav .navbtn:hover, .projector .topnav [aria-current="page"], .projector .topnav .navbtn[aria-expanded="true"] { color: var(--fg); }
@@ -453,7 +455,7 @@ body.asking.projector .bsheet, body.asking.projector .col .verdict, body.asking.
 
 @media (min-width: 901px) {
   body.projector { --nav: 2.9em; --top: calc(var(--nav) + var(--strip)); }
-  .projector .topnav { position: fixed; z-index: 8; top: 0; left: 0; right: 0; height: var(--nav); padding: 0 16em 0 21.5em; background: var(--bg); border-bottom: 1px solid var(--rule-soft); }
+  .projector .topnav { position: fixed; z-index: 8; top: 0; left: 0; right: 0; height: var(--nav); padding: 0 18em 0 21.5em; background: var(--bg); border-bottom: 1px solid var(--rule-soft); }
   .projector .mast .wordmark { height: var(--nav); z-index: 10; }
   .projector .col .runstate { height: var(--nav); z-index: 10; }
   .projector .ledger { top: var(--nav); padding: 0 1.5em 0 calc(var(--edge) - 1.05em); }

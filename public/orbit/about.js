@@ -1,4 +1,9 @@
 // How it works: one page of plain facts. The last limit says which copy this is.
-import { STATIC_COPY } from "./lib.js";
+import { STATIC_COPY, RUN, mountRunSwitch } from "./lib.js";
 
-if (!STATIC_COPY) document.getElementById("copyNote").textContent = "On the presenting laptop the screens follow the real campaign; the public link shows the sample run, read-only.";
+mountRunSwitch();
+document.getElementById("copyNote").textContent = STATIC_COPY
+  ? RUN.id === "real"
+    ? "This copy opens on the real campaign of 4 December 2026, recorded and read-only: real models, real answers, real costs. The sample run (stand-in models) is one click away."
+    : "This copy shows the sample run: real buildings, stand-in models, read-only. The real campaign is one click away."
+  : "On this server the screens follow the campaign live. The public copy shows it recorded, read-only.";

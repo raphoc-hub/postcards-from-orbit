@@ -1,0 +1,17 @@
+# What the live system does not need: secrets, the laptop's own data, builds, the presentation,
+# the recording used by offline rehearsals, and everything git ignores.
+.env
+.env.*
+data/
+dist/
+.vercel/
+node_modules/
+.git/
+presentation/
+docs/
+records/
+research/
+eval/orbit/results/
+src/orbit/snapshots/recorded/
+*.tmp
+.DS_Store

@@ -2,12 +2,14 @@
 // except the aerial photo when this site has no cached copy. Records one visit, and lets the
 // owner say "not interested" or "this is wrong".
 import { $, esc } from "../common.js";
-import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH, FORCE_DEMO, STATIC_COPY } from "./lib.js";
+import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH, FORCE_DEMO, STATIC_COPY, keepRun, RUN, mountRunSwitch } from "./lib.js";
+// The page writes its own top bar: the switch between recorded runs joins it once it is there.
+new MutationObserver(() => mountRunSwitch()).observe(document.body, { childList: true, subtree: true });
 
 const page = $("#page");
 const id = (location.pathname.match(/\/roof\/([\w-]{1,40})\/?$/) || [])[1] || new URLSearchParams(location.search).get("id") || "";
 // The owner can see how the whole works: the map, every card, and how it works (not the desk, which is the team's).
-const go = (p) => (FORCE_DEMO && !STATIC_COPY ? `${p}?demo=1` : p);
+const go = keepRun;
 const KICKER = `<header class="bar"><span class="wordmark">${ORBIT_GLYPH}Postcards from Orbit</span><span class="runstate">A student project</span><nav class="links topnav push" aria-label="Screens"><a href="${go("/orbit")}">Map</a><a href="${go("/cards")}">Cards</a><a href="${go("/about")}">How it works</a></nav></header>`;
 const DISCLOSURE = "An AI made this page and the card you received, for a student project at ESADE (Postcards from Orbit). Nobody is selling you anything with it.";
 const ESTIMATE_NOTE = "Every figure here is an estimate from public data, not a quote or a promise.";
@@ -75,7 +77,7 @@ function show({ roof: r, demo }) {
       ${treesBlock(r)}`
     : `<p>${r.status === "skipped" ? `No card was made for this building. ${esc(skipLabel(r.skipCode))}: ${esc(r.skipReason)}` : "There is no estimate for this building yet."}</p>`;
   const local = im?.url && im.url.startsWith("/");
-  page.innerHTML = `${demo ? `<div class="demobar">Sample page: a real building from the public register, but not a live card. Nothing you press here is sent.</div>` : ""}
+  page.innerHTML = `${demo ? `<div class="demobar">${RUN.id === "real" ? `Recorded page of the real campaign of ${RUN.when}: a real building, a real card that waits for a person's approval and was not sent.` : "Sample page: a real building from the public register, but not a live card."} Nothing you press here is sent.</div>` : ""}
     ${KICKER}
     <h1>${esc(head)}</h1>
     ${roofFigure(r, { lazy: false })}
@@ -134,7 +136,7 @@ function wire(r, demo) {
     for (const b of page.querySelectorAll(".actions2 .btn, .choices .btn")) b.disabled = true;
     try {
       await postFeedback(r.id, body, demo);
-      done(true, demo ? `${thanks} (Sample page: nothing was sent.)` : thanks);
+      done(true, demo ? `${thanks} (Recorded page: nothing was sent.)` : thanks);
     } catch (err) {
       done(false, err.status === 429 ? "Too many tries in a short time. Please wait a minute and try again." : "That did not go through. Please try again.");
     }

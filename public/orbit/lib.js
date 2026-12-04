@@ -12,9 +12,49 @@ const qs = new URLSearchParams(location.search);
 // (Tests import this file under Node, where there is no document.)
 export const STATIC_COPY = typeof document !== "undefined" && !!document.querySelector('meta[name="orbit-copy"][content="static"]');
 export const FORCE_DEMO = STATIC_COPY || (qs.has("demo") && qs.get("demo") !== "0");
-// In a sample-data session the fixed links between the screens keep the flag, so one click never drops you into a live view.
-if (FORCE_DEMO && !STATIC_COPY) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"], a[href="/about"]')) a.href = `${a.getAttribute("href")}?demo=1`;
-const DEMO_URL = new URL("./demo-state.json", import.meta.url);
+// Which recorded run a page with no server behind it shows. Both are made by code, never by hand:
+// the real campaign (real-state.json, `npm run orbit:real`: the real models, their real answers and
+// costs) and the sample run (demo-state.json, `npm run orbit:sample`: the same code on recorded
+// public data, with stand-in models). The public copy opens on the real campaign; ?run=sample shows
+// the sample. On the laptop ?demo=1 is the sample run, as before, and ?demo=1&run=real the real one.
+export const RUNS = {
+  real: { id: "real", file: "real-state.json", name: "The real campaign", short: "real campaign", when: "4 December 2026", what: "real models, real buildings and real costs, recorded" },
+  sample: { id: "sample", file: "demo-state.json", name: "The sample run", short: "sample run", when: "", what: "real buildings, stand-in models" },
+};
+const runAsked = qs.get("run") === "sample" || qs.get("run") === "real" ? qs.get("run") : "";
+export const RUN = RUNS[runAsked || (STATIC_COPY ? "real" : "sample")];
+// The other run, for the switch on every page.
+export const OTHER_RUN = RUN.id === "real" ? RUNS.sample : RUNS.real;
+export function runHref(run, href = location.pathname) {
+  const u = new URL(href, location.href);
+  if (!STATIC_COPY) u.searchParams.set("demo", "1");
+  if (run.id === (STATIC_COPY ? "real" : "sample")) u.searchParams.delete("run");
+  else u.searchParams.set("run", run.id);
+  return `${u.pathname}${u.search}`;
+}
+// In a recorded session the fixed links between the screens keep the run, so one click never drops you into another one.
+if (FORCE_DEMO) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"], a[href="/about"]')) a.href = runHref(RUN, a.getAttribute("href"));
+const DEMO_URL = new URL(`./${RUN.file}`, import.meta.url);
+// A link to another screen that keeps the recorded run this page shows.
+export const keepRun = (href) => (FORCE_DEMO ? runHref(RUN, href) : href);
+// One line that says what the page shows when no server stands behind it.
+export function runLine(why) {
+  return RUN.id === "real"
+    ? `${RUN.name} of ${RUN.when}, recorded (${why}): ${RUN.what}. Read-only; its batch waits for a person, and nothing was sent to anyone.`
+    : `${RUN.name} (${why}): ${RUN.what}. Not a live run; nothing was sent to anyone.`;
+}
+// The switch between the two recorded runs, put in the top bar of every page that shows one.
+export function mountRunSwitch() {
+  if (!FORCE_DEMO || typeof document === "undefined") return;
+  const nav = document.querySelector(".topnav");
+  if (!nav || nav.querySelector(".runswitch")) return;
+  const a = document.createElement("a");
+  a.className = "runswitch";
+  a.href = runHref(OTHER_RUN);
+  a.textContent = OTHER_RUN.id === "real" ? "Real campaign" : "Sample run";
+  a.title = `Now: ${RUN.name.toLowerCase()} (${RUN.what}). Switch to ${OTHER_RUN.name.toLowerCase()} (${OTHER_RUN.what}).`;
+  nav.prepend(a);
+}
 
 // What this page's Content-Security-Policy lets us load from other hosts, read once from the
 // page's own response headers. Under a strict policy the screens then simply do not ask for
@@ -528,7 +568,7 @@ export async function getState() {
     } catch {}
   }
   const d = await loadDemo();
-  return { demo: true, why: STATIC_COPY ? "the public copy, with no server behind it" : FORCE_DEMO ? "asked for with ?demo=1" : "the API did not answer", state: normState(d.state, { demo: true }) };
+  return { demo: true, run: RUN, why: STATIC_COPY ? "the public copy, with no server behind it" : FORCE_DEMO ? "asked for with ?demo=1" : "the API did not answer", state: normState(d.state, { demo: true }) };
 }
 export async function liveState() {
   return normState(await api("/api/orbit/state"));

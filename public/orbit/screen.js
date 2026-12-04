@@ -3,7 +3,8 @@
 // aerial photos while close, and the cadastre outlines on top. Events from /api/orbit/stream
 // decide where the camera flies: world, country, town, one roof.
 import { $, esc } from "../common.js";
-import { getState, liveState, openStream, runDemo, feedItem, treeNote, roofFigure, wireImages, wmsUrl, fitBbox, ringsBbox, photoOk, inBbox, mPerDegLon, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, creditText, planOf, planPaths, FORCE_DEMO, POLICY, scaleBar, dms, cardPostmark, stamp } from "./lib.js";
+import { getState, liveState, openStream, runDemo, feedItem, treeNote, roofFigure, wireImages, wmsUrl, fitBbox, ringsBbox, photoOk, inBbox, mPerDegLon, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, creditText, planOf, planPaths, FORCE_DEMO, POLICY, scaleBar, dms, cardPostmark, stamp, keepRun, RUN, mountRunSwitch } from "./lib.js";
+mountRunSwitch();
 import { createInventory, SHOW_BELOW } from "./inventory-layer.js";
 import { sheetOf, VERDICTS } from "./inventory.js";
 import { mountAskBox } from "./ask-box.js";
@@ -1255,7 +1256,7 @@ function aiPart(roof, s, brief) {
   const refusedUnseen = !v && (roof.status === "skipped" || roof.status === "opted_out");
   let out = `<p class="outcome wait">${steer.on ? "The inspector has not looked at this roof." : "Looking at the photo…"}</p>`;
   if (roof.status === "skipped" || roof.status === "opted_out") out = `<p class="outcome no"><b>No card: ${esc(skipLabel(roof.skipCode))}</b>${esc(roof.skipReason)}</p>`;
-  else if (card) out = `<p class="outcome ok"><b>Card ${esc(card.code)} · ${esc(statusLabel(card.status))}</b>Nothing is printed until a person approves it.${brief ? "" : ` <a href="/roof/${encodeURIComponent(roof.id)}${FORCE_DEMO ? "?demo=1" : ""}">Open the owner's page</a>`}</p>`;
+  else if (card) out = `<p class="outcome ok"><b>Card ${esc(card.code)} · ${esc(statusLabel(card.status))}</b>Nothing is printed until a person approves it.${brief ? "" : ` <a href="${keepRun(`/roof/${encodeURIComponent(roof.id)}`)}">Open the owner's page</a>`}</p>`;
   else if (e) out = `<p class="outcome wait">Estimate ready. Writing the card…</p>`;
   else if (v && v.panels && v.panels !== "none") out = `<p class="outcome no"><b>Panels already there</b>Code sets this roof aside: no card.</p>`;
   else if (v) out = `<p class="outcome wait">Look finished. Code checks the rules, then estimates…</p>`;
@@ -1466,9 +1467,9 @@ function render() {
   openVisits();
   inv.known = new Set(s.places.filter((p) => p.kind === "estate").map((p) => p.id));
   $("#mode").className = isDemo || c.mock ? "" : "live";
-  $("#mode").textContent = isDemo ? "sample run" : c.mock ? "rehearsal" : "live";
+  $("#mode").textContent = isDemo ? RUN.short : c.mock ? "rehearsal" : "live";
   $("#dot").className = `dot ${isDemo || (c.runnerAlive !== false && !c.killed && !["closed", "not started", ""].includes(c.status)) ? "on" : ""}`;
-  $("#runner").textContent = isDemo ? "not live" : c.killed ? "stopped by the team" : humanise(c.status) || "connected";
+  $("#runner").textContent = isDemo ? (RUN.id === "real" ? "recorded" : "not live") : c.killed ? "stopped by the team" : humanise(c.status) || "connected";
   setNum("#cPlaces", n0(k.places));
   setNum("#cRoofs", n0(k.inspected));
   setNum("#cCards", n0(k.proposed));
@@ -1618,7 +1619,7 @@ function startDemo(from = "end") {
         const r = [...state.roofs].reverse().find((x) => x.cardId);
         if (r && !steer.on) { Object.assign(cam, roofCam(r)); ensureView(cam); }
         autoShot();
-        say({ actor: "explorer", cls: "card", summary: "The sample run, finished. Watch the run to see it from the planet down, ask the agent, or take the camera." });
+        say({ actor: "explorer", cls: "card", summary: RUN.id === "real" ? `The real campaign of ${RUN.when}, recorded: real models, real costs, one card waiting for a person. Watch the run to see it from the planet down, ask the agent, or take the camera.` : "The sample run, finished. Watch the run to see it from the planet down, ask the agent, or take the camera." });
       }
       btn.textContent = "Watch the run";
       btn.onclick = () => startDemo("start");

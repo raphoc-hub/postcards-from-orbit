@@ -1,10 +1,10 @@
 // Gallery: every card with its status, and every roof that was skipped with the reason.
 import { $, esc } from "../common.js";
-import { getState, openStream, roofFigure, wireImages, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, cardGroup, humanise, treeBrief, FORCE_DEMO, cardPostmark, postmark, stamp, WAVES } from "./lib.js";
+import { getState, openStream, roofFigure, wireImages, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, cardGroup, humanise, treeBrief, FORCE_DEMO, cardPostmark, postmark, stamp, WAVES, keepRun, runLine, RUN, mountRunSwitch } from "./lib.js";
 
 const FILTERS = [["all", "All"], ["proposed", "Waiting"], ["approved", "Approved"], ["exported", "Sent to print"], ["skipped", "Refused"]];
 let state = null, isDemo = false, filter = "all", shown = "";
-const q = FORCE_DEMO ? "?demo=1" : "";
+mountRunSwitch();
 
 // A proposed card, laid out as the postcard it will be: the picture, then the back with its stamp
 // (face value: what the AI cost for this card), the address lines and a postmark that says where it stands.
@@ -12,7 +12,7 @@ function cardTile(c, r) {
   const e = r?.estimate;
   const group = cardGroup(c.status);
   const lines = c.lines.length ? c.lines : r?.lines || [];
-  const roofHref = `${c.roofUrl || `/roof/${encodeURIComponent(c.roofId)}`}${q}`;
+  const roofHref = keepRun(c.roofUrl || `/roof/${encodeURIComponent(c.roofId)}`);
   const where = r?.address ? r.address.replace(/\s*\(cadastre reference [^)]*\)/i, "") : "address not on record";
   const facts = e ? `<div class="figs"><div><b>${esc(n0(e.kwp))} kWp</b><span>of panels</span></div><div><b>${esc(energy(e.kwh))}</b><span>a year</span></div><div><b>${esc(n0(e.homes))}</b><span>homes</span></div></div>` : "";
   const meta = [c.costEur === null ? "" : `model ${euro(c.costEur)} + about €1 print and post`, c.visits ? `${n0(c.visits)} visit${c.visits === 1 ? "" : "s"} to its page` : "", c.feedback && typeof c.feedback === "object" && (c.feedback.not_interested || c.feedback.wrong) ? "the owner answered" : ""].filter(Boolean).map(esc).join(" · ");
@@ -64,9 +64,9 @@ async function refresh() {
     state = got.state;
     isDemo = got.demo;
     $("#mode").className = isDemo || state.campaign.mock ? "" : "live";
-    $("#mode").textContent = isDemo ? "sample data · nothing was sent" : state.campaign.mock ? "rehearsal" : "live";
+    $("#mode").textContent = isDemo ? `${RUN.short} · nothing was sent` : state.campaign.mock ? "rehearsal" : "live";
     $("#demobar").hidden = !isDemo;
-    if (isDemo) $("#demobar").textContent = `Sample data (${got.why}). These are real buildings from the public register, but this is not a live run and nothing was sent to anyone.`;
+    if (isDemo) $("#demobar").textContent = runLine(got.why);
     render();
     return got;
   } catch (err) {
