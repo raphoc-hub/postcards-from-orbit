@@ -1,0 +1,65 @@
+{
+ "_about": "Offline stand-in for the OpenStreetMap answer, used with MOCK_LLM=1 and in tests. Five real estates of Catalonia under fixture ids, so that the cadastre fixtures match. All are given the same illustrative size, so the offline ranking depends on the sun values in pvgis.json alone.",
+ "estates": [
+  {
+   "id": "pl-mercabarna",
+   "osmId": 0,
+   "named": true,
+   "name": "Mercabarna and Zona Franca, Barcelona",
+   "kind": "",
+   "region": "catalonia",
+   "country": "ES",
+   "lat": 41.3332,
+   "lon": 2.1157,
+   "areaHa": 200
+  },
+  {
+   "id": "pl-barbera",
+   "osmId": 0,
+   "named": true,
+   "name": "Can Salvatella estate, Barbera del Valles",
+   "kind": "",
+   "region": "catalonia",
+   "country": "ES",
+   "lat": 41.509,
+   "lon": 2.137,
+   "areaHa": 200
+  },
+  {
+   "id": "pl-tarragona",
+   "osmId": 0,
+   "named": true,
+   "name": "Francoli estate, Tarragona",
+   "kind": "",
+   "region": "catalonia",
+   "country": "ES",
+   "lat": 41.123,
+   "lon": 1.223,
+   "areaHa": 200
+  },
+  {
+   "id": "pl-lleida",
+   "osmId": 0,
+   "named": true,
+   "name": "El Segre estate, Lleida",
+   "kind": "",
+   "region": "catalonia",
+   "country": "ES",
+   "lat": 41.607,
+   "lon": 0.649,
+   "areaHa": 200
+  },
+  {
+   "id": "pl-girona",
+   "osmId": 0,
+   "named": true,
+   "name": "Mas Xirgu estate, Girona",
+   "kind": "",
+   "region": "catalonia",
+   "country": "ES",
+   "lat": 41.962,
+   "lon": 2.797,
+   "areaHa": 200
+  }
+ ]
+}

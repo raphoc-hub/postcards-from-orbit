@@ -1,0 +1,70 @@
+/* Visit: fly over the 3D model, land, look around. A night screen: the picture fills it and the
+   lettering sits on the picture. Parts and tokens come from system.css. Phone first. */
+html, body.visit { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body.visit { font-size: 15px; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view.dragging { cursor: grabbing; }
+#fade { position: fixed; inset: 0; background: var(--bg); opacity: 1; pointer-events: none; transition: opacity .45s ease; }
+#fade.clear { opacity: 0; }
+/* a soft darkening toward the edges, so the lettering always reads */
+#vignette { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgba(10, 12, 15, .66), rgba(10, 12, 15, 0) 22%, rgba(10, 12, 15, 0) 60%, rgba(10, 12, 15, .78)), radial-gradient(ellipse 80% 80% at 50% 46%, rgba(10, 12, 15, 0) 60%, rgba(10, 12, 15, .3) 100%); }
+
+/* top: the name, where you are, and the ways out */
+.bar { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: max(16px, env(safe-area-inset-top)) clamp(14px, 2.4vw, 34px) 0; pointer-events: none; }
+.where { display: flex; flex-direction: column; align-items: flex-start; gap: .12em; min-width: 0; }
+.where .wordmark { pointer-events: auto; font-size: 1.25em; margin-bottom: .5em; }
+.where .kicker { color: var(--fg-2); font-size: .82em; }
+.where strong { font: 700 clamp(1.7em, 4.6vw, 2.7em)/1 var(--f-label); letter-spacing: .012em; text-transform: uppercase; text-wrap: balance; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.pill { pointer-events: auto; display: inline-flex; align-items: center; gap: .45em; min-height: 2.5em; padding: .45em .95em; border: 1px solid var(--rule); border-radius: 0; background: var(--bg); color: var(--fg); font: 600 .88em/1.1 var(--f-label); letter-spacing: .09em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.pill:hover, .pill:focus-visible { background: var(--fg); color: var(--bg); }
+.pill.warm { background: var(--fg); color: var(--bg); }
+.pill.warm:hover, .pill.warm:focus-visible { background: var(--mark); border-color: var(--mark); color: #fff; }
+
+/* the places you can go: a ring on the spot, lettered in a box */
+#spots { position: fixed; inset: 0; pointer-events: none; }
+.spot { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: 0; color: var(--fg); font: inherit; cursor: pointer; padding: 6px; }
+.spot i { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 5px rgba(255, 255, 255, .1); display: block; transition: transform .15s ease, background .15s ease; }
+.spot:hover i, .spot:focus-visible i { transform: scale(1.1); background: var(--mark); }
+.spot span { padding: .34em .7em .3em; border: 1px solid var(--rule); background: var(--bg); font: 600 .84em/1.1 var(--f-label); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+.spot:hover span, .spot:focus-visible span { background: var(--fg); color: var(--bg); }
+.spot[hidden] { display: none; }
+.spot.away { transform: translate(0, -50%); flex-direction: row; gap: 0; padding: 4px; }
+.spot.away i { display: none; }
+.spot.away span { padding: .5em .8em .46em; }
+.spot.away.left span::before { content: "\2039\00a0\00a0"; }
+.spot.away.right span::after { content: "\00a0\00a0\203A"; }
+/* from above, a landing ring floats over its spot on a thin stem that reaches the ground */
+.spot.beacon { transform: translate(-50%, -100%); flex-direction: column-reverse; padding: 0 6px var(--stem, 0px); gap: 6px; }
+.spot.beacon i { width: 34px; height: 34px; background: rgba(255, 61, 165, .35); box-shadow: 0 0 0 5px rgba(255, 61, 165, .16), 0 6px 18px rgba(0, 0, 0, .5); animation: beacon 2.4s ease-in-out infinite; }
+.spot.beacon::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: var(--stem, 0px); margin-left: -.75px; background: linear-gradient(#fff, rgba(255, 255, 255, .2)); pointer-events: none; }
+.spot.beacon::before { content: ""; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); pointer-events: none; }
+.spot.beacon[hidden] { display: none; }
+@keyframes beacon { 50% { box-shadow: 0 0 0 11px rgba(255, 61, 165, .08), 0 6px 18px rgba(0, 0, 0, .5); } }
+
+/* the small map of the eye-level views */
+.map { position: fixed; right: clamp(12px, 2.4vw, 34px); bottom: max(96px, calc(env(safe-area-inset-bottom) + 96px)); width: min(34vw, 190px); aspect-ratio: 1; overflow: hidden; border: 1px solid var(--rule); background: var(--bg); }
+.map img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#mapDots { position: absolute; inset: 0; }
+.dot { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #fff; border: 2px solid var(--bg); padding: 0; cursor: pointer; }
+.dot.here { background: var(--mark); border-color: #fff; width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; }
+.dot.here::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1.5px solid #fff; opacity: 0; animation: here 2.2s ease-out infinite; pointer-events: none; }
+@keyframes here { 0% { transform: scale(.45); opacity: .95; } 100% { transform: scale(1.25); opacity: 0; } }
+body.above .map { display: none; }
+
+/* bottom: what the model shows, how to move, what is real */
+.foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 clamp(14px, 2.4vw, 34px) max(16px, env(safe-area-inset-bottom)); pointer-events: none; }
+.foot p { margin: 0; max-width: 64ch; }
+#hint { font: 500 1em/1.4 var(--f-text); }
+.fine { margin-top: .4em !important; font: 400 .7em/1.5 var(--f-num); color: var(--fg-2); }
+.seg { display: inline-flex; pointer-events: auto; margin: 0 0 12px; border: 1px solid var(--rule); background: var(--bg); }
+.seg[hidden] { display: none; }
+.seg button { border: 0; border-radius: 0; background: none; padding: .55em 1.05em .5em; cursor: pointer; font: 600 .88em/1.1 var(--f-label); letter-spacing: .09em; text-transform: uppercase; color: var(--fg-2); }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+#fail { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; background: var(--bg); font: 500 1em/1.4 var(--f-num); }
+#fail[hidden] { display: none; }
+#fail span { max-width: 34em; }
+#fail a { color: inherit; }
+@media (min-width: 900px) { body.visit { font-size: 16px; } .map { width: 230px; } }
+@media (prefers-reduced-motion: reduce) { .spot.beacon i, .dot.here::after { animation: none; } }

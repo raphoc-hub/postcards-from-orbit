@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which would you choose?</title>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/rival/rival.css">
+<script type="module" src="/assets/rival/vote.js"></script>
+</head>
+<body class="phone">
+<main>
+  <span class="pill">RIVAL · blind test</span>
+  <h1>Which would you choose?</h1>
+  <p class="lede">Two offers for the same job. One is a real company's product. The other was built from scratch by an AI in under 72 hours. Tap the one you'd pick.</p>
+  <div id="cards"><div class="note">Loading…</div></div>
+  <label for="why">Why? (optional)</label>
+  <input type="text" id="why" maxlength="200" placeholder="one line">
+  <button class="btn wide" id="go" disabled>Vote</button>
+  <div id="msg"></div>
+  <p class="fine">ESADE student project. Your vote is anonymous; nothing about you is stored.</p>
+</main>
+</body>
+</html>

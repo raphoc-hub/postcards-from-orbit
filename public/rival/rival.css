@@ -1,0 +1,30 @@
+/* RIVAL additions on top of app.css */
+.rival .stages { display: flex; gap: .4em; padding: 0 1.6em .7em; flex-wrap: wrap; }
+.rival .st { padding: .25em .75em; border-radius: 99px; border: 1px solid var(--line); color: var(--faint); font-size: .8em; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.rival .st.done { color: var(--money); border-color: rgba(62, 227, 154, .4); }
+.rival .st.now { color: #0b0d12; background: var(--warn); border-color: var(--warn); animation: pulse 2s infinite; }
+.rival .grid { grid-template-columns: 1fr 1.35fr 1fr; grid-template-rows: 1fr; height: calc(100vh - 13.5em); }
+.rivalcard { display: flex; flex-direction: column; }
+.rname { font-size: 2.2em; font-weight: 800; letter-spacing: -.01em; }
+.price { font-family: var(--mono); color: var(--money); font-size: 1.3em; margin: .3em 0 .6em; }
+.frame { flex: 1; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff; min-height: 12em; }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.frame #noPreview { position: absolute; inset: 0; display: grid; place-items: center; background: var(--panel2); }
+.vs { display: grid; grid-template-columns: auto 1fr auto; gap: .7em; align-items: center; }
+.vs b { font-family: var(--mono); font-size: 2em; display: block; }
+.vs span { color: var(--muted); font-size: .8em; }
+.vbar { height: .8em; background: rgba(169, 155, 255, .25); border-radius: 99px; overflow: hidden; }
+.vbar i { display: block; height: 100%; background: var(--think); width: 0; transition: width .6s; }
+.votebar { position: fixed; left: 1.6em; right: 1.6em; bottom: 1em; display: grid; grid-template-columns: auto 1fr auto; gap: 1.2em; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: .7em 1em; }
+.votebar img { width: 6.5em; height: 6.5em; background: #fff; border-radius: 8px; padding: .3em; }
+.votebar b { display: block; font-size: 1.2em; }
+.votebar .vclock { text-align: right; }
+.votebar .vclock span { display: block; font-size: .85em; }
+.votebar .vclock b { font-family: var(--mono); font-size: 2.4em; color: var(--warn); }
+[hidden] { display: none !important; }
+.rival .feed { font-size: .85em; max-height: 14em; overflow: hidden; }
+/* vote page */
+.offer { border: 1px solid var(--line); border-radius: 14px; padding: 1em 1.1em; margin: .8em 0; background: var(--panel); cursor: pointer; }
+.offer.sel { border-color: var(--think); box-shadow: 0 0 0 2px rgba(169, 155, 255, .4); }
+.offer h2 { margin: 0 0 .3em; }
+.offer .p { font-family: var(--mono); color: var(--money); }

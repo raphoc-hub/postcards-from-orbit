@@ -1,0 +1,16 @@
+{
+ "ref": "6161331DF2766A",
+ "area_m2": 13588,
+ "use": "4_2_retail",
+ "year": "1983",
+ "pvgis_kwh_per_kwp": 1436.52,
+ "kwp": 1631,
+ "kwh_year": 2342332,
+ "homes": 669,
+ "assumptions": {
+  "usable_fraction": 0.6,
+  "kwp_per_m2": 0.2,
+  "home_kwh_year": 3500,
+  "tilt_deg": 10
+ }
+}

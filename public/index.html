@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security console · Vigía</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/console.js"></script>
+</head>
+<body class="console">
+<header>
+  <h1>Vigía · security console <span class="muted" id="company" style="font-weight:400"></span></h1>
+  <div class="right">
+    <span id="mode" class="pill">…</span>
+    <span class="pill"><span id="dot" class="dot"></span>&nbsp;<span id="runner">runner: unknown</span></span>
+    <a href="/screen" target="_blank">projector</a> · <a href="/check" target="_blank">device check</a> · <a href="/attack" target="_blank">attack game</a>
+    <button class="btn ghost" id="scanNow">Scan now</button>
+    <button class="btn ghost" id="briefNow">Brief now</button>
+    <button class="btn danger" id="kill">Kill switch</button>
+  </div>
+</header>
+<main>
+  <section class="kpis">
+    <div class="kpi guard"><b id="kOpen">0</b><span>actively exploited flaws open</span></div>
+    <div class="kpi"><b id="kWindow">–</b><span>median: CISA alert → fix plan (industry ≈ 32 days to patch)</span></div>
+    <div class="kpi money"><b id="kStopped">€0</b><span>payments held or blocked</span></div>
+    <div class="kpi"><b id="kChecks">0</b><span>payment checks (cleared / held / blocked)</span></div>
+    <div class="kpi"><b id="kSpend">$0.00</b><span id="kSpendSub">API spend</span></div>
+    <div class="kpi"><b id="kCost">–</b><span>cost per task: payment check / fix plan / briefing</span></div>
+  </section>
+
+  <div>
+    <section class="card" id="tokenCard">
+      <h3>Admin token</h3>
+      <p class="muted">Paste ADMIN_TOKEN from <code>.env</code> (or <code>data/admin-token.txt</code>). It stays in this browser.</p>
+      <input type="password" id="token" placeholder="admin token"><button class="btn ok" id="saveToken">Unlock</button>
+    </section>
+    <section class="card">
+      <h3>Needs a human</h3>
+      <div id="approvals"><p class="empty">Nothing waiting.</p></div>
+    </section>
+    <section class="card" id="simCard">
+      <h3>Simulate an email to accounts payable (dry run)</h3>
+      <input type="text" id="simName" placeholder="sender name, e.g. Lily Chen">
+      <input type="text" id="simFrom" value="finance@ningbohearth.example">
+      <input type="text" id="simSubject" placeholder="subject">
+      <textarea id="simText" placeholder="the email"></textarea>
+      <button class="btn ghost" id="simBtn">Queue (handled within 30 s)</button>
+    </section>
+    <section class="card">
+      <h3>Class demo</h3>
+      <p class="muted" id="classStats">–</p>
+      <button class="btn ghost" id="resetClass">Reset the class demo</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>Live log</h3>
+    <ul class="feed" id="feed"></ul>
+  </section>
+
+  <div>
+    <section class="card">
+      <h3>Latest CEO briefing</h3>
+      <div id="briefing"><p class="empty">No briefing yet.</p></div>
+    </section>
+    <section class="card">
+      <h3>Exposure by system</h3>
+      <div id="exposure"><p class="empty">No scan yet.</p></div>
+    </section>
+    <section class="card">
+      <h3>Payment checks</h3>
+      <div id="payments"><p class="empty">None yet.</p></div>
+    </section>
+    <section class="card">
+      <h3>Setup</h3>
+      <div id="channels" class="muted"></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+</body>
+</html>

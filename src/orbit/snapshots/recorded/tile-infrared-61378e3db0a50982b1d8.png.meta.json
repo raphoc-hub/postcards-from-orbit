@@ -1,0 +1,1 @@
+{"url":"https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_infraroig_provisional&STYLES=&SRS=EPSG:4326&BBOX=1.166185,41.157546,1.172857,41.162589&WIDTH=1024&HEIGHT=1024&FORMAT=image/png","fetchedAt":"2026-12-03T21:22:30.482Z","bytes":2635711,"via":"fetch"}

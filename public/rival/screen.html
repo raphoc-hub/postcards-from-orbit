@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIVAL · war room</title>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/rival/rival.css">
+<script type="module" src="/assets/rival/screen.js"></script>
+</head>
+<body class="screen rival">
+  <div class="top">
+    <div class="brand">RIVAL <small id="tagline">the AI that builds your next competitor, before a real one does</small></div>
+    <div class="status"><span id="mode" class="pill">…</span><span><span id="dot" class="dot"></span> <span id="runner">connecting</span></span></div>
+  </div>
+  <div class="stages" id="stages"></div>
+  <div class="grid">
+    <section class="card">
+      <h3>What customers hate about <span id="tName">the target</span></h3>
+      <div class="muted" id="reviewed"></div>
+      <div class="rows" id="pains"><div class="muted">Recon hasn't run yet.</div></div>
+      <h3 style="margin-top:1em">Their offer</h3>
+      <div id="offer" class="muted">–</div>
+    </section>
+    <section class="card rivalcard">
+      <h3>The rival the AI built</h3>
+      <div class="rname" id="rName">Not designed yet</div>
+      <div class="muted" id="rTag"></div>
+      <div class="price" id="rPrice"></div>
+      <div class="frame"><iframe id="preview" title="Live preview of the rival" src="about:blank"></iframe><div id="noPreview" class="muted">The rival appears here the moment it's built.</div></div>
+    </section>
+    <section class="card">
+      <h3>Real demand</h3>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><b id="mVisits">0</b><span>real visitors</span></div>
+        <div class="stat"><b id="mSignups">0</b><span>sign-ups</span></div>
+        <div class="stat"><b id="mPre">0</b><span>pre-orders</span></div>
+      </div>
+      <h3 style="margin-top:1em">The room's blind test</h3>
+      <div class="vs"><div><b id="vA">0%</b><span id="lA">A</span></div><div class="vbar"><i id="vBar"></i></div><div><b id="vB">0%</b><span id="lB">B</span></div></div>
+      <div class="muted" id="vTotal">0 votes</div>
+      <div class="budget"><div class="muted" style="display:flex;justify-content:space-between;font-size:.85em;margin:.8em 0 .3em"><span>AI cost so far</span><span class="mono" id="cost">€0.00</span></div><div class="bar"><i id="costBar"></i></div></div>
+      <h3 style="margin-top:1em">Live log</h3>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+  <div class="votebar"><img src="/api/qr" alt="QR code to vote"><div><b>Which would you choose? Scan and vote, blind.</b><span class="muted">Two offers, A and B. One is the original. One was built by an AI.</span></div><div class="vclock"><span class="muted">since the AI picked its target</span><b id="clock">–</b></div></div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIVAL · console</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/rival/console.js"></script>
+</head>
+<body class="console">
+<header>
+  <h1>RIVAL · team console <span class="muted" id="stage" style="font-weight:400"></span></h1>
+  <div class="right">
+    <span class="pill"><span id="dot" class="dot"></span>&nbsp;<span id="runner">runner: unknown</span></span>
+    <a href="/screen" target="_blank">war room</a> · <a href="/vote" target="_blank">class vote</a> · <a id="preview" href="#" target="_blank">preview the rival</a>
+    <button class="btn ghost" id="report">Write the report now</button>
+    <button class="btn ghost" id="reveal">Reveal blind test</button>
+    <button class="btn danger" id="kill">Kill switch</button>
+  </div>
+</header>
+<main>
+  <section class="kpis" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><b id="kClock">–</b><span>since the target was picked</span></div>
+    <div class="kpi money"><b id="kSign">0</b><span>real sign-ups (visitors: <span id="kVis">0</span>)</span></div>
+    <div class="kpi"><b id="kPre">0</b><span>pre-orders</span></div>
+    <div class="kpi"><b id="kVotes">–</b><span>blind test A / B</span></div>
+    <div class="kpi"><b id="kCost">€0</b><span>AI cost (key: €10)</span></div>
+  </section>
+  <div>
+    <section class="card" id="tokenCard"><h3>Admin token</h3><p class="muted">ADMIN_TOKEN from .env, or data/admin-token.txt.</p><input type="password" id="token"><button class="btn ok" id="saveToken">Unlock</button></section>
+    <section class="card"><h3>Pick the target</h3><div id="shortlist"><p class="empty">The scout hasn't proposed targets yet.</p></div></section>
+    <section class="card"><h3>Needs the team</h3><div id="approvals"><p class="empty">Nothing waiting.</p></div></section>
+  </div>
+  <section class="card"><h3>Live log</h3><ul class="feed" id="feed"></ul></section>
+  <div>
+    <section class="card"><h3>Pain map</h3><div id="pain"><p class="empty">–</p></div></section>
+    <section class="card"><h3>The rival</h3><div id="rival"><p class="empty">–</p></div></section>
+    <section class="card"><h3>Report for the target</h3><div id="reportBox"><p class="empty">Not written yet.</p></div></section>
+    <section class="card"><h3>Setup</h3><div id="setup" class="muted"></div></section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+</body>
+</html>

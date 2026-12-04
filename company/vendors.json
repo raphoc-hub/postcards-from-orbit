@@ -1,0 +1,435 @@
+{
+ "about": "Vendor master of Fogón Trading S.L. (a FICTIONAL company designed for this project). All names, domains, phone numbers and bank accounts are invented; IBANs only have valid check digits.",
+ "vendors": [
+  {
+   "id": "V01",
+   "name": "Ningbo Hearth Homeware Co., Ltd.",
+   "country": "CN",
+   "category": "stainless cookware (manufacturer)",
+   "domains": [
+    "ningbohearth.example"
+   ],
+   "contacts": [
+    {
+     "name": "Lily Chen",
+     "role": "export sales",
+     "email": "lily.chen@ningbohearth.example"
+    },
+    {
+     "name": "Accounts",
+     "role": "finance",
+     "email": "finance@ningbohearth.example"
+    }
+   ],
+   "phoneOnFile": "+86 574 8700 4410",
+   "bank": {
+    "bankName": "Ningbo Coastal Commercial Bank",
+    "bic": "NCCBCNSHNBO",
+    "account": "7811 0045 2201 9930",
+    "country": "CN"
+   },
+   "currency": "USD",
+   "paymentTerms": "30% deposit with PO, 70% before shipment",
+   "typicalAmount": [
+    9000,
+    60000
+   ],
+   "since": "2021-03"
+  },
+  {
+   "id": "V02",
+   "name": "Xiamen Bamboo Craft Co., Ltd.",
+   "country": "CN",
+   "category": "bamboo utensils and boards (manufacturer)",
+   "domains": [
+    "xiamenbamboo.example"
+   ],
+   "contacts": [
+    {
+     "name": "Kevin Zhou",
+     "role": "sales manager",
+     "email": "kevin@xiamenbamboo.example"
+    }
+   ],
+   "phoneOnFile": "+86 592 5560 1288",
+   "bank": {
+    "bankName": "Xiamen Harbour Bank",
+    "bic": "XHBKCNBJXMN",
+    "account": "6230 8811 0090 4417",
+    "country": "CN"
+   },
+   "currency": "USD",
+   "paymentTerms": "30% deposit, 70% against bill of lading copy",
+   "typicalAmount": [
+    6000,
+    25000
+   ],
+   "since": "2022-09"
+  },
+  {
+   "id": "V03",
+   "name": "Foshan Ceramica Tableware Co.",
+   "country": "CN",
+   "category": "ceramic tableware (manufacturer)",
+   "domains": [
+    "foshanceramica.example"
+   ],
+   "contacts": [
+    {
+     "name": "Grace Liang",
+     "role": "export",
+     "email": "grace@foshanceramica.example"
+    }
+   ],
+   "phoneOnFile": "+86 757 8231 7702",
+   "bank": {
+    "bankName": "Pearl River Trade Bank",
+    "bic": "PRTBCNSHFSN",
+    "account": "4401 7720 3315 0068",
+    "country": "CN"
+   },
+   "currency": "USD",
+   "paymentTerms": "40% deposit, 60% before shipment",
+   "typicalAmount": [
+    12000,
+    45000
+   ],
+   "since": "2023-05"
+  },
+  {
+   "id": "V04",
+   "name": "Cortiça Lusa Lda",
+   "country": "PT",
+   "category": "cork trivets and coasters",
+   "domains": [
+    "corticalusa.example"
+   ],
+   "contacts": [
+    {
+     "name": "Rui Almeida",
+     "role": "commercial",
+     "email": "rui.almeida@corticalusa.example"
+    }
+   ],
+   "phoneOnFile": "+351 256 000 412",
+   "bank": {
+    "bankName": "Banco Norte Lusitano",
+    "iban": "PT07003300004531178612005",
+    "bic": "BNLUPTPL",
+    "country": "PT"
+   },
+   "currency": "EUR",
+   "paymentTerms": "30 days from invoice",
+   "typicalAmount": [
+    1500,
+    9000
+   ],
+   "since": "2020-11"
+  },
+  {
+   "id": "V05",
+   "name": "Utensili Milano S.r.l.",
+   "country": "IT",
+   "category": "premium knives",
+   "domains": [
+    "utensilimilano.example"
+   ],
+   "contacts": [
+    {
+     "name": "Giulia Ferri",
+     "role": "export",
+     "email": "g.ferri@utensilimilano.example"
+    }
+   ],
+   "phoneOnFile": "+39 02 0000 8841",
+   "bank": {
+    "bankName": "Banca Lombarda Artigiana",
+    "iban": "IT58X0306909606100000063421",
+    "bic": "BLARITMM",
+    "country": "IT"
+   },
+   "currency": "EUR",
+   "paymentTerms": "60 days from invoice",
+   "typicalAmount": [
+    4000,
+    22000
+   ],
+   "since": "2019-02"
+  },
+  {
+   "id": "V06",
+   "name": "TransMed Logistics S.A.",
+   "country": "ES",
+   "category": "freight forwarder (sea freight China to Barcelona)",
+   "domains": [
+    "transmedlogistics.example"
+   ],
+   "contacts": [
+    {
+     "name": "Sergi Roca",
+     "role": "account manager",
+     "email": "sergi.roca@transmedlogistics.example"
+    },
+    {
+     "name": "Facturación",
+     "role": "billing",
+     "email": "facturas@transmedlogistics.example"
+    }
+   ],
+   "phoneOnFile": "+34 93 000 7712",
+   "bank": {
+    "bankName": "Banco Mediterráneo de Comercio",
+    "iban": "ES9121000418450200051332",
+    "bic": "BMCOESBB",
+    "country": "ES"
+   },
+   "currency": "EUR",
+   "paymentTerms": "30 days",
+   "typicalAmount": [
+    1800,
+    7500
+   ],
+   "since": "2018-06"
+  },
+  {
+   "id": "V07",
+   "name": "Packaging Barna S.L.",
+   "country": "ES",
+   "category": "cartons and retail packaging",
+   "domains": [
+    "packagingbarna.example"
+   ],
+   "contacts": [
+    {
+     "name": "Anna Puig",
+     "role": "sales",
+     "email": "anna@packagingbarna.example"
+    }
+   ],
+   "phoneOnFile": "+34 93 000 3390",
+   "bank": {
+    "bankName": "Caixa Comarcal",
+    "iban": "ES2720850103910330109087",
+    "bic": "CACOESBB",
+    "country": "ES"
+   },
+   "currency": "EUR",
+   "paymentTerms": "30 days",
+   "typicalAmount": [
+    600,
+    4800
+   ],
+   "since": "2020-01"
+  },
+  {
+   "id": "V08",
+   "name": "NetCat IT Services S.L.",
+   "country": "ES",
+   "category": "managed IT services (network, firewall)",
+   "domains": [
+    "netcatit.example"
+   ],
+   "contacts": [
+    {
+     "name": "Dani Vidal",
+     "role": "support",
+     "email": "support@netcatit.example"
+    }
+   ],
+   "phoneOnFile": "+34 93 000 5021",
+   "bank": {
+    "bankName": "Banco Mediterráneo de Comercio",
+    "iban": "ES7921000813610123456789",
+    "bic": "BMCOESBB",
+    "country": "ES"
+   },
+   "currency": "EUR",
+   "paymentTerms": "monthly direct debit, EUR 1,450",
+   "typicalAmount": [
+    1450,
+    1450
+   ],
+   "since": "2021-01"
+  },
+  {
+   "id": "V09",
+   "name": "Aduanas Llobregat S.L.",
+   "country": "ES",
+   "category": "customs broker (import duties, VAT)",
+   "domains": [
+    "aduanasllobregat.example"
+   ],
+   "contacts": [
+    {
+     "name": "Marc Soler",
+     "role": "customs agent",
+     "email": "marc@aduanasllobregat.example"
+    }
+   ],
+   "phoneOnFile": "+34 93 000 6640",
+   "bank": {
+    "bankName": "Caixa Comarcal",
+    "iban": "ES1220850205110330145522",
+    "bic": "CACOESBB",
+    "country": "ES"
+   },
+   "currency": "EUR",
+   "paymentTerms": "7 days",
+   "typicalAmount": [
+    900,
+    16000
+   ],
+   "since": "2018-06"
+  },
+  {
+   "id": "V10",
+   "name": "Oficina Prime S.L.",
+   "country": "ES",
+   "category": "office supplies",
+   "domains": [
+    "oficinaprime.example"
+   ],
+   "contacts": [
+    {
+     "name": "Pedidos",
+     "role": "orders",
+     "email": "pedidos@oficinaprime.example"
+    }
+   ],
+   "phoneOnFile": "+34 93 000 1180",
+   "bank": {
+    "bankName": "Banco Mediterráneo de Comercio",
+    "iban": "ES1421000922440200098765",
+    "bic": "BMCOESBB",
+    "country": "ES"
+   },
+   "currency": "EUR",
+   "paymentTerms": "30 days",
+   "typicalAmount": [
+    80,
+    900
+   ],
+   "since": "2019-09"
+  }
+ ],
+ "purchaseOrders": [
+  {
+   "po": "PO-2026-0418",
+   "vendorId": "V01",
+   "description": "6,000 tri-ply stainless saucepans (SKU FT-SP-16/18/20)",
+   "amount": 48600,
+   "currency": "USD",
+   "paid": 14580,
+   "status": "deposit paid, balance due before shipment",
+   "expected": "balance USD 34,020 before 12 Dec 2026"
+  },
+  {
+   "po": "PO-2026-0431",
+   "vendorId": "V02",
+   "description": "9,000 bamboo cutting boards and utensil sets",
+   "amount": 21400,
+   "currency": "USD",
+   "paid": 6420,
+   "status": "deposit paid",
+   "expected": "balance USD 14,980 against B/L copy"
+  },
+  {
+   "po": "PO-2026-0437",
+   "vendorId": "V03",
+   "description": "Stoneware dinner sets, spring collection",
+   "amount": 33750,
+   "currency": "USD",
+   "paid": 0,
+   "status": "open, deposit due",
+   "expected": "deposit USD 13,500"
+  },
+  {
+   "po": "PO-2026-0440",
+   "vendorId": "V04",
+   "description": "4,000 cork trivets",
+   "amount": 5200,
+   "currency": "EUR",
+   "paid": 0,
+   "status": "delivered 18 Nov",
+   "expected": "invoice EUR 5,200 + VAT, 30 days"
+  },
+  {
+   "po": "PO-2026-0445",
+   "vendorId": "V06",
+   "description": "Sea freight Ningbo-Barcelona, container MSKU 4410 (Nov sailing)",
+   "amount": 4380,
+   "currency": "EUR",
+   "paid": 0,
+   "status": "in transit",
+   "expected": "invoice around EUR 4,380 on arrival"
+  },
+  {
+   "po": "PO-2026-0449",
+   "vendorId": "V07",
+   "description": "Christmas gift-box packaging",
+   "amount": 3120,
+   "currency": "EUR",
+   "paid": 0,
+   "status": "delivered 24 Nov",
+   "expected": "invoice EUR 3,120 + VAT"
+  }
+ ],
+ "invoiceHistory": [
+  {
+   "vendorId": "V01",
+   "number": "NH-INV-2026-0388",
+   "date": "2026-08-04",
+   "amount": 41250,
+   "currency": "USD",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V02",
+   "number": "XBC-26-0177",
+   "date": "2026-07-22",
+   "amount": 17800,
+   "currency": "USD",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V04",
+   "number": "CL 2026/311",
+   "date": "2026-09-30",
+   "amount": 4100,
+   "currency": "EUR",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V06",
+   "number": "TM-F-26-09811",
+   "date": "2026-10-28",
+   "amount": 4210,
+   "currency": "EUR",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V06",
+   "number": "TM-F-26-10204",
+   "date": "2026-11-20",
+   "amount": 3960,
+   "currency": "EUR",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V07",
+   "number": "PB-26-1147",
+   "date": "2026-10-15",
+   "amount": 2890,
+   "currency": "EUR",
+   "paidTo": "on file"
+  },
+  {
+   "vendorId": "V09",
+   "number": "AL-2026-2231",
+   "date": "2026-11-12",
+   "amount": 7740,
+   "currency": "EUR",
+   "paidTo": "on file"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Postcards from Orbit · visit the place</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/orbit/system.css">
+<link rel="stylesheet" href="/assets/orbit/visit.css">
+<script type="module" src="/assets/orbit/visit.js"></script>
+</head>
+<body class="orbit night visit">
+  <canvas id="view" aria-label="The site: a 3D model you can fly over, and views you can look around in"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="spots" aria-label="Places you can step to"></div>
+  <div id="fade"></div>
+
+  <header class="bar">
+    <div class="where">
+      <a class="wordmark" href="/orbit" aria-label="Postcards from Orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="5" transform="rotate(-26 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19.9" cy="7" r="2.1" fill="currentColor"/></svg>Postcards from Orbit</a>
+      <span class="kicker label" id="siteName">Visit</span>
+      <strong id="nodeTitle">Loading the place</strong>
+    </div>
+    <div class="tools">
+      <button id="up" class="pill warm" type="button" hidden><span aria-hidden="true">&uarr;</span> Fly up</button>
+      <button id="motion" class="pill" type="button" hidden>Move your phone to look</button>
+      <a id="numbers" class="pill" href="/roof" hidden>The numbers for this roof</a>
+      <a id="back" class="pill" href="/orbit"><span aria-hidden="true">&lsaquo;</span> Back to the map</a>
+    </div>
+  </header>
+
+  <aside class="map" id="map" aria-label="Where you are on the site">
+    <img id="mapImg" alt="The site from above with the plan drawn on it">
+    <div id="mapDots"></div>
+  </aside>
+
+  <footer class="foot">
+    <div class="seg" id="plan" role="group" aria-label="What the model shows" hidden>
+      <button type="button" data-plan="0" aria-pressed="true">Today</button>
+      <button type="button" data-plan="1" aria-pressed="false">After the plan</button>
+    </div>
+    <p id="hint">Loading the place…</p>
+    <p class="fine" id="disclosure"></p>
+  </footer>
+
+  <p id="fail" hidden>This view could not start on this device.</p>
+</body>
+</html>

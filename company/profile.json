@@ -1,0 +1,44 @@
+{
+ "about": "FICTIONAL company designed for an ESADE student project. Any resemblance to a real company is unintended.",
+ "name": "Fogón Trading S.L.",
+ "shortName": "Fogón",
+ "city": "Barcelona (Zona Franca)",
+ "founded": 2014,
+ "business": "Imports kitchenware (stainless cookware, bamboo utensils, ceramic tableware, cork accessories) from manufacturers in China, Portugal and Italy and sells to about 600 retailers in Spain, France and Portugal through a B2B ordering portal, plus a small consumer web shop.",
+ "employees": 38,
+ "revenueEur": 9400000,
+ "domain": "fogontrading.example",
+ "security": "No security team. One IT generalist (Laia) plus an outsourced managed-services firm for the network. Patching happens 'when there is time'. Accounts payable is one person (Núria) who pays about 60 supplier invoices a month, many to China in USD.",
+ "people": [
+  {
+   "name": "Marta Vidal",
+   "role": "CEO",
+   "email": "marta.vidal@fogontrading.example"
+  },
+  {
+   "name": "Jordi Puig",
+   "role": "CFO, approves every payment run",
+   "email": "jordi.puig@fogontrading.example"
+  },
+  {
+   "name": "Núria Ferrer",
+   "role": "Accounts payable",
+   "email": "nuria.ferrer@fogontrading.example"
+  },
+  {
+   "name": "Laia Soler",
+   "role": "IT and operations",
+   "email": "laia.soler@fogontrading.example"
+  },
+  {
+   "name": "Pau Serra",
+   "role": "Sales director",
+   "email": "pau.serra@fogontrading.example"
+  }
+ ],
+ "policies": {
+  "payments": "Every payment run is approved by the CFO. Any change of a supplier's bank details must be confirmed by phone at the number already on file (never a number from the email), by someone other than the person who received the request.",
+  "patching": "Internet-facing systems with an actively exploited flaw must be fixed or mitigated within 72 hours; everything else at the next monthly maintenance window.",
+  "changes": "No production change without IT's approval. Vigía drafts fixes and plans; humans apply them."
+ }
+}

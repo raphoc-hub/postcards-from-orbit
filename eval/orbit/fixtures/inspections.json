@@ -1,0 +1,78 @@
+{
+  "_about": "Verdicts the MOCK inspector returns per building reference. Invented for the FX fixtures. The one real roof, 6161331DF2766A, carries the only label we have by hand: ORBIT.md records that it already has panels.",
+  "default": {
+    "roof_type": "flat",
+    "existing_panels": "none",
+    "obstructions": [
+      "skylights"
+    ],
+    "usable_fraction": 0.6,
+    "confidence": 0.85,
+    "reason": "Fixture: clear flat roof, no panels visible."
+  },
+  "FX00001AA0001A": {
+    "roof_type": "flat",
+    "existing_panels": "none",
+    "obstructions": [
+      "skylights",
+      "HVAC units"
+    ],
+    "usable_fraction": 0.65,
+    "confidence": 0.9,
+    "reason": "Fixture: large flat roof, a few skylights, no panels."
+  },
+  "FX00002AA0002B": {
+    "roof_type": "flat",
+    "existing_panels": "most",
+    "obstructions": [],
+    "usable_fraction": 0.1,
+    "confidence": 0.92,
+    "reason": "Fixture: regular dark panel rows already cover most of the roof."
+  },
+  "FX00005AA0005E": {
+    "roof_type": "unknown",
+    "existing_panels": "none",
+    "obstructions": [
+      "deep shadow"
+    ],
+    "usable_fraction": 0.4,
+    "confidence": 0.4,
+    "reason": "Fixture: half the roof is in deep shadow; cannot judge."
+  },
+  "FX00006AA0006F": {
+    "roof_type": "sawtooth",
+    "existing_panels": "none",
+    "obstructions": [
+      "skylights"
+    ],
+    "usable_fraction": 0.5,
+    "confidence": 0.8,
+    "reason": "Fixture: sawtooth roof, south faces usable."
+  },
+  "FX00007AA0007G": {
+    "roof_type": "pitched",
+    "existing_panels": "none",
+    "obstructions": [
+      "chimneys"
+    ],
+    "usable_fraction": 0.45,
+    "confidence": 0.82,
+    "reason": "Fixture: pitched roof, the south slope is usable."
+  },
+  "6161331DF2766A": {
+    "roof_type": "flat",
+    "existing_panels": "most",
+    "obstructions": [],
+    "usable_fraction": 0.1,
+    "confidence": 0.9,
+    "reason": "Panel rows already cover the roof (label recorded in ORBIT.md)."
+  },
+  "FX00010AA0010K": {
+    "roof_type": "flat",
+    "existing_panels": "none",
+    "obstructions": [],
+    "usable_fraction": 0.6,
+    "confidence": 0.9,
+    "reason": "Fixture: a long canopy about 3 m wide, clear, no panels."
+  }
+}

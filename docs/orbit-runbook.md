@@ -1,0 +1,122 @@
+# Postcards from Orbit: runbook
+
+How to go from the offline rehearsal to the first run with real models, then to the evaluation and the demo. Checked on 3 Dec 2026.
+
+## 1. Before the first real run (10 minutes)
+1. Open `.env` and paste the key after `ANTHROPIC_API_KEY=`. Only the person who holds the key does this.
+2. In the same file set `ADMIN_TOKEN=` to a long random string. It unlocks the approval desk.
+3. Make sure `.env` has no `MOCK_LLM=1` line. With it, every model call is faked.
+4. Run the readiness check. It calls no model and never prints the key.
+
+```bash
+npm run orbit:preflight
+```
+
+It runs the tests (198), the offline evaluation (17 of 17), the live check of the public data sources and of the 18 hand-labelled roofs, then reads the names of the settings in `.env`. Every line should say `ok`. Without the key its last line is "The one thing left: paste the key into .env"; with it, "Ready", followed by the two commands of sections 3 and 4. A line marked `check` is a setting to look at (a `MOCK_LLM` line left in `.env`, or regions other than Catalonia). `--offline` skips the live checks.
+
+The same checks one by one, if a line fails: `npm test`, `npm run orbit:eval -- --mock`, `npm run orbit:smoke`, `npm run orbit:eval -- --live-check`.
+
+Expected from the smoke check: it prints the planet (grid points on land), the industrial areas found in OpenStreetMap, and one real building with its photo, its solar yield, its address and the latest satellite pass.
+
+The smoke check also fills the cache for the first step of a campaign. Run it before a demo: on a machine with an empty cache the explorer's first step takes about 90 seconds (one yield lookup for each of the 129 industrial areas); afterwards it takes under a second.
+
+## 2. Spending limits
+The limits are enforced in code (`src/llm.js`), not by a prompt.
+
+| Limit | Default | Setting in `.env` |
+|---|---|---|
+| Total | USD 9.00 | `BUDGET_USD` |
+| Kept back for the live demo | USD 1.00 | `RESERVE_USD` |
+| Per calendar day | USD 2.20 | `DAILY_BUDGET_USD` |
+
+A campaign is also capped at 4 area scans, 24 roof inspections and 12 cards, and it aims for a batch of three roofs before it estimates (`ORBIT_BATCH_AIM`). When a limit is reached the runner writes "budget stop" in the log and waits. What a real campaign costs is not known yet: no real run has been made. The projector shows the running cost and the cost per card.
+
+## 3. The first real run
+Terminal 1, the screens:
+
+```bash
+npm run orbit:dashboard
+```
+
+Terminal 2, the campaign:
+
+```bash
+npm run orbit -- --new
+```
+
+`--new` is needed the first time: the `data/` folder holds a rehearsal campaign, and the runner refuses to continue a rehearsal with real models.
+
+1. Open `http://localhost:3000/orbit` on the projector. The explorer looks at the sun over the planet, finds the industrial areas of the region it can read, picks one, scans it, inspects roofs, estimates, counts the trees of each plot, and proposes cards. If a place gives fewer than three roofs it goes on to one more place by itself and says so in the log. Then it stops and waits for a person.
+   - **To show the room around:** drag the picture and the camera is yours; the AI goes on in the captions and the ledger. Every place it found is a mark: point at one to read it, click to go there, click a roof's outline to see that roof. The words World, the country and the place in the masthead take you back up. "Follow the AI" (or Escape) rejoins the story. A photograph of a new view takes the photo service two to ten seconds; the masthead says "a sharper photo is loading" meanwhile.
+2. Open `http://localhost:3000/`, enter the admin token, and read every card: the picture, the three lines, the numbers.
+3. While the batch waits for you, the runner builds the visit of each card, one per step (a few seconds each), and writes "Visit built for ..." in the log: you can fly over a roof before you approve its card.
+4. Approve or reject the batch. Within about 15 seconds the runner writes the print sheet and the address list to `data/orbit/exports/`, and the cards show "sent to print" on `/cards`. A card you reject is no longer offered its visit.
+5. "Export print sheet" on the desk shows the sheet. A teammate prints and posts. The app sends nothing.
+
+Leave terminal 2 running: an approval only takes effect when the runner picks it up.
+
+**Stop everything** on the desk pauses the runner: no model call and no step runs until someone presses **Resume**.
+
+## 4. The real evaluation
+```bash
+npm run orbit:eval -- --label "iteration 1"
+```
+
+- First, at no cost: `npm run orbit:eval -- --live-check` (about a minute, no model call) confirms that all 18 hand-labelled real roofs are still in their windows.
+- 20 cases run with real models: 13 on fixtures and 7 on real roofs hand-labelled from the aerial photos (13 roofs in Barcelona, 5 in Zaragoza on the national photos). The 3 fixture-label inspection cases are skipped.
+- Results go to `eval/orbit/results/`. Write each failure, its cause and its fix in `eval/ITERATIONS.md`.
+- Re-run only what failed: `npm run orbit:eval -- --cases id1,id2 --label "iteration 2"`.
+- The key is shared with the class. Do not run the evaluation in a loop.
+
+## 5. For the demo
+- **Public address.** The code on each card points to the app's address. Before making cards for real post, put a public https address in `PUBLIC_DASHBOARD_URL` and restart terminal 1. Without it the codes point to `localhost` and only work on this laptop.
+- **Keep the laptop awake** during a run: `caffeinate -dimsu` in a third terminal.
+- **Rehearse without touching the real campaign** by giving the rehearsal its own folder:
+
+```bash
+MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal PORT=3001 npm run orbit:dashboard
+```
+
+```bash
+MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal npm run orbit -- --new
+```
+
+  A rehearsal says "rehearsal" beside the run state on the projector, the cards page and the desk. A real run says "live".
+
+  A rehearsal needs no network: it replays the answers the public data services gave on 3 Dec 2026 (`src/orbit/snapshots/recorded/`), so it runs the code of a real run on real buildings: three places scanned, 58 buildings read, 17 roofs looked at, 27 refusals, six cards, six visits. Only the models are stand-ins, and a rehearsal can never be exported for post. `npm run orbit:record` makes a new recording from the live services (then look at the new photos and add them to `looks.json` in that folder); `npm run orbit:sample` remakes the sample run of `/orbit?demo=1` from it.
+- **The visits.** Every card has its own from the moment it waits for approval, at `/visit?site=<roofId>` (about 2 MB, built by code, with the trees that stand on the site). None of these is shipped with the app: they are in the campaign's data folder, so run a rehearsal on the laptop you will present from. Two more were prepared by hand with eye-level views and are heavier (5 to 8 MB of pictures each): `/visit` (a hall of the Mercabarna estate) and `/visit?site=61613G2DF2766A`. Open the ones you will show on the projector before the session.
+
+## 5a. Every building on the map (already done, redo only if the areas change)
+`npm run orbit:inventory` reads every building of the 129 areas from the public register into `public/orbit/inventory/` (3.3 MB, read on 4 Dec 2026). It needs the network, no key, and about an hour; stop it and start it again and it goes on where it was. The projector draws the buildings from those files, so the picture needs no network for them. If the list of areas changes (another region, a new OpenStreetMap answer), run it again, then `npm test`: one test checks every file against today's rules.
+
+## 5b. More regions (optional, not the tested path)
+`ORBIT_REGIONS=all` in `.env` opens fifteen Spanish regions (1,251 industrial areas on 3 Dec 2026). Leave it empty for the real run: the inspector has only been tested on Catalan photos. With it, run `npm run orbit:smoke` first: the first step takes about 4 minutes on an empty cache. The national photo service is sometimes slow; the app retries by itself.
+
+## 6. If something goes wrong
+| What you see | What it means | What to do |
+|---|---|---|
+| `No ANTHROPIC_API_KEY` | The key is not in `.env` | Step 1 |
+| `this campaign was made with mock models…` | The folder holds a rehearsal | `npm run orbit -- --new` |
+| `budget stop` in the log | A spending limit was reached | Wait for the next day, or raise the limit if the team agrees |
+| `rank gave up` or `scan gave up`, and "The runner stopped: ..." in the log | A data source did not answer, or the model chose nothing several times in a row | `npm run orbit:smoke`, then `npm run orbit -- --new` |
+| "On to one more place." in the log | Fewer than three roofs passed in the places looked at so far | Nothing: the campaign goes on by itself, up to four places and 24 looks |
+| "Campaign closed with no card: ..." | No roof passed inspection and the caps are reached, or no place is left to scan | Read the refusals on `/cards`, then start a fresh campaign with `npm run orbit -- --new` |
+| A roof is refused with "One register entry, N separate buildings" or "a site with yards, not one roof" | The register entry is not one roof | Nothing: no photo was fetched and no model was called for it |
+| A card says "No new line is proposed: ..." about trees | The rule found no free strip on that plot | Nothing: it is the honest answer for most industrial plots (3 of 66 had room on 3 Dec 2026) |
+| A card has no sentence about trees | The roof is outside Catalonia, or the infrared photo or the plots could not be read | Nothing: the log says which |
+| The log says `recorded answer of 3 Dec 2026` | EU PVGIS or OpenStreetMap did not answer, so the copy kept in `src/orbit/snapshots/` was used | Nothing: the run continues. Say so if you present that run |
+| The first step seems stuck for a minute | It is looking up the yield of every industrial area | Wait, or run `npm run orbit:smoke` beforehand |
+| `export held: …` | No card could be exported | The desk lists each held card with its reason: no printable address, the owner opted out, or a rehearsal on real buildings |
+| A card stays "approved" after the others are "sent to print" | It is held | Same list on the desk |
+| The approval does nothing | Terminal 2 is not running | Start it again without `--new` |
+| A roof is refused with "No room for whole blocks of panels" | Whole blocks, 1 m clear of every edge, could cover under 25% of its outline (a narrow canopy, a building in many small pieces) | Nothing: no model was called for it. The minimum is `ORBIT_MIN_PANEL_ROOM` |
+| A card counts a smaller share than the inspector judged | Whole blocks, clear of every edge and of every change in the number of floors, cover less | Nothing: the card and the owner's page say both figures |
+| The log says `The building parts of ... could not be read` | The register did not answer when the estimate asked where the roof changes height | The estimate went ahead without that knowledge. For a card you will post, run the campaign again later |
+| The live check says `EU PVGIS gave no yield for this point` | PVGIS failed three times in a row for one evaluation window | Run it again in a few minutes |
+| `No visit for ... yet` in the log | The register or the photo service did not answer while a visit was being built | The runner tries once more by itself. After that: `npm run orbit:visit -- <roofId>` |
+| `Rehearsal on fixtures: no visit is built` | The run uses the tests' invented buildings (`ORBIT_FIXTURES` is set) | Nothing. An ordinary rehearsal builds its visits |
+
+## 7. What the app never does
+- It never sends a card, an email or a message. A person prints and posts.
+- It never writes to housing, and never uses a person's name.
+- It never shows a generated view without the words "generated view", and it never calls an image model: a card's visit is drawn by code and says so.

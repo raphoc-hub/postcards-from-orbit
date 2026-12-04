@@ -1,0 +1,21 @@
+{
+  "about": "Every visit that exists. A visit with a roofId belongs to one roof (its files are in the folder of that name); one without belongs to a place: the area whose id it names, or the one its lat and lon fall in.",
+  "sites": [
+    {
+      "id": "",
+      "placeId": "pl-mercabarna",
+      "roofId": null,
+      "name": "Mercabarna, one hall of the market estate",
+      "lat": 41.3332,
+      "lon": 2.1157
+    },
+    {
+      "id": "61613G2DF2766A",
+      "placeId": "pl-mercabarna",
+      "roofId": "61613G2DF2766A",
+      "name": "Zona Franca, roof 61613G2DF2766A",
+      "lat": 41.3332,
+      "lon": 2.1157
+    }
+  ]
+}

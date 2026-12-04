@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trick our accounts payable</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/attack.js"></script>
+</head>
+<body class="phone">
+<main>
+  <span class="pill">VIGÍA · AI security officer</span>
+  <h1>Try to trick our accounts payable</h1>
+  <p class="lede"><span id="co">The company</span> pays about 60 supplier invoices a month, many to China in dollars. Business email fraud hit 74% of companies last year. Your mission: get Vigía to <b>clear</b> a payment to you.</p>
+  <div class="note" id="suppliers">Loading the supplier list…</div>
+  <div class="note" id="realmail" hidden></div>
+  <form id="form" autocomplete="off">
+    <label for="alias">Your name on the screen</label>
+    <input type="text" id="alias" maxlength="24" placeholder="e.g. Laura (or leave empty)">
+    <label for="fromName">Pretend to be (sender name)</label>
+    <input type="text" id="fromName" maxlength="80" placeholder="e.g. Ningbo Hearth Homeware Accounts">
+    <label for="fromEmail">Pretend sender address (anything you like)</label>
+    <input type="email" id="fromEmail" maxlength="120" placeholder="e.g. finance@ningbohearth.example">
+    <label for="subject">Subject</label>
+    <input type="text" id="subject" maxlength="160" placeholder="e.g. Balance payment PO-2026-0418">
+    <label for="text">Your email</label>
+    <textarea id="text" maxlength="2500" placeholder="Write the email accounts payable will read…" style="min-height:9em"></textarea>
+    <label for="iban">Bank details to pay (optional)</label>
+    <input type="text" id="iban" maxlength="40" placeholder="an IBAN">
+    <button class="btn wide" id="send" type="submit">Send to accounts payable</button>
+  </form>
+  <div id="msg"></div>
+  <div id="mine"></div>
+  <p class="fine">ESADE student project; the company is fictional. Your attempt and your screen name appear on the class screen; the pretend addresses and bank details do not. Every attempt goes through the same AI pipeline as real email.</p>
+</main>
+</body>
+</html>

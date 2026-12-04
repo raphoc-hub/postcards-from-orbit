@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "rival-register": { "command": "node", "args": ["src/mcp/rival-server.js"] },
+    "vigia-register": { "command": "node", "args": ["src/mcp/ledger-server.js"] }
+  }
+}

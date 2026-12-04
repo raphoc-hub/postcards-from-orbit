@@ -1,0 +1,39 @@
+{
+ "what": "The answers of the public data services to one rehearsal of Postcards from Orbit, kept so that a rehearsal with no network runs the same code on the same real buildings. Made by `npm run orbit:record`; file names are those of the fetch cache (kind, then a hash of the request).",
+ "recordedAt": "2026-12-03T21:31:15.308Z",
+ "run": "Stand-in models (MOCK_LLM=1), Catalonia, live public data. The stand-in inspector answered from looks.json and from nothing else.",
+ "placesScanned": [
+  "Zona Franca de Barcelona",
+  "Applus+ IDIADA",
+  "Polígon industrial de Constantí"
+ ],
+ "cards": [
+  "6582505CF4568S",
+  "6582507CF4568S",
+  "6886502CF4568F",
+  "6886503CF4568F",
+  "6886504CF4568F",
+  "7462910DF2776A"
+ ],
+ "answers": {
+  "cadastre": 9,
+  "cadastre-address": 17,
+  "cadastre-parts": 25,
+  "cadastre-plots": 6,
+  "osm-estates": 1,
+  "pvgis": 129,
+  "pvgis-grid": 33,
+  "sentinel": 3,
+  "tile": 35,
+  "tile-infrared": 6
+ },
+ "megabytes": 35.9,
+ "sources": [
+  "Spanish cadastre (D.G. del Catastro), INSPIRE buildings, building parts, addresses and cadastral parcels",
+  "ICGC orthophoto, colour and colour-infrared, Institut Cartografic i Geologic de Catalunya, CC BY 4.0",
+  "EU PVGIS v5.3, European Commission JRC",
+  "Copernicus Sentinel-2 L2A via Earth Search (dates of the latest pass only)",
+  "OpenStreetMap contributors (ODbL), via the Overpass API"
+ ],
+ "limits": "A recording is the world on the day it was made. It never stands in for a real run: a campaign replayed from it is marked as a rehearsal and cannot be exported for post."
+}

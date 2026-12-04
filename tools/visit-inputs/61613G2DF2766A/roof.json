@@ -1,0 +1,319 @@
+{
+ "_about": "The register's record of roof 61613G2DF2766A (Zona Franca de Barcelona) and of its place, as the sample run of 2 Dec 2026 held them: the roof whose visit was prepared by hand (public/orbit/visit/61613G2DF2766A). Kept beside the recorded building parts (parts.xml) as the input of the visit builder's tests. Real: outline, use, year, area (Spanish cadastre, fetched 2 Dec 2026) and the place (OpenStreetMap, EU PVGIS). Written by hand after looking at the photo: the inspector's verdict. The estimate is the code's.",
+ "roof": {
+  "id": "61613G2DF2766A",
+  "ref": "61613G2DF2766A",
+  "placeId": "pl-w214436111",
+  "use": "4_1_office",
+  "dwellings": 0,
+  "year": "1988",
+  "condition": "functional",
+  "areaM2": 3233,
+  "grossFloorAreaM2": 4587,
+  "centroid": {
+   "lat": 41.333393,
+   "lon": 2.112075
+  },
+  "bbox": {
+   "minLat": 41.333056,
+   "minLon": 2.111675,
+   "maxLat": 41.33373,
+   "maxLon": 2.112474
+  },
+  "polygons": [
+   {
+    "exterior": [
+     [
+      41.333522,
+      2.112439
+     ],
+     [
+      41.333138,
+      2.112203
+     ],
+     [
+      41.333056,
+      2.112152
+     ],
+     [
+      41.333159,
+      2.111859
+     ],
+     [
+      41.333224,
+      2.111675
+     ],
+     [
+      41.333597,
+      2.111748
+     ],
+     [
+      41.333612,
+      2.111761
+     ],
+     [
+      41.333622,
+      2.11177
+     ],
+     [
+      41.333634,
+      2.111782
+     ],
+     [
+      41.333644,
+      2.111792
+     ],
+     [
+      41.333653,
+      2.111803
+     ],
+     [
+      41.333666,
+      2.11182
+     ],
+     [
+      41.333677,
+      2.111834
+     ],
+     [
+      41.333687,
+      2.111852
+     ],
+     [
+      41.333699,
+      2.111876
+     ],
+     [
+      41.333705,
+      2.11189
+     ],
+     [
+      41.333711,
+      2.111905
+     ],
+     [
+      41.333718,
+      2.111923
+     ],
+     [
+      41.333726,
+      2.111971
+     ],
+     [
+      41.33373,
+      2.11202
+     ],
+     [
+      41.333729,
+      2.112046
+     ],
+     [
+      41.333711,
+      2.112098
+     ],
+     [
+      41.333682,
+      2.112181
+     ],
+     [
+      41.333579,
+      2.112474
+     ]
+    ],
+    "interiors": []
+   }
+  ],
+  "source": "Spanish cadastre (D.G. del Catastro), INSPIRE buildings",
+  "fetchedAt": "2026-12-02T22:30:00.000Z",
+  "status": "proposed",
+  "address": "Zona Franca, 08040 Barcelona (cadastre reference 61613G2DF2766A)",
+  "optedOut": false,
+  "visits": 3,
+  "feedback": null,
+  "tile": {
+   "width": 1024,
+   "height": 768,
+   "bbox": {
+    "minLat": 41.332854,
+    "minLon": 2.111121,
+    "maxLat": 41.333932,
+    "maxLon": 2.113028
+   },
+   "layer": "ortofoto_color_provisional",
+   "source": "ICGC orthophoto, Institut Cartografic i Geologic de Catalunya, CC BY 4.0",
+   "captureDate": null,
+   "fetchedAt": "2026-12-02T22:30:00.000Z"
+  },
+  "tileUrl": null,
+  "inspection": {
+   "roof_type": "flat",
+   "existing_panels": "none",
+   "obstructions": [
+    "parapets"
+   ],
+   "usable_fraction": 0.7,
+   "confidence": 0.9,
+   "reason": "Clean, light flat roof with nothing on it."
+  },
+  "yield": {
+   "kwhPerKwp": 1436.52,
+   "tiltDeg": 10,
+   "lossPct": 14,
+   "source": "EU PVGIS v5.3, European Commission JRC"
+  },
+  "estimate": {
+   "inputs": {
+    "area_m2": 3233,
+    "usable_fraction": 0.66,
+    "pvgis_kwh_per_kwp": 1436.52
+   },
+   "assumptions": {
+    "usable_fraction": 0.66,
+    "kwp_per_m2": 0.2,
+    "home_kwh_year": 3500,
+    "tilt_deg": 10,
+    "system_loss_pct": 14
+   },
+   "kwp": 427,
+   "kwh_year": 613044,
+   "gwh_year": 0.61,
+   "homes": 175,
+   "layout": {
+    "judged": 0.7,
+    "counted": 0.66,
+    "blocks": 286,
+    "steps": 10
+   }
+  },
+  "text": {
+   "lines": [
+    "This is your roof, seen from above.",
+    "Estimate: if 66% of it carried panels, about 613 MWh a year.",
+    "That is the yearly electricity use of about 175 homes."
+   ],
+   "pageText": "We looked at public aerial photos and the public building register, not at you. The roof measures about 3,233 square metres from above. If 66% of it carried panels, the estimate is 427 kWp, or about 613,044 kWh a year. Nobody has visited the building, so treat every figure as a starting point for a conversation, not as a quote."
+  },
+  "cardId": "cd-7q4k",
+  "trailRows": [
+   [
+    96,
+    "points around the globe sampled for sun"
+   ],
+   [
+    129,
+    "industrial areas found in Catalonia"
+   ],
+   [
+    65,
+    "buildings read in Zona Franca de Barcelona"
+   ],
+   [
+    2,
+    "roofs looked at from above"
+   ],
+   [
+    7,
+    "buildings it refused, each with a reason"
+   ],
+   [
+    1,
+    "this roof"
+   ]
+  ],
+  "trailNote": "Nobody gave the AI an address or a list.",
+  "steps": [
+   [
+    41.333632,
+    2.112126,
+    41.333627,
+    2.112142
+   ],
+   [
+    41.333627,
+    2.112142,
+    41.333625,
+    2.112146
+   ],
+   [
+    41.333625,
+    2.112146,
+    41.333598,
+    2.112222
+   ],
+   [
+    41.333598,
+    2.112222,
+    41.333522,
+    2.112439
+   ],
+   [
+    41.333138,
+    2.112203,
+    41.333214,
+    2.111985
+   ],
+   [
+    41.333214,
+    2.111985,
+    41.333227,
+    2.111949
+   ],
+   [
+    41.333227,
+    2.111949,
+    41.333228,
+    2.111946
+   ],
+   [
+    41.333228,
+    2.111946,
+    41.333241,
+    2.111909
+   ],
+   [
+    41.333241,
+    2.111909,
+    41.333248,
+    2.111889
+   ],
+   [
+    41.333248,
+    2.111889,
+    41.333632,
+    2.112126
+   ]
+  ]
+ },
+ "place": {
+  "id": "pl-w214436111",
+  "kind": "estate",
+  "name": "Zona Franca de Barcelona",
+  "named": true,
+  "estateKind": "",
+  "region": "catalonia",
+  "regionName": "Catalonia",
+  "country": "ES",
+  "lat": 41.33421,
+  "lon": 2.12691,
+  "areaHa": 562.2,
+  "osmId": 214436111,
+  "aerial": true,
+  "scannable": true,
+  "scanM": 600,
+  "yieldKwhPerKwp": 1436.53,
+  "kwhPerKwp": 1436.53,
+  "score": 80,
+  "rank": 1,
+  "openAerial": true,
+  "openCadastre": true,
+  "reason": "Found in OpenStreetMap. Open building register and open roof-level photos: can be scanned.",
+  "status": "scanned",
+  "scanned": true,
+  "pass": {
+   "id": "S2C_31TDF_20261202_0_L2A",
+   "datetime": "2026-12-02T10:49:40.839000Z",
+   "cloudCover": 13.498917,
+   "source": "Copernicus Sentinel-2 L2A via Earth Search"
+  }
+ }
+}

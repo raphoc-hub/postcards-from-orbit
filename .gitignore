@@ -1,0 +1,11 @@
+node_modules/
+.env
+.DS_Store
+# Runtime data: the register, inbound mail and the feed cache (personal data stays local)
+data/
+*.tmp
+# Working screenshots from layout checks (the pictures kept are in docs/design/palantir/)
+docs/design/palantir/seq/
+# Not part of the project as delivered: an earlier side experiment and raw data of an abandoned idea
+records/
+research/disaster-replay*

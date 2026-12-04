@@ -1,0 +1,173 @@
+{
+  "scores": [
+    {
+      "id": "X1",
+      "never_thought": 4,
+      "why_now": 8,
+      "world": 8,
+      "creativity": 8,
+      "wow": 7,
+      "fit": 7,
+      "overall": 7,
+      "fatal_flaw": "Its core mechanism is already patented (US 12100489: a clinical agent sends each trial to every person's agent, which checks its own record and shares only on consent) and practised by data cooperatives and federated query networks, so what is left is an LLM on the one step that must be exact and a differential-privacy layer that four-day student code can easily get wrong."
+    },
+    {
+      "id": "X2",
+      "never_thought": 4,
+      "why_now": 6,
+      "world": 8,
+      "creativity": 9,
+      "wow": 8,
+      "fit": 7,
+      "overall": 6,
+      "fatal_flaw": "The insight is already published (a NeurIPS 2026 paper on algorithmic monoculture in farm recommendations, plus congestion-aware recommender research), the harm is still hypothetical, and the proof lives inside a market simulator the team writes, where an optimiser would allocate crops better than 300 negotiating LLMs."
+    },
+    {
+      "id": "X3",
+      "never_thought": 3,
+      "why_now": 7,
+      "world": 6,
+      "creativity": 6,
+      "wow": 6,
+      "fit": 6,
+      "overall": 5,
+      "fatal_flaw": "Per-message sender verification already exists (Google's Verified SMS, 2019, with banks among the launch partners), the seal certifies whatever the sender-side AI extracted, errors included, and nobody is protected until both the bank and the reader's mail AI adopt it."
+    },
+    {
+      "id": "X4",
+      "never_thought": 7,
+      "why_now": 7,
+      "world": 9,
+      "creativity": 8,
+      "wow": 9,
+      "fit": 7,
+      "overall": 8,
+      "fatal_flaw": "Satellite pixels show that a building exists, not who possesses it, and imagery cut-off dates are already used to reject settlers' claims, so a system that drops a rival claimant to 3% can become an eviction engine, and its 'calibrated' probability has no adjudicated ground truth to be calibrated against."
+    },
+    {
+      "id": "X5",
+      "never_thought": 5,
+      "why_now": 7,
+      "world": 5,
+      "creativity": 7,
+      "wow": 4,
+      "fit": 4,
+      "overall": 4,
+      "fatal_flaw": "It gives an LLM the two jobs where it is least reliable and liability is highest (pricing risk and settling disputes), it has no stage moment, and the bond-behind-a-claim mechanism already exists in warranties and UMA-style bonded assertions."
+    }
+  ],
+  "ranking": ["X4", "X1", "X2", "X3", "X5"],
+  "winner_reason": "X4 is the only candidate that makes me say 'I have never seen this' while still offering a straight path to top marks on all four criteria. The app is a real company task (a lender or land agency investigating one claim) built on real public data (Sentinel-2, Esri Wayback, Open Buildings Temporal) with the right guardrails (an injection hidden in a scanned document, a human officer who signs). The evaluation has planted ground truth, and a probability output can be scored properly (Brier score, calibration) rather than by impression. The business case has clear payers and an API cost per case likely under a dollar (my estimate) against slow, costly field adjudication, and it rests on business-school canon (de Soto's dead capital). My searches found only pieces (Commonlands' neighbour-attested certificates, Meridia's land documentation, PROClaim's courtroom-style debate, a single-agent land-conflict thesis), never the combination. X1 is the most rigorous and the closest to my syllabus on privacy and trust, but its core mechanism is already patented (US 12100489) and practised by data cooperatives such as MIDATA; X2 has the most elegant twist, but the insight is now published (NeurIPS 2026) and its proof lives inside a simulator the team writes itself.",
+  "prior_art_found": [
+    {
+      "id": "X4",
+      "what": "Commonlands (MIT Solve): neighbours map their plots, verify each other's claims and receive land certificates meant to serve as loan collateral; prototype with Uganda pilots, not recognised by governments or banks.",
+      "url": "https://solve.mit.edu/solutions/70609"
+    },
+    {
+      "id": "X4",
+      "what": "Meridia (Mercy Corps Ventures): end-to-end land and property documentation for smallholder farming communities, collecting and validating land data.",
+      "url": "https://mercycorps.org/what-we-do/ventures/meridia"
+    },
+    {
+      "id": "X4",
+      "what": "PROClaim (arXiv, Mar 2026): courtroom-style multi-agent debate with plaintiff, defence and judge roles and progressive retrieval for claim verification; general fact-checking, not land.",
+      "url": "https://arxiv.org/abs/2603.28488"
+    },
+    {
+      "id": "X4",
+      "what": "Aalborg University master's thesis (2025): a single geospatial AI agent that writes land-conflict assessment reports from deterministic GIS tool outputs.",
+      "url": "https://projekter.aau.dk/projekter/files/785253867/P10.pdf"
+    },
+    {
+      "id": "X4",
+      "what": "SSRC Just Tech, 'Seeing settlements from space': historical satellite imagery is used in India to set cut-off dates, and courts increasingly use it to reject settlers' entitlements (precedent and the main risk).",
+      "url": "https://just-tech.ssrc.org/articles/seeing-settlements-from-space/"
+    },
+    {
+      "id": "X1",
+      "what": "US 12100489 B2 (Iconloop; priority Nov 2020, granted Sep 2024): one user agent per person; a clinical agent sends each trial to all user agents, which check their user's criteria and share data only after the user agrees.",
+      "url": "https://patents.google.com/patent/US12100489B2/en"
+    },
+    {
+      "id": "X1",
+      "what": "MIDATA cooperative (Switzerland): members store their health data and decide case by case whether to share it with research; an elected ethics board reviews requests.",
+      "url": "https://www.midata.coop/en/home/"
+    },
+    {
+      "id": "X1",
+      "what": "TIDAL (Maastricht University, CEUR workshop paper): Solid personal data pods, machine-readable digital consent, and federated learning over consenting individuals' data through the Personal Health Train.",
+      "url": "https://ceur-ws.org/Vol-3415/paper-43.pdf"
+    },
+    {
+      "id": "X1",
+      "what": "Peer-reviewed algorithm study on balancing accuracy against privacy in federated queries of clinical data repositories, the established version of 'answers, not records'.",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7671849/"
+    },
+    {
+      "id": "X1",
+      "what": "EmulatRx (Cornell, Jul 2026): five specialised agents emulate trials on de-identified EHR data; agentic feasibility work, but with access to the records.",
+      "url": "https://news.cornell.edu/stories/2026/07/ai-research-team-could-streamline-clinical-trial-design"
+    },
+    {
+      "id": "X1",
+      "what": "Why-now check, not prior art: OpenAI opened Health in ChatGPT, including medical-record connections from supported US providers, to eligible US adults on 23 Jul 2026.",
+      "url": "https://www.techtarget.com/patientengagement/news/366646220/OpenAI-expands-ChatGPT-Health-to-all-adult-US-users"
+    },
+    {
+      "id": "X2",
+      "what": "NeurIPS 2026, 'Algorithmic Monoculture in Machine Learning-based Site-Specific Fertilizer Recommendation': models the social loss when one recommender advises many farms; capping each farm's private regret at 10% reduces modelled social loss in all five crop systems.",
+      "url": "https://neurips.cc/virtual/2026/169660"
+    },
+    {
+      "id": "X2",
+      "what": "Congestion-aware recommendation for the NYC high-school match (Oct 2026): recommenders that steer too many users to the same option are self-defeating; allocation is optimised in equilibrium.",
+      "url": "https://alphaxiv.org/abs/2610.08275v1"
+    },
+    {
+      "id": "X2",
+      "what": "ReCon (2023): optimal transport spreads job recommendations so that applicants do not crowd the same vacancies.",
+      "url": "https://arxiv.org/abs/2308.09516v1"
+    },
+    {
+      "id": "X2",
+      "what": "GRAMA (India, NABARD-backed, Oct 2024): AI that optimises crop combinations and procurement for farmer producer organisations, tested in two farmer co-ops.",
+      "url": "https://www.deccanherald.com/amp/story/india%2Fai-project-promises-better-agri-yield-concept-tested-in-two-farmer-co-ops-3221667"
+    },
+    {
+      "id": "X2",
+      "what": "IPES-Food report (Mar 2026, press coverage): big-tech AI farm tools push farmers toward a narrow set of commodity crops.",
+      "url": "https://www.grocerygazette.co.uk/2026/03/04/tech-giants-accused-of-reshaping-global-crop-choices"
+    },
+    {
+      "id": "X3",
+      "what": "Google Verified SMS (2019): per-message authenticity codes for registered businesses, banks among the launch partners, checked in the Messages app.",
+      "url": "https://support.google.com/messages/answer/9326240"
+    },
+    {
+      "id": "X3",
+      "what": "The attack X3 targets is already documented: hidden text made Gemini's Gmail summary show a fake security alert and phone number (0DIN, 2025).",
+      "url": "https://www.bleepingcomputer.com/news/security/google-gemini-flaw-hijacks-email-summaries-for-phishing/"
+    },
+    {
+      "id": "X3",
+      "what": "Malwarebytes (Oct 2026): phishing emails carry hidden instructions aimed at AI summarisers, for example fake vendor payment changes.",
+      "url": "https://www.malwarebytes.com/blog/news/2026/10/phishing-emails-are-baiting-your-ai-assistant"
+    },
+    {
+      "id": "X5",
+      "what": "UMA Optimistic Oracle: bonded assertions with a dispute window, documented for insurance claims.",
+      "url": "https://docs.uma.xyz/developers/optimistic-oracle-v3/in-depth-tutorial-insurance"
+    },
+    {
+      "id": "X5",
+      "what": "'Insured Agents' (arXiv, Dec 2025): insurers post the bonds and verify claims for AI agents.",
+      "url": "https://arxiv.org/abs/2512.08737v1"
+    },
+    {
+      "id": "X5",
+      "what": "'Bonded Recourse for Smart-Contract Settlement of Compensable Agent Side Effects' (arXiv, Sep 2026): assertion bond plus challenge window, modelled on UMA.",
+      "url": "https://arxiv.org/pdf/2609.01939"
+    }
+  ]
+}

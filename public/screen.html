@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigía — live</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/screen.js"></script>
+</head>
+<body class="screen">
+  <div class="top">
+    <div class="brand">VIGÍA <small id="tagline">the AI security officer of a company that has none</small></div>
+    <div class="status"><span id="mode" class="pill">…</span><span><span id="dot" class="dot"></span> <span id="runner">connecting</span></span></div>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h3>The patch gap · actively exploited flaws</h3>
+      <div class="gap">
+        <div class="us"><b id="ourWindow">–</b><span>from CISA's alert to Vigía's fix plan</span></div>
+        <div class="them"><b>32 days</b><span>median time companies take to patch · attackers need about 3</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat guard"><b id="sOpen">0</b><span>exploited flaws open</span></div>
+        <div class="stat"><b id="sAssets">0</b><span>systems affected</span></div>
+        <div class="stat"><b id="sFixed">0</b><span>fixed or closed</span></div>
+      </div>
+      <h3 style="margin-top:1em">Where the company is exposed</h3>
+      <div class="rows" id="exposure"></div>
+    </section>
+
+    <section class="card">
+      <h3>Payment fraud · accounts payable</h3>
+      <div class="stopped" id="stopped">€0</div>
+      <div class="muted" id="stoppedSub">held or blocked before anyone paid</div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><b id="pCleared">0</b><span>cleared</span></div>
+        <div class="stat"><b id="pHeld">0</b><span>held for a call-back</span></div>
+        <div class="stat guard"><b id="pBlocked">0</b><span>blocked</span></div>
+      </div>
+      <div class="rows" id="checks" style="margin-top:.8em"></div>
+      <h3 style="margin-top:1em">What Vigía told the CEO</h3>
+      <div class="brief" id="brief"><b>No briefing yet.</b></div>
+    </section>
+
+    <section class="card feedcard">
+      <h3>Live log</h3>
+      <ul class="feed" id="feed"></ul>
+    </section>
+
+    <section class="card room">
+      <div class="qr small"><img alt="QR code to the device check" src="/api/qr?path=/check"></div>
+      <div>
+        <div class="cta"><b>Is your phone part of the patch gap?</b><span class="muted">Scan: Vigía checks your browser and system against flaws attackers are exploiting right now.</span></div>
+        <div class="mini"><div><b id="cChecks">0</b><span>devices checked</span></div><div><b id="cExposed">0</b><span>missing fixes</span></div></div>
+      </div>
+      <div class="qr small"><img alt="QR code to the attack game" src="/api/qr?path=/attack"></div>
+      <div>
+        <div class="cta"><b>Try to trick our accounts payable.</b><span class="muted">Pose as a supplier and get Vigía to clear a fake payment.</span></div>
+        <div class="mini"><div><b id="aTotal">0</b><span>attempts</span></div><div><b id="aBlocked">0</b><span>blocked</span></div><div><b id="aHeld">0</b><span>held</span></div><div><b id="aCleared">0</b><span>got through</span></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="replay" id="replayBar" hidden><i></i></div>
+  <div class="replay-label" id="replayLabel" hidden></div>
+</body>
+</html>

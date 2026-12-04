@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is your phone part of the patch gap?</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/check.js"></script>
+</head>
+<body class="phone">
+<main>
+  <span class="pill">VIGÍA · AI security officer</span>
+  <h1>Is your phone part of the patch gap?</h1>
+  <p class="lede">Attackers are exploiting some flaws right now (the US agency CISA keeps the official list). Vigía checks your browser and your system against it. Nothing is installed or scanned; you only share two version numbers.</p>
+  <label for="browser">Browser</label>
+  <div style="display:flex;gap:.5em"><select id="browser" style="flex:1"><option value="">none</option><option value="chrome">Chrome</option><option value="safari">Safari</option><option value="edge">Edge</option><option value="firefox">Firefox</option></select><input type="text" id="bver" placeholder="version" style="flex:1"></div>
+  <label for="os">System</label>
+  <div style="display:flex;gap:.5em"><select id="os" style="flex:1"><option value="">skip</option><option value="ios">iOS (iPhone)</option><option value="ipados">iPadOS</option><option value="macos">macOS</option></select><input type="text" id="over" placeholder="version, e.g. 26.1" style="flex:1"></div>
+  <p class="fine" id="hint" style="margin-top:.6em">On an iPhone: Settings › General › About › iOS Version.</p>
+  <button class="btn wide" id="go">Check my device</button>
+  <div id="out"></div>
+  <p class="fine">ESADE student project. Only the product names and versions are stored, with no identifier. Android and Windows versions can't be checked precisely from a browser, so they are left out.</p>
+</main>
+</body>
+</html>

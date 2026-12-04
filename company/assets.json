@@ -1,0 +1,153 @@
+{
+  "about": "IT inventory of Fogón Trading S.L. (FICTIONAL company). A typical small-company stack. Versions are what was installed at 'lastUpdated'; Vigía only reads this file, it never scans real systems. Update a version here after patching and the next scan closes the finding.",
+  "assets": [
+    {
+      "id": "fw-fortigate",
+      "name": "Office firewall and VPN (FortiGate 60F)",
+      "type": "network appliance",
+      "vendor": "Fortinet", "product": "FortiOS", "version": "7.2.10",
+      "cpe": "cpe:2.3:o:fortinet:fortios",
+      "kev": { "vendors": ["Fortinet"], "products": ["FortiOS", "FortiGate", "FortiProxy"] },
+      "exposure": "internet", "criticality": "critical", "count": 1,
+      "owner": "NetCat IT Services (managed) / Laia Soler",
+      "lastUpdated": "2025-10-02",
+      "notes": "SSL-VPN enabled for 12 remote sales staff. Admin interface only reachable from the LAN. Managed by an outside IT firm that visits monthly.",
+      "watchNew": true
+    },
+    {
+      "id": "uc-micollab",
+      "name": "Phone system and softphones (Mitel MiCollab)",
+      "type": "server (unified communications)",
+      "vendor": "Mitel", "product": "MiCollab", "version": "10.2.0.31",
+      "cpe": "cpe:2.3:a:mitel:micollab",
+      "kev": { "vendors": ["Mitel"], "products": ["MiCollab"] },
+      "exposure": "internet", "criticality": "high", "count": 1,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-03-18",
+      "notes": "Web portal and Audio, Web and Video Conferencing (AWV) published to the internet so the sales team can use softphones on the road.",
+      "watchNew": true
+    },
+    {
+      "id": "web-drupal",
+      "name": "Corporate website and retailer catalogue (Drupal)",
+      "type": "web application",
+      "vendor": "Drupal", "product": "Drupal core", "version": "10.6.12",
+      "cpe": "cpe:2.3:a:drupal:drupal",
+      "kev": { "vendors": ["Drupal"], "products": ["Core", "Drupal"] },
+      "exposure": "internet", "criticality": "high", "count": 1,
+      "owner": "Pau Serra (marketing) / external web agency",
+      "lastUpdated": "2026-06-10",
+      "notes": "Public site plus a login area where retailers download price lists and the catalogue. Hosted on a small VPS.",
+      "watchNew": true
+    },
+    {
+      "id": "nas-synology",
+      "name": "File server (Synology NAS, DiskStation Manager)",
+      "type": "storage appliance",
+      "vendor": "Synology", "product": "DiskStation Manager", "version": "7.2.2-72806",
+      "cpe": "cpe:2.3:o:synology:diskstation_manager",
+      "kev": { "vendors": ["Synology"], "products": ["DiskStation", "DSM"] },
+      "exposure": "internet", "criticality": "critical", "count": 1,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-04-22",
+      "notes": "Holds accounting exports, supplier contracts and product photos. QuickConnect remote access is ON for the warehouse team. Also the backup target for Veeam.",
+      "watchNew": true
+    },
+    {
+      "id": "laptops-win11",
+      "name": "Staff laptops (Windows 11 24H2)",
+      "type": "endpoint",
+      "vendor": "Microsoft", "product": "Windows 11 24H2", "version": "10.0.26100.9106",
+      "cpe": "cpe:2.3:o:microsoft:windows_11_24h2",
+      "kev": { "vendors": ["Microsoft"], "products": ["^Windows", "Win32k", "WinSock", "SMB", "Kernel", "Common Log File System", "Ancillary Function"] },
+      "exposure": "staff-devices", "criticality": "high", "count": 34,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-08-14",
+      "notes": "Windows Update was paused in August after the cumulative update broke the warehouse label printer driver, and never resumed."
+    },
+    {
+      "id": "m365-apps",
+      "name": "Microsoft 365 Apps (Outlook, Excel, Word) on laptops",
+      "type": "desktop software (vendor-updated)",
+      "vendor": "Microsoft", "product": "Microsoft 365 Apps", "version": "16.0.19127.20264",
+      "cpe": "cpe:2.3:a:microsoft:365_apps",
+      "kev": { "vendors": ["Microsoft"], "products": ["Office", "Outlook", "Excel", "Word", "365"] },
+      "exposure": "staff-devices", "criticality": "high", "count": 34,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-08-14",
+      "notes": "Current Channel with automatic updates, but update service follows the same paused Windows Update policy since August."
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome on laptops",
+      "type": "browser (auto-updating)",
+      "vendor": "Google", "product": "Chrome", "version": "157.0.8103.86",
+      "cpe": "cpe:2.3:a:google:chrome",
+      "kev": { "vendors": ["Google"], "products": ["Chromium", "Chrome"] },
+      "exposure": "staff-devices", "criticality": "medium", "count": 34,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-11-12",
+      "notes": "Updates itself; most staff restart the browser weekly."
+    },
+    {
+      "id": "iphones",
+      "name": "Company iPhones (sales and management)",
+      "type": "mobile",
+      "vendor": "Apple", "product": "iOS", "version": "26.4.1",
+      "cpe": "cpe:2.3:o:apple:iphone_os",
+      "kev": { "vendors": ["Apple"], "products": ["iOS", "Multiple Products", "iPadOS", "WebKit"] },
+      "exposure": "staff-devices", "criticality": "high", "count": 22,
+      "owner": "Laia Soler",
+      "lastUpdated": "2026-05-06",
+      "notes": "Not managed by MDM; staff are asked to update themselves. Used for email, the B2B portal and two-factor codes."
+    },
+    {
+      "id": "winrar",
+      "name": "WinRAR on accounts-payable PCs",
+      "type": "desktop software",
+      "vendor": "RARLAB", "product": "WinRAR", "version": "7.11",
+      "cpe": "cpe:2.3:a:rarlab:winrar",
+      "kev": { "vendors": ["RARLAB"], "products": ["WinRAR"] },
+      "exposure": "staff-devices", "criticality": "high", "count": 3,
+      "owner": "Núria Ferrer / Laia Soler",
+      "lastUpdated": "2025-04-03",
+      "notes": "Used by accounts payable to open the compressed invoice packs suppliers send by email."
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip on warehouse PCs",
+      "type": "desktop software",
+      "vendor": "Igor Pavlov", "product": "7-Zip", "version": "24.08",
+      "cpe": "cpe:2.3:a:7-zip:7-zip",
+      "kev": { "vendors": ["7-Zip"], "products": ["7-Zip"] },
+      "exposure": "staff-devices", "criticality": "medium", "count": 4,
+      "owner": "Laia Soler",
+      "lastUpdated": "2024-08-20",
+      "notes": "Opens carriers' shipping-document archives."
+    },
+    {
+      "id": "veeam",
+      "name": "Backup server (Veeam Backup & Replication)",
+      "type": "server",
+      "vendor": "Veeam", "product": "Backup & Replication", "version": "12.3.2.3617",
+      "cpe": "cpe:2.3:a:veeam:veeam_backup_\\&_replication",
+      "kev": { "vendors": ["Veeam"], "products": ["Backup"] },
+      "exposure": "internal", "criticality": "critical", "count": 1,
+      "owner": "NetCat IT Services",
+      "lastUpdated": "2026-07-01",
+      "notes": "Nightly backups of the file server and the portal database to the NAS. Kept patched by the IT firm."
+    },
+    {
+      "id": "portal-app",
+      "name": "B2B ordering portal (Node.js app)",
+      "type": "web application (in-house)",
+      "vendor": "Fogón (in-house)", "product": "ordering portal", "version": "3.4.0",
+      "cpe": "",
+      "runtime": { "name": "Node.js", "version": "18.19.0", "endOfLife": "2025-04-30" },
+      "exposure": "internet", "criticality": "critical", "count": 1,
+      "owner": "Laia Soler + freelance developer",
+      "lastUpdated": "2025-02-11",
+      "notes": "600 retailers place orders here; it holds customer accounts and order history. Dependencies listed in company/portal/package.json (checked against OSV)."
+    }
+  ]
+}

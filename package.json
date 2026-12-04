@@ -1,0 +1,48 @@
+{
+  "name": "rival",
+  "version": "0.1.0",
+  "description": "Rival: the AI that builds your next competitor before a real one does. Agents study a company and its public complaints, build and launch a real competing product, measure real demand, and report to the company what to fix.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dashboard": "node --env-file-if-exists=.env src/rival/http.js",
+    "rival": "node --env-file-if-exists=.env src/rival/runner.js",
+    "rival:once": "node --env-file-if-exists=.env src/rival/runner.js --once",
+    "mcp": "node src/mcp/rival-server.js",
+    "eval": "node --env-file-if-exists=.env eval/rival/run.js",
+    "test": "node --test test/*.test.js",
+    "vigia:dashboard": "node --env-file-if-exists=.env src/server.js",
+    "vigia": "node --env-file-if-exists=.env src/runner.js",
+    "vigia:scan": "node --env-file-if-exists=.env scripts/scan-now.js",
+    "vigia:eval": "node --env-file-if-exists=.env eval/run.js",
+    "orbit": "node --env-file-if-exists=.env src/orbit/runner.js",
+    "orbit:once": "node --env-file-if-exists=.env src/orbit/runner.js --once",
+    "orbit:dashboard": "node --env-file-if-exists=.env src/orbit/http.js",
+    "orbit:eval": "node --env-file-if-exists=.env eval/orbit/run.js",
+    "orbit:mcp": "node src/mcp/orbit-server.js",
+    "orbit:preflight": "node scripts/orbit-preflight.js",
+    "orbit:record": "node scripts/orbit-record.js",
+    "orbit:sample": "node scripts/orbit-sample.js",
+    "orbit:inventory": "ORBIT_OFFLINE=0 node scripts/orbit-inventory.js",
+    "orbit:smoke": "ORBIT_OFFLINE=0 node src/orbit/sources.js smoke",
+    "orbit:visit": "ORBIT_OFFLINE=0 node --env-file-if-exists=.env scripts/build-visit.js",
+    "orbit:snapshot-estates": "ORBIT_OFFLINE=0 node scripts/snapshot-estates.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.1",
+    "nodemailer": "^10.6.1",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0"
+  }
+}

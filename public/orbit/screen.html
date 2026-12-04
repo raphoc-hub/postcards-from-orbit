@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Postcards from Orbit · projector</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/orbit/system.css">
+<link rel="stylesheet" href="/assets/orbit/orbit.css">
+<script type="module" src="/assets/orbit/screen.js"></script>
+</head>
+<body class="orbit night projector">
+  <!-- The picture: the planet, then the aerial photographs, then the register's outlines, then the map frame. -->
+  <div class="stage" id="stage" aria-label="Where the explorer is looking">
+    <canvas id="globe"></canvas>
+    <div class="ground" id="ground"></div>
+    <canvas id="inv" aria-hidden="true"></canvas>
+    <svg class="geo" id="geo" aria-hidden="true"><defs id="geoDefs"></defs><g id="geoG"></g></svg>
+    <canvas id="frame" aria-hidden="true"></canvas>
+    <div class="placetag" id="placeTag" hidden></div>
+    <div class="placetag" id="bTag" hidden></div>
+  </div>
+
+  <header class="mast">
+    <a class="wordmark" href="/orbit" aria-label="Postcards from Orbit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="5" transform="rotate(-26 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19.9" cy="7" r="2.1" fill="currentColor"/></svg>
+      Postcards from Orbit
+    </a>
+    <ol class="crumbs" id="levels" aria-label="How close the explorer is looking"><li class="now"><span>World</span></li><li>Country</li><li>Town</li><li>One roof</li></ol>
+    <p class="note" id="span">Earth</p>
+    <p class="note found" id="found" hidden></p>
+    <p class="note" id="pass" hidden></p>
+    <p class="steer"><span class="note" id="steerNote">The AI has the camera. Drag the picture to look for yourself.</span><button class="btn" id="followBtn" type="button" hidden>Follow the AI</button></p>
+    <p class="visits" id="visitLinks" hidden></p>
+  </header>
+
+  <div class="south">
+    <!-- What the colours on the buildings mean. Shown while buildings are on the picture. -->
+    <ul class="legend" id="legend" hidden>
+      <li><i class="k-open"></i>May take panels<small>the register, before any look</small></li>
+      <li><i class="k-plan"></i>The AI put panels on it</li>
+      <li><i class="k-visit"></i>Panels, and a visit to open</li>
+      <li><i class="k-no"></i>Refused, with its reason</li>
+      <li><i class="k-homes"></i>Homes: never looked at</li>
+      <li><i class="k-tree"></i>Room for a tree</li>
+    </ul>
+    <p class="why" id="why" hidden></p>
+    <div class="cardrow" id="cards" aria-label="Cards made"></div>
+    <div class="base">
+      <svg class="north" viewBox="0 0 20 34" aria-label="North is up"><path d="M10 1 16 19 10 15 4 19Z" fill="currentColor"/><text x="10" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Barlow Condensed, sans-serif">N</text></svg>
+      <span class="scalebar num" id="scale" hidden><span><b>0</b><b></b><b></b></span><i></i></span>
+      <span class="note" id="stripNote"></span>
+      <span class="note credit" id="credit"></span>
+    </div>
+  </div>
+
+  <aside class="col" aria-label="What the AI has found and done">
+    <p class="runstate"><i id="dot" class="dot"></i><b id="mode">…</b> · <span id="runner">connecting</span></p>
+    <section class="verdict" id="chosen" hidden></section>
+    <!-- One sheet for any building: a roof the AI is on, a roof of its campaign, or any building of the register. -->
+    <aside class="bsheet" id="sheet" aria-label="The building in view" hidden></aside>
+    <section class="ledger">
+      <h2 class="h">Ledger</h2>
+      <dl class="kv">
+        <dt>Places looked at</dt><dd id="cPlaces">0</dd>
+        <dt id="kBuild">Buildings in the register</dt><dd id="cBuild">–</dd>
+        <dt id="kOpen">May take panels</dt><dd id="cOpen">–</dd>
+        <dt>Roofs the AI looked at</dt><dd id="cRoofs">0</dd>
+        <dt>Refused, with reasons</dt><dd id="cSkipped">0</dd>
+        <dt>Cards proposed</dt><dd id="cCards">0</dd>
+        <dt>Model cost</dt><dd id="cCost">€0.00</dd>
+      </dl>
+      <p class="note" id="cPer"></p>
+      <div class="budget" id="budgetBox" hidden><i id="costBar"></i></div>
+    </section>
+    <section class="logsec">
+      <h2 class="h">Log</h2>
+      <dl class="kv reasons" id="reasons"></dl>
+      <ul class="log" id="feed"></ul>
+    </section>
+  </aside>
+</body>
+</html>

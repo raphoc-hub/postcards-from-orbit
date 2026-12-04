@@ -1,0 +1,188 @@
+{
+  "scores": [
+    {
+      "id": "X1",
+      "never_thought": 4,
+      "why_now": 8,
+      "world": 7,
+      "creativity": 6,
+      "wow": 6,
+      "fit": 7,
+      "overall": 6,
+      "fatal_flaw": "The agents that actually hold people's records (ChatGPT Health, Apple Health) belong to platforms with no reason to let a startup route paid sponsor queries into them, so it must build its own record-connected panel from zero to compete with TriNetX's 309M-patient feasibility counts while paying every person per answer, and Google already ran the on-device, differentially private study mechanic in 2024."
+    },
+    {
+      "id": "X2",
+      "never_thought": 4,
+      "why_now": 6,
+      "world": 7,
+      "creativity": 8,
+      "wow": 7,
+      "fit": 7,
+      "overall": 6,
+      "fatal_flaw": "Herd-proof advice only pays when one coordinator steers a large share of a market's supply, which no single FPO controls; IISc/NABARD's GRAMA already proposed and piloted the coordination, and the stated payers (smallholders and cash-poor FPOs) will not pay for it."
+    },
+    {
+      "id": "X3",
+      "never_thought": 3,
+      "why_now": 6,
+      "world": 6,
+      "creativity": 4,
+      "wow": 4,
+      "fit": 9,
+      "overall": 3,
+      "fatal_flaw": "It is a two-sided protocol that only works once every major sender and every mail AI adopt it, Google already owns both ends (schema.org email markup plus Gemini) and would ship it free, and the live demo replays the 2025 Gemini summary hijack that every AI audience has already seen."
+    },
+    {
+      "id": "X4",
+      "never_thought": 5,
+      "why_now": 8,
+      "world": 9,
+      "creativity": 7,
+      "wow": 9,
+      "fit": 7,
+      "overall": 7,
+      "fatal_flaw": "A calibrated probability of possession is not an enforceable title, so lenders still cannot register a mortgage or foreclose on it, which leaves slow, politically fraught government titling budgets as the only near-term payer, and one confident 3% on a real family's home is a dispossession headline."
+    },
+    {
+      "id": "X5",
+      "never_thought": 5,
+      "why_now": 6,
+      "world": 5,
+      "creativity": 8,
+      "wow": 4,
+      "fit": 5,
+      "overall": 4,
+      "fatal_flaw": "Settling a claim like 'battery lasts 10 hours' needs physical testing that costs more than the product, so the bond can neither be priced (there is no loss history) nor enforced at consumer scale, and the market only exists if the shopping-agent platforms choose to rank on bonds, at which point they build it themselves."
+    }
+  ],
+  "ranking": ["X4", "X2", "X1", "X5", "X3"],
+  "winner_reason": "X4 is the only candidate where the wow, the world impact and a concrete enabler line up. The enabler is free yearly building history for the Global South from 2016 onward (Google Open Buildings Temporal), plus models that can read scanned deeds. Its multi-agent design does real epistemic work instead of decorating the pitch: witnesses blind to each other keep errors independent, an advocate and an adversary surface counter-evidence, a fresh-context arbiter outputs a probability that can be scored for calibration, a guardian catches text injected into documents, a human officer signs, and the record re-opens when new evidence arrives. The pieces exist separately (Cadasta and Meridia document claims, Geodetic.ai and TitleTrust check them, PROClaim has the agent courtroom), but I found nobody combining them into an adversarial, calibrated, live evidence record for informal possession. X2 and X1 tie at 6. X2 ranks higher because 'advice that still holds when everyone follows it' is the one insight here I have not seen pitched, while X1 is the most familiar category in the set: federated analytics plus pay-me-for-my-health-data, and Google shipped its core mechanic in 2024. Money, judged harshly. X4: land agencies pay per case, but through government or donor procurement measured in years. Lenders pay only once the state accepts the dossier as grounds for title, so the first sale must replace the per-file legal and field verification that lenders already pay for; SatSure shows Indian lenders already buy satellite checks, though for cultivation rather than possession. X2: smallholders pay roughly nothing, FPOs are cash-poor, and a cut of supply contracts is thin-margin aggregation. Proving a price effect takes two to three seasons, and the payer who funds price stability (state governments, NABARD) already funds GRAMA. X1: pharma is the richest payer in the set, but feasibility counts are a subscription commodity over 260-309M records (TriNetX, Epic Cosmos). Paying every person per answer adds a marginal cost to each query that those subscriptions do not carry, and nothing sells until a large consented panel exists. X5: premiums flow only if agent platforms rank on bonds, there is no loss history to price a sentence, and a dispute costs more than the product. X3: each sealed message is worth fractions of a cent, adoption depends on years of two-sided standards work, and the incumbents would ship it free.",
+  "prior_art_found": [
+    {
+      "id": "X4",
+      "what": "Cadasta Foundation and its 70+ partners have mapped and documented the land rights of over 5 million people (over half of them women) in 33 countries, using community mapping with satellite or drone imagery (FIG 2021 paper). It documents claims but does not adjudicate them.",
+      "url": "https://www.fig.net/resources/proceedings/fig_proceedings/fig2021/papers/ws_09.3/WS_09.3_coughenour_betancourt_10928.pdf"
+    },
+    {
+      "id": "X4",
+      "what": "Meridia, a Mercy Corps venture, uses geospatial technology and crowdsourcing to collect, validate and deliver land tenure documentation for farmers in Ghana, Malawi and Indonesia.",
+      "url": "https://mercycorps.org/what-we-do/ventures/meridia"
+    },
+    {
+      "id": "X4",
+      "what": "Geodetic.ai (MIT Solve) uses mobile-collected geospatial data and digital twins to create and validate land ownership and residency claims.",
+      "url": "https://solve.mit.edu/solutions/85970"
+    },
+    {
+      "id": "X4",
+      "what": "TitleTrust is an AI land-fraud detector for Kenya, built for a 2026 Google Gemini hackathon.",
+      "url": "https://dev.to/wolfof420street/i-built-an-ai-land-fraud-detector-for-kenya-heres-the-full-engineering-story-4n5"
+    },
+    {
+      "id": "X4",
+      "what": "Snitch, a hackathon project: an AI agent that challenges an exporter's land claims against Global Forest Watch satellite alerts. It is the same adversarial-agent-versus-satellite pattern, applied to deforestation claims.",
+      "url": "https://hackquest.io/projects/Snitch"
+    },
+    {
+      "id": "X4",
+      "what": "PROClaim (arXiv 2603.28488): courtroom-style multi-agent claim verification with plaintiff, defense, judge, critic and expert-witness roles and evidence-admission rules. It warns that agreement between agents is often mistaken for correctness. The agent-court architecture exists; the land application does not.",
+      "url": "https://arxiv.org/html/2603.28488"
+    },
+    {
+      "id": "X4",
+      "what": "Why-now check: Google Open Buildings 2.5D Temporal gives annual building presence and height for 2016-2023 across Africa, South and South-East Asia and Latin America under CC-BY 4.0. It is a real enabler, but coverage starts in 2016, so it cannot prove occupation before then.",
+      "url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1"
+    },
+    {
+      "id": "X4",
+      "what": "Money signal: SatSure sells satellite and AI checks to Indian lenders (whether land is farmed, what crop, whether it is irrigated), cutting loan approvals from up to 15 days to under 30 minutes. Lenders already pay for satellite verification, but of cultivation, not possession.",
+      "url": "https://frontiertech.niti.gov.in/story/30-minute-farm-loans-60000-lending-opportunities-how-ai-is-transforming-agricultural-credit-sat-sure/"
+    },
+    {
+      "id": "X1",
+      "what": "Google Health Studies federated cohort (npj Digital Medicine 2024, Google with Boston Children's): the study's computation runs on each participant's phone, and only differentially private, securely aggregated answers reach researchers. This is X1's core mechanism, minus the LLM steward and the payments.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11384771"
+    },
+    {
+      "id": "X1",
+      "what": "TriNetX: a federated network of 309M+ patients that sells aggregate cohort counts for trial feasibility by commercial subscription. Sponsors get answers, not records, and aggregate counts generally need no upfront IRB approval.",
+      "url": "https://casrai.org/guides/trinetx-database"
+    },
+    {
+      "id": "X1",
+      "what": "Paying patients for their data already exists: Health Wizz lets patients sell their records to buyers it vets (Fierce Healthcare on firms buying data directly from patients).",
+      "url": "https://fiercehealthcare.com/payer/quest-for-identified-data-why-firms-are-starting-to-bypass-hospitals-and-buy-data-directly"
+    },
+    {
+      "id": "X1",
+      "what": "Open Health Network's PatientSphere lets patients aggregate their health data, set consent lists for who can access it, and get paid.",
+      "url": "https://www.mobihealthnews.com/news/open-health-launches-patientsphere-feature-patients-monetize-health-data"
+    },
+    {
+      "id": "X1",
+      "what": "A Clinical Leader industry column (13 May 2026) on AI agents researching trials on behalf of patients. The patient-side agent as a recruitment channel is already being discussed.",
+      "url": "https://www.clinicalleader.com/doc/when-ai-agents-start-researching-trials-on-behalf-of-patients-what-happens-0001"
+    },
+    {
+      "id": "X1",
+      "what": "Why-now check, confirmed: OpenAI rolled Health in ChatGPT out to US adults 18+ on web and iOS in an update dated 23 Jul 2026, and keeps connected records out of training and ads. The change is real, but the record-holding agent belongs to OpenAI.",
+      "url": "https://www.techtarget.com/patientengagement/news/366646220/OpenAI-expands-ChatGPT-Health-to-all-adult-US-users"
+    },
+    {
+      "id": "X2",
+      "what": "GRAMA (IISc Bengaluru, NABARD-backed, led by Y. Narahari): game theory and AI for crop planning that minimises supply-demand mismatch at district or taluka level (CROP-S), with a Nash-bargaining procurement mechanism for FPOs (PROSPER), piloted at two FPOs. The coordination solution has already been proposed and piloted.",
+      "url": "https://gtl.csa.iisc.ac.in/hari/?p=5396"
+    },
+    {
+      "id": "X2",
+      "what": "Deccan Herald on GRAMA's pilot at two farmer co-operatives. The project lead projects that revenue could be about 10% higher even with 50% compliance.",
+      "url": "https://www.deccanherald.com/india/ai-project-promises-better-agri-yield-concept-tested-in-two-farmer-co-ops-3221667"
+    },
+    {
+      "id": "X2",
+      "what": "Kerala Startup Mission's AgriNext 'Market Intelligence and Forecasting Gaps' challenge: its use-case example is an advisory that tells a farmer to cut tomato area and shift to beans because of anticipated oversupply. That is the 'standard AI' X2 criticises, and nearly X2's stage scenario, published as a public brief.",
+      "url": "https://agrinext.startupmission.in/challenges/cat-F/F1/"
+    },
+    {
+      "id": "X2",
+      "what": "IPES-Food report (Mar 2026, reported by the Guardian): big-tech AI farming tools steer farmers toward a narrow set of commodity crops. The AI-herding concern is already public.",
+      "url": "https://www.grocerygazette.co.uk/2026/03/04/tech-giants-accused-of-reshaping-global-crop-choices"
+    },
+    {
+      "id": "X2",
+      "what": "Congestion-aware personalised recommendations (NYC high-school match, arXiv Oct 2026): personalised advice designed not to cause congestion. The paper notes an equilibrium-aware recommender deployed on a large dating service, and that gains from job-search advice shrink as more people receive it.",
+      "url": "https://arxiv.org/pdf/2610.08275"
+    },
+    {
+      "id": "X2",
+      "what": "Algorithmic monoculture (the Kleinberg-Raghavan line of work, Cornell): a shared, more accurate signal can lower social welfare compared with independent advice. This is the theory underneath X2's insight.",
+      "url": "https://www.cs.cornell.edu/~eva/Algorithmic_Monoculture.pdf"
+    },
+    {
+      "id": "X3",
+      "what": "Gemini-in-Gmail summary hijack (disclosed through 0DIN, mid-2025): hidden text made the summary show a fake password warning with a scam support phone number. X3's stage demo is already a public incident.",
+      "url": "https://www.bleepingcomputer.com/news/security/google-gemini-flaw-hijacks-email-summaries-for-phishing/"
+    },
+    {
+      "id": "X3",
+      "what": "Gmail's schema.org email markup already lets senders declare key facts (for example an invoice's paymentDue date) in machine-readable form, which Gmail then highlights.",
+      "url": "https://developers.google.com/workspace/gmail/markup/reference/invoice"
+    },
+    {
+      "id": "X3",
+      "what": "Signed-Prompt (arXiv 2401.07612, Jan 2024): signing trusted instructions so that LLM-integrated applications resist prompt injection.",
+      "url": "https://arxiv.org/abs/2401.07612"
+    },
+    {
+      "id": "X5",
+      "what": "UMA's optimistic oracle, which Polymarket uses: anyone asserts a claim with a bond, the claim stands unless challenged within a liveness window, and disputes go to a token-holder vote. 'Bonded sentences' already exist on crypto rails.",
+      "url": "https://docs.polymarket.com/developers/resolution/UMA"
+    },
+    {
+      "id": "X5",
+      "what": "Agentic AI Foundation: AP2 mandates record what a user authorised and can serve as dispute evidence, but leave dispute resolution out of scope. The gap X5 targets is real, and the protocol owners are already working on it.",
+      "url": "https://aaif.io/blog/agentic-commerce-needs-a-failure-path"
+    }
+  ]
+}

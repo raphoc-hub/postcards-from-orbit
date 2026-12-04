@@ -1,0 +1,400 @@
+/* POSTCARDS FROM ORBIT: the screens. Parts and tokens come from system.css.
+   Night screens: projector. Sheet screens: gallery, approval desk, the owner's page. */
+
+/* =====================================================================
+   PROJECTOR (night): the picture fills the screen; one column of data.
+   ===================================================================== */
+body.projector { --col: clamp(19em, 27vw, 27em); height: 100vh; overflow: hidden; font-size: clamp(12px, min(1.02vw, 1.7vh), 21px); }
+.projector .stage { position: fixed; inset: 0 var(--col) 0 0; overflow: hidden; background: var(--bg); }
+.stage canvas, .stage .ground, .stage svg.geo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage .ground { overflow: hidden; }
+.stage .ground img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; opacity: 0; will-change: transform, opacity; user-select: none; pointer-events: none; }
+/* Above one roof the photographs are the ground of a map: dark and nearly without colour, so that what is drawn on them carries the picture. At one roof the photo is the evidence, in its own colours. */
+.stage .ground { transition: filter .7s ease; }
+body.mapdark .stage .ground { filter: grayscale(.82) brightness(.56) contrast(1.14); }
+.stage #frame { pointer-events: none; z-index: 3; }
+/* a little darker toward the edges, so the lettering on the picture always reads */
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(rgba(10, 12, 15, .62), rgba(10, 12, 15, 0) 24%, rgba(10, 12, 15, 0) 62%, rgba(10, 12, 15, .7)); }
+
+/* the register's outlines, overprinted on the photographs */
+svg.geo { z-index: 1; }
+svg.geo .b { fill: none; stroke: rgba(242, 244, 243, .7); stroke-width: 1px; stroke-linejoin: miter; fill-rule: evenodd; }
+svg.geo .b.fresh { animation: appear .9s ease-out both; }
+svg.geo .pfresh { animation: appear 1.4s ease-out both; }
+/* Blocks of panels, in metres: their lines grow with the zoom and vanish from far away. */
+svg.geo .pn { fill: #1e40c8; fill-opacity: .9; stroke: #eef0ee; stroke-width: .16px; }
+svg.geo .pj { fill: none; stroke: #eef0ee; stroke-opacity: .55; stroke-width: .13px; }
+svg.geo .b.s-inspected, svg.geo .b.s-estimated { stroke: var(--mark); stroke-width: 1.8px; }
+svg.geo .b.s-proposed { stroke: var(--mark); stroke-width: 2.2px; }
+svg.geo .b.s-skipped, svg.geo .b.s-opted_out { stroke: rgba(242, 244, 243, .85); stroke-width: 1.2px; stroke-dasharray: 5 4; fill: rgba(10, 12, 15, .32); }
+/* A roof the AI put panels on is pink. One whose visit can also be opened is yellow. From far away the
+   roof is filled, so it can be found among the others; close to, the fill leaves and the photo and the
+   blocks of panels are the picture (--tint is set with the camera, see placeGeo). */
+svg.geo .b.plan { stroke: var(--mark); stroke-width: 2.2px; fill: var(--mark); fill-opacity: var(--tint, 0); }
+svg.geo .b.visit { stroke: var(--visit); stroke-width: 2.4px; fill: var(--visit); fill-opacity: var(--tint, 0); }
+svg.geo .b.focus { stroke-width: 3px; }
+svg.geo .b.focus.s-candidate { stroke: var(--mark); animation: scanpulse 1.1s ease-in-out infinite; }
+/* a roof the viewer chose, not the AI: white, and still */
+body.steering svg.geo .b.focus.s-candidate { stroke: var(--fg); animation: none; }
+svg.geo .site { fill: none; stroke: rgba(242, 244, 243, .6); stroke-width: 1px; stroke-dasharray: 2 6; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scanpulse { 50% { stroke-opacity: .3; } }
+
+/* The viewer's hand: the picture can be dragged, zoomed, and its marks clicked. */
+.projector .stage { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.projector .stage.over { cursor: pointer; }
+.projector .stage.dragging { cursor: grabbing; }
+/* the place under the pointer, named beside it */
+.placetag { position: absolute; z-index: 4; max-width: 25em; padding: .5em .8em .46em; border: 1px solid var(--rule); background: var(--bg); pointer-events: none; }
+.placetag b { display: block; font: 600 1.02em/1.15 var(--f-label); letter-spacing: .06em; text-transform: uppercase; }
+.placetag span { display: block; margin-top: .22em; font: 400 .74em/1.4 var(--f-num); color: var(--fg-2); }
+.placetag .go, .placetag .reg { color: var(--fg); }
+
+/* top left: the name, where the camera is, how much is in view */
+.mast { position: fixed; z-index: 5; left: 6.4em; top: 2.5em; right: calc(var(--col) + 2em); display: flex; flex-direction: column; align-items: flex-start; gap: .28em; pointer-events: none; }
+.mast > * { pointer-events: auto; }
+/* Over an aerial photo the words stand on a flat dark plate: a bright roof must never wash them out. */
+.mast, .base { transition: background-color .5s ease-out; }
+body.onphoto .mast { right: auto; max-width: calc(100vw - var(--col) - 12.8em); margin: -.9em 0 0 -1.1em; padding: .9em 1.3em 1.1em 1.1em; background: rgba(10, 12, 15, .8); }
+body.onphoto .mast .note { color: var(--fg); opacity: .82; }
+body.onphoto .base { margin: 0 0 -.6em -.8em; padding: .6em .8em; width: calc(100% + 1.6em); background: rgba(10, 12, 15, .8); }
+body.onphoto .base .note { color: var(--fg); opacity: .82; }
+.mast .wordmark { font-size: 2.1em; margin-bottom: .06em; }
+.mast .note { margin: 0; color: var(--fg-2); }
+.mast #span { margin-top: .3em; }
+.mast .btn { margin-top: .7em; font-size: .92em; }
+/* each level that has somewhere to go is the way there */
+.mast .crumbs [data-level] { cursor: pointer; }
+.mast .crumbs [data-level]:hover { color: var(--mark); }
+/* what the marks on the picture are, and how many */
+.mast .found { display: flex; flex-wrap: wrap; gap: 0 1.4em; }
+.mast .found span { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+.mast .found svg { width: .82em; height: .82em; flex: none; color: var(--fg); }
+.mast .found .ai, .mast .found .ai svg { color: var(--mark); }
+.mast .found .vis, .mast .found .vis svg { color: var(--visit); }
+/* who has the camera */
+.mast .steer { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1em; margin: 0; }
+.mast .steer .btn { margin: .1em 0; min-height: 2.1em; padding: .32em .95em .3em; font-size: .84em; }
+.mast .steer:not(:has(> :not([hidden]))) { display: none; }
+/* The visits there are where the camera is: the first is the one for what is in view. */
+.mast .visits { display: flex; flex-wrap: wrap; gap: .5em .6em; margin: .7em 0 0; }
+.mast .visits[hidden] { display: none; }
+.mast .visits .btn { margin: 0; }
+
+/* bottom left: what the explorer just said, the cards, the scale */
+.south { position: fixed; z-index: 5; left: 6.4em; bottom: 2.6em; right: calc(var(--col) + 6.4em); display: flex; flex-direction: column; align-items: flex-start; gap: .9em; pointer-events: none; }
+.why { margin: 0; max-width: 46em; display: flex; gap: .9em; align-items: baseline; padding: .5em .9em .48em; border: 1px solid var(--rule); background: var(--bg); font-size: 1.02em; line-height: 1.38; }
+.why .label { flex: none; color: var(--fg-2); }
+.why.guard .label { color: var(--mark); }
+.why .txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* room above and to the right for the postmark, which stands proud of its card */
+.cardrow { display: flex; gap: .7em; align-items: flex-end; max-width: 100%; overflow: hidden; padding: .8em .6em 0 0; }
+.cardrow > [hidden] { display: none; }
+/* a card, as the postcard it will be */
+.pc { position: relative; flex: 0 1 9.4em; min-width: 7em; padding: .32em .32em 0; background: #fbfcfb; color: #101418; --fg: #101418; --fg-2: #474f58; --fg-3: #7a828b; --mark: #c2187a; --plan: #1e40c8; animation: rise .5s ease-out both; }
+.pc .plate .pic { aspect-ratio: 3 / 2; }
+.pc .postmark { position: absolute; right: -.5em; top: -.7em; width: 4.1em; height: 4.1em; background: rgba(251, 252, 251, .94); border-radius: 50%; }
+.pc .postmark.waiting { color: #7a828b; }
+.pc .cap { margin: 0; display: flex; justify-content: space-between; gap: .5em; padding: .26em .1em .24em; font-size: .62em; line-height: 1.2; }
+.pc .cap b { font-weight: 600; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.base { display: flex; align-items: flex-end; gap: 1.4em; width: 100%; }
+.base .north { width: 1em; height: 1.7em; flex: none; }
+.base .scalebar { font-size: .68em; flex: none; }
+.base .note { margin: 0; color: var(--fg-2); }
+.base .credit { margin-left: auto; text-align: right; max-width: 34em; font-size: .62em; }
+
+/* the column: ruled sections, no boxes */
+.col { position: fixed; z-index: 6; right: 0; top: 0; bottom: 0; width: var(--col); display: flex; flex-direction: column; gap: 1.05em; padding: 1.5em 1.6em 1.3em; background: var(--bg); border-left: 1px solid var(--rule); overflow: hidden; }
+.col section { flex: none; min-height: 0; }
+.col .runstate { margin: 0; text-align: right; }
+.col .dot { display: inline-block; width: .5em; height: .5em; margin-right: .6em; background: var(--fg-3); vertical-align: .08em; }
+.col .dot.on { background: var(--mark); animation: blink 1.6s steps(2, start) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.col .h { font-size: 1.55em; }
+.col .kv > dt, .col .kv > dd { padding: .25em 0 .23em; }
+.col .kv > dt { font-size: .9em; }
+.col .kv > dd { font-size: 1em; }
+.col .note { margin: .45em 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.verdict .pname { margin: .55em 0 .1em; font: 600 1.12em/1.2 var(--f-label); letter-spacing: .05em; text-transform: uppercase; }
+.verdict .reason { margin: .5em 0 .85em; font: italic 400 .9em/1.4 var(--f-text); color: var(--fg-2); }
+.verdict .figs.stack { display: block; padding: .45em 0 .1em; }
+.verdict .figs.stack > div { border: 0; margin: 0; padding: 0; }
+.verdict .figs.stack b { font-size: 1.5em; line-height: 1.2; }
+.outcome { margin: .8em 0 0; padding: .5em .75em .48em; border: 1px solid var(--rule); font: 400 .82em/1.4 var(--f-text); color: var(--fg-2); }
+.outcome b { display: block; font: 700 1.22em/1.2 var(--f-label); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }
+.outcome.no { border-color: var(--mark); }
+.outcome.no b { color: var(--mark); }
+.outcome.ok { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.outcome.ok b { color: var(--bg); }
+.outcome.wait { border-style: dashed; }
+.col .kv dd.tick { animation: flash .7s ease-out; }
+@keyframes flash { from { color: var(--mark); } }
+.budget { height: 3px; margin-top: .6em; background: var(--rule-soft); }
+.budget i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .6s; }
+.kv.reasons { margin-top: .45em; }
+.kv.reasons > dt, .kv.reasons > dd { color: var(--fg-2); font-size: .8em; padding-top: .24em; padding-bottom: .22em; }
+.logsec { flex: 1 1 0 !important; display: flex; flex-direction: column; overflow: hidden; }
+.logsec .log { flex: 1; overflow: hidden; }
+.logsec .log li { animation: rise .4s ease-out; }
+
+@media (max-width: 900px) {
+  body.projector { --col: 0px; height: auto; overflow: auto; }
+  .projector .stage { position: relative; inset: auto; height: 62vh; }
+  .mast, .south { left: 1.2em; right: 1.2em; }
+  .mast { position: absolute; top: 1.8em; }
+  /* the bottom instruments stand on the picture's own bottom edge, whatever their height */
+  .south { position: absolute; top: auto; bottom: calc(38vh + .9em); gap: .6em; }
+  .projector .bsheet { margin: 1.2em 0 .4em; }
+  .col { position: static; width: auto; border-left: 0; border-top: 1px solid var(--rule); }
+  .logsec { flex: none !important; }
+}
+/* A phone held upright: the picture keeps the camera's line, the legend, the AI's words and the
+   credit; the cards are on their own screen. */
+@media (max-width: 600px) {
+  .projector .stage { height: max(62vh, 40em); }
+  .south { bottom: auto; top: calc(max(62vh, 40em) - .9em); transform: translateY(-100%); }
+  .projector .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: .3em 1em; }
+  .projector .legend small { display: none; }
+  .projector .legend li { white-space: normal; }
+  .projector .cardrow { display: none; }
+  .why { font-size: .94em; }
+  .why .txt { -webkit-line-clamp: 2; }
+  .base { flex-wrap: wrap; gap: .5em 1em; }
+  .base .credit { flex: 1 1 100%; margin: 0; text-align: left; max-width: none; }
+}
+
+/* ---------------------------------------------------------------------
+   The projector on a wide screen: the map is the screen. One thin strip of figures on top; the
+   rest stands on the map as small instruments. Top left: where the camera is. Top right: the
+   place, the roof or the building chosen. Bottom right: the log. Bottom left: what the colours
+   mean, what the AI just said, the cards. No column.
+   --------------------------------------------------------------------- */
+.legend { list-style: none; margin: 0; padding: .6em .9em .55em; display: grid; grid-template-columns: repeat(3, auto); gap: .34em 1.7em; background: rgba(10, 12, 15, .86); font: 600 .7em/1.2 var(--f-label); letter-spacing: .12em; text-transform: uppercase; }
+.legend[hidden] { display: none; }
+.legend li { display: flex; align-items: center; gap: .7em; white-space: nowrap; }
+.legend small { font: 400 .94em/1.2 var(--f-num); letter-spacing: 0; text-transform: none; color: var(--fg-2); }
+.legend i { flex: none; width: 1.7em; height: .86em; }
+.legend .k-open { background: rgba(70, 116, 255, .5); border: 1px solid rgb(70, 116, 255); }
+.legend .k-plan { background: rgba(255, 61, 165, .62); border: 1px solid var(--mark); }
+.legend .k-visit { background: rgba(255, 212, 0, .62); border: 1px solid var(--visit); }
+.legend .k-no { border: 1px solid rgba(242, 244, 243, .62); }
+.legend .k-homes { border: 1px dotted rgba(242, 244, 243, .6); }
+.legend .k-tree { width: .74em; height: .74em; margin: 0 .48em; border: 1.5px solid rgb(74, 222, 128); border-radius: 50%; }
+
+@media (min-width: 901px) {
+  body.projector { --col: 0px; --strip: 4.4em; --edge: 6.4em; --side: 23em; }
+  .projector .stage { inset: var(--strip) 0 0 0; }
+  .projector .stage::after { display: none; }
+  .projector .col { display: contents; }
+
+  /* the strip: the name, the figures, whether the run is live */
+  .projector .ledger { position: fixed; z-index: 7; left: 0; right: 0; top: 0; height: var(--strip); display: flex; align-items: center; padding: 0 13em 0 19.5em; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .projector .ledger .h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+  .projector .ledger .kv { display: grid; grid-auto-flow: column dense; grid-template-rows: auto auto; grid-template-columns: none; grid-auto-columns: max-content; }
+  .projector .ledger .kv > dd { grid-row: 1; padding: 0 1.5em 0 1.05em; border: 0; border-left: 1px solid var(--rule-soft); text-align: left; font: 500 1.62em/1.05 var(--f-num); letter-spacing: -.02em; }
+  .projector .ledger .kv > dt { grid-row: 2; padding: .42em 1.5em 0 1.05em; border: 0; border-left: 1px solid var(--rule-soft); font: 600 .66em/1.2 var(--f-label); letter-spacing: .13em; color: var(--fg-2); white-space: nowrap; }
+  .projector .ledger #cPer, .projector .ledger .budget { display: none; }
+  .projector .mast .wordmark { position: fixed; z-index: 8; left: 1.5em; top: 0; height: var(--strip); margin: 0; font-size: 1.24em; letter-spacing: .1em; }
+  .projector .col .runstate { position: fixed; z-index: 8; right: 1.5em; top: 0; height: var(--strip); display: flex; align-items: center; gap: .45em; margin: 0; font-size: .7em; }
+
+  /* top left: where the camera is */
+  .projector .mast { z-index: 8; left: var(--edge); top: calc(var(--strip) + 1.5em); right: auto; max-width: 46em; }
+  body.onphoto.projector .mast { max-width: 46em; margin: -.7em 0 0 -.95em; padding: .7em 1.2em .85em .95em; background: rgba(10, 12, 15, .86); }
+
+  /* top right: what was chosen (the place, the AI's roof, or a building of the register) */
+  .projector .col .verdict { position: fixed; z-index: 6; top: calc(var(--strip) + 1.5em); right: var(--edge); width: var(--side); max-height: calc(100vh - var(--strip) - 23em); overflow: hidden; padding: .85em 1.1em .9em; border: 1px solid var(--rule); background: var(--bg); }
+  .projector .col .verdict[hidden], body.hassheet.projector .col .verdict { display: none; }
+  .projector .col .verdict .h { font-size: 1.06em; letter-spacing: .1em; }
+  .projector .bsheet { position: fixed; z-index: 6; top: calc(var(--strip) + 1.5em); right: var(--edge); width: var(--side); max-height: calc(100vh - var(--strip) - 3.9em); margin: 0; overflow: auto; }
+  /* the sheet takes the height it needs; the log has what is left under it (fitRight in screen.js), or steps aside */
+  body.nolog.projector .logsec { display: none; }
+
+  /* bottom right: the log, and why roofs were refused */
+  .projector .logsec { position: fixed; z-index: 6; right: var(--edge); bottom: 2.4em; width: var(--side); height: 17.2em; flex: none !important; padding: .7em 1em .3em; background: rgba(10, 12, 15, .86); border: 1px solid var(--rule-soft); }
+  .projector .logsec .h { font-size: .92em; letter-spacing: .14em; border-bottom-color: var(--rule-soft); }
+  .projector .logsec .kv.reasons { margin: 0; flex: none; }
+  .projector .logsec .kv.reasons > dt, .projector .logsec .kv.reasons > dd { font-size: .7em; padding: .2em 0 .16em; }
+  .projector .logsec .log li { font-size: .7em; padding: .3em 0 .26em; }
+
+  /* bottom left: the legend, the AI's words, the cards, the scale */
+  .projector .south { left: var(--edge); bottom: 2.4em; right: calc(var(--edge) + var(--side) + 2em); gap: .7em; }
+  body.onphoto.projector .base { background: rgba(10, 12, 15, .86); }
+}
+
+/* =====================================================================
+   SHEET screens: ink on cold paper. Shared top bar, then each screen.
+   ===================================================================== */
+body.sheet { min-height: 100vh; }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1.4em; padding: 1.1em 0 .75em; border-bottom: 1px solid var(--rule); }
+.bar .wordmark { align-self: center; }
+.bar .pagename { font: 500 1.7em/1 var(--f-label); letter-spacing: .03em; text-transform: uppercase; }
+.bar .runstate, .bar .push { margin-left: auto; }
+.statusline { margin: .7em 0 0; }
+.statusline .dot { display: inline-block; width: .5em; height: .5em; margin-right: .6em; background: var(--fg-3); vertical-align: .06em; }
+.statusline .dot.on { background: var(--mark); }
+.bar .runstate .dot { display: inline-block; width: .5em; height: .5em; margin-right: .6em; background: var(--fg-3); vertical-align: .06em; }
+.bar .runstate .dot.on { background: var(--mark); }
+.bar .links { display: flex; gap: 1.2em; font: 600 .95em/1 var(--f-label); letter-spacing: .09em; text-transform: uppercase; }
+.bar .links a { text-decoration: none; border-bottom: 1px solid var(--rule-soft); padding-bottom: .12em; }
+.bar .links a:hover { border-color: var(--mark); }
+.bar .btn { align-self: center; }
+.lead { margin: 0; font: 500 1.06em/1.4 var(--f-text); }
+.flag { margin: .3em 0 0; font: 600 .86em/1.35 var(--f-label); letter-spacing: .07em; text-transform: uppercase; color: var(--mark); }
+.sheet .note { margin: .28em 0 0; }
+.sheet .note a { color: var(--fg); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7em 1em; margin-top: 1em; }
+.sheet input[type="text"], .sheet input[type="password"] { width: 100%; min-height: 2.5em; padding: .45em .7em; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; font: 400 .9em/1.3 var(--f-num); }
+.sheet input::placeholder { color: var(--fg-3); }
+.toast { position: fixed; left: 50%; bottom: 1.6em; transform: translate(-50%, 1em); padding: .6em 1.1em; background: var(--fg); color: var(--bg); font: 600 .95em/1.2 var(--f-label); letter-spacing: .08em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- a postcard, front and back side by side ---------- */
+.postcard, .slip { display: grid; grid-template-columns: 1.18fr 1fr; background: var(--card); border: 1px solid var(--rule); padding: .55em; gap: .7em; position: relative; box-shadow: 0 1px 0 var(--rule-soft), 0 10px 24px -18px rgba(16, 20, 24, .55); }
+.postcard .face .plate .pic, .slip .face .plate .pic { aspect-ratio: 5 / 4; }
+.postcard .back { position: relative; display: flex; flex-direction: column; min-width: 0; padding: .1em .15em .2em 0; }
+.franking { position: relative; height: 4.7em; color: var(--fg); }
+.franking .stamp { position: absolute; right: 0; top: 0; font-size: .95em; }
+.franking .waves { position: absolute; right: .25em; top: 1.35em; width: 4.9em; height: 2em; color: var(--fg); opacity: .78; }
+.franking .postmark { position: absolute; right: 2.5em; top: .05em; width: 4.5em; height: 4.5em; }
+.addr { margin: auto 0 0; font-size: .64em; line-height: 2.05; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(transparent calc(100% - 1px), var(--rule-soft) 0) 0 0 / 100% 2.05em; overflow-wrap: anywhere; }
+.slip { grid-template-columns: 1fr 1.25fr; border-style: dashed; box-shadow: none; }
+.slip .back { position: relative; padding: .2em .3em .3em 0; min-width: 0; }
+.slip .label { margin: 0; color: var(--fg-2); }
+.slip .reason { margin: .15em 0 .35em; font: 700 1.4em/1.06 var(--f-label); letter-spacing: .02em; text-transform: uppercase; padding-right: 3.2em; }
+.slip .note { padding-right: .4em; }
+.slip .postmark { position: absolute; right: -.1em; top: -.2em; width: 3.7em; height: 3.7em; }
+.slip .nolook { aspect-ratio: 5 / 4; display: grid; place-items: center; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--rule-soft) 7px 8px); font: 600 .8em/1 var(--f-label); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
+
+/* ---------- GALLERY ---------- */
+body.gallery { padding: 0 clamp(16px, 3.4vw, 56px) 4em; }
+.standfirst { margin: 1.1em 0 0; max-width: 60ch; font: 400 1.06em/1.5 var(--f-text); color: var(--fg-2); }
+.tabs { display: flex; flex-wrap: wrap; gap: .2em 1.7em; margin: 1.3em 0 0; border-bottom: 1px solid var(--rule-soft); }
+.tabs button { display: inline-flex; align-items: baseline; gap: .5em; padding: .4em 0 .5em; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; font: 600 1.1em/1 var(--f-label); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.tabs button b { font-weight: 400; font-size: .78em; color: var(--fg-3); }
+.tabs button[aria-pressed="true"] { color: var(--fg); border-color: var(--mark); }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25em), 1fr)); gap: 2.6em 2.2em; margin-top: 2em; }
+.gcard { display: flex; flex-direction: column; gap: .55em; min-width: 0; }
+.gcard .postcard, .gcard .slip { margin-bottom: .45em; }
+.gcard .figs b { font-size: 1.28em; }
+.gcard .figs { padding: .2em 0 .1em; }
+
+/* ---------- APPROVAL DESK ---------- */
+body.desk { padding: 0 clamp(16px, 3.4vw, 56px) 4em; }
+.tally { border-bottom: 1px solid var(--rule); padding: 1.1em 0 1em; }
+.tally > div { text-align: center; padding: 0 1em; margin: 0; flex: 1 1 8em; }
+.tally b { font-size: 2.5em; font-weight: 400; }
+.tally span { font-size: .92em; }
+.tally i { font-style: normal; font-family: var(--f-num); font-size: .9em; }
+.deskgrid { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 0 2.6em; margin-top: 1.9em; }
+.deskgrid .main { display: flex; flex-direction: column; gap: 2.4em; min-width: 0; }
+.deskgrid .side { display: flex; flex-direction: column; gap: 2.2em; min-width: 0; padding-left: 2.6em; border-left: 1px solid var(--rule); }
+.deskgrid .empty { margin: .8em 0 0; }
+.deskgrid .h + .note { margin-top: .7em; max-width: 62ch; }
+.tokenrow { display: flex; gap: 1em; align-items: flex-end; margin-top: .6em; max-width: 34em; }
+.batch { padding-bottom: 1.4em; }
+.batch + .batch { border-top: 1px solid var(--rule); padding-top: .2em; }
+.batchhead { margin: .9em 0 0; color: var(--fg-2); }
+.row { display: grid; grid-template-columns: minmax(9em, 15em) minmax(0, 1fr) auto; gap: 1.5em; align-items: center; padding: 1.1em 0; border-bottom: 1px solid var(--rule-soft); }
+.row .thumb { padding: .35em; background: var(--card); border: 1px solid var(--rule); }
+.row .lead { font: 600 1.42em/1.15 var(--f-label); letter-spacing: .01em; }
+.row .sum { margin: .5em 0 .45em; padding-bottom: .5em; border-bottom: 1px solid var(--rule-soft); font-size: .88em; }
+.row .postmark { width: 6.2em; height: 6.2em; }
+.batch input { margin-top: 1em; max-width: 40em; }
+.batch .actions .btn { font-size: 1.35em; padding: .55em 1.5em; }
+.entry { padding: .7em 0; border-bottom: 1px solid var(--rule-soft); }
+.kv.small > dt, .kv.small > dd { font-size: .78em; color: var(--fg-2); }
+.desk .budget { margin-top: .7em; }
+.desk .side .log { max-height: 34em; overflow: auto; }
+@media (max-width: 900px) {
+  .deskgrid { grid-template-columns: 1fr; gap: 2.4em; }
+  .deskgrid .side { padding-left: 0; border-left: 0; }
+  .row { grid-template-columns: 7.5em minmax(0, 1fr); }
+  .row .postmark { display: none; }
+}
+
+/* ---------- THE OWNER'S PAGE (a phone first) ---------- */
+body.roofpage { font-size: 16px; }
+.roofpage #page { max-width: 44em; margin: 0 auto; padding: 0 clamp(16px, 4.5vw, 34px) 3.5em; }
+.roofpage .bar { padding-top: .9em; }
+.roofpage .bar .wordmark { font-size: 1.32em; }
+.roofpage h1 { margin: .5em 0 .55em; font: 700 clamp(2.2em, 10vw, 3.3em)/.98 var(--f-label); letter-spacing: -.004em; text-transform: uppercase; text-wrap: balance; }
+.roofpage p { margin: .7em 0 0; max-width: 62ch; }
+.roofpage .plate .frame { padding: 1.35em; }
+.roofpage .to { font: 400 .78em/1.5 var(--f-num); color: var(--fg-2); text-transform: uppercase; letter-spacing: .03em; }
+.roofpage .oncard { padding: .7em 0 .75em; border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); }
+.roofpage .oncard .label { display: block; color: var(--fg-2); margin-bottom: .25em; }
+.roofpage .h { margin-top: 1.9em; font-size: 1.7em; }
+.est .bigrow { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1.3em; padding: .55em 0 .6em; border-bottom: 1px solid var(--rule-soft); }
+.est .big { margin: 0; font-size: clamp(2.7em, 13vw, 3.8em); font-weight: 500; line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.est .big span { font-size: .62em; letter-spacing: -.02em; }
+.est .then { flex: 1 1 14em; margin: 0; padding-left: 1.2em; border-left: 1px solid var(--rule); font-size: 1.06em; line-height: 1.35; }
+.est .figs { padding: .6em 0; border-bottom: 1px solid var(--rule); }
+.est .figs b { font-size: 1.22em; }
+.said { color: var(--fg-2); }
+.kv.assume { margin-top: .9em; grid-template-columns: 1fr auto; }
+.kv.assume > dt small { display: block; margin-top: .3em; font: 400 .86em/1.45 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--fg-2); max-width: 46ch; }
+.kv.assume > dd { max-width: 13em; }
+.roofpage .sum { margin-top: .9em; padding: .2em 0 .7em; border-bottom: 1px solid var(--rule); font-size: .82em; line-height: 1.7; }
+.disclose { margin-top: 1.8em; padding: .2em 0 .2em 1em; border-left: 3px solid var(--fg); }
+.disclose p { margin: .5em 0; }
+.visitbox { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 1.6em; margin: 2em 0 0; padding: 1.2em 1.3em 1.3em; background: var(--fg); color: var(--bg); border-top: .32em solid var(--mark); }
+.visitbox > div { flex: 1 1 16em; }
+.visitbox h2 { margin: 0; font: 700 1.7em/1.02 var(--f-label); letter-spacing: .01em; text-transform: uppercase; }
+.visitbox p { margin: .45em 0 0; }
+.visitbox .note { color: rgba(238, 240, 238, .62); }
+.visitbox .btn { flex: 0 1 auto; background: var(--bg); color: var(--fg); border-color: var(--bg); font-size: 1.18em; padding: .75em 1.3em; text-align: center; max-width: 11.5em; line-height: 1.12; }
+.visitbox .btn:hover { background: var(--mark); border-color: var(--mark); color: #fff; }
+.actions2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8em; margin-top: 1em; }
+.actions2 .btn { font-size: 1.22em; min-height: 2.9em; }
+.choices { display: grid; gap: .5em; margin-top: 1em; }
+.roofpage .done { margin-top: 1em; padding: .7em .9em; border: 1px solid var(--rule); font: 500 .95em/1.4 var(--f-text); }
+.roofpage .done.err { border-color: var(--mark); color: var(--mark); }
+.roofpage .fine { margin-top: 2.4em; padding-top: .8em; border-top: 1px solid var(--rule); font: 400 .68em/1.6 var(--f-num); color: var(--fg-2); max-width: none; }
+.roofpage .demobar { margin: 0 calc(-1 * clamp(16px, 4.5vw, 34px)); }
+
+/* The trail: how the explorer got from the planet to this roof (owner's page). */
+.roofpage .trail { margin: 2.2rem 0 0; }
+.trailrows { list-style: none; margin: .9rem 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.trailrows li { display: grid; grid-template-columns: 5.5ch 1fr; column-gap: 1.2ch; padding: .5rem 0; border-bottom: 1px solid var(--rule-soft); font-size: .88rem; color: var(--fg-2); }
+.trailrows li b { font-weight: 500; color: var(--fg); text-align: right; }
+.trailrows li:last-child, .trailrows li:last-child b { color: var(--mark); }
+
+/* ---------- one building's sheet: a roof the AI is on, or any building the viewer chose ---------- */
+.stage #inv { pointer-events: none; }
+.bsheet { position: relative; margin: 0 0 1.1em; padding: .9em 1.1em 1em; border: 1px solid var(--rule); background: var(--bg); cursor: default; user-select: text; -webkit-user-select: text; }
+.bsheet[hidden] { display: none; }
+.bsheet .label { margin: 0; font: 600 .78em/1 var(--f-label); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); }
+.bsheet h2 { margin: .16em 0 0; font: 500 1.34em/1.15 var(--f-num); letter-spacing: -.01em; }
+.bsheet .where { margin: .2em 0 .7em; font: 500 .9em/1.3 var(--f-label); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.bsheet .h { margin: .8em 0 .1em; font-size: 1.06em; padding-bottom: .22em; }
+.bsheet .h small { font-size: .78em; }
+.bsheet .kv > dt, .bsheet .kv > dd { padding: .22em 0 .2em; }
+.bsheet .kv > dt { font-size: .82em; }
+.bsheet .kv > dd { font-size: .92em; }
+.bsheet .checks { list-style: none; margin: .3em 0 0; padding: 0; }
+.bsheet .checks li { display: flex; align-items: baseline; gap: .6em; padding: .16em 0; font: 500 .86em/1.3 var(--f-label); letter-spacing: .06em; text-transform: uppercase; }
+.bsheet .checks i { flex: none; width: .62em; height: .62em; border: 1px solid var(--fg); transform: translateY(.04em); }
+.bsheet .checks .c-passed i { background: var(--fg); }
+.bsheet .checks .c-failed { color: var(--fg); }
+.bsheet .checks .c-failed i { position: relative; }
+.bsheet .checks .c-failed i::before, .bsheet .checks .c-failed i::after { content: ""; position: absolute; left: -22%; right: -22%; top: 50%; border-top: 1px solid var(--fg); transform: rotate(45deg); }
+.bsheet .checks .c-failed i::after { transform: rotate(-45deg); }
+.bsheet .checks .c-notasked { color: var(--fg-3); }
+.bsheet .checks .c-notasked i { border-color: var(--fg-3); }
+.bsheet .checks small { font-size: .82em; letter-spacing: .08em; color: var(--fg-3); }
+.bsheet .fig { margin: .34em 0 0; font-size: .86em; color: var(--fg-2); }
+.bsheet .fig b { display: block; font: 500 1.9em/1.1 var(--f-num); letter-spacing: -.02em; color: var(--fg); }
+.bsheet .reason { margin: .34em 0 0; font-size: .82em; line-height: 1.42; color: var(--fg-2); }
+.bsheet .reason.ai-card, .bsheet .reason.ai-refused, .bsheet .reason.ai-looking { color: var(--mark); }
+.bsheet .x { position: absolute; top: .7em; right: .9em; padding: 0; border: 0; background: none; color: var(--fg-2); font: 600 .78em/1 var(--f-label); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.bsheet .x:hover { color: var(--fg); }
+.bsheet .where.one { margin-bottom: .2em; text-transform: none; letter-spacing: 0; font: 400 .84em/1.35 var(--f-num); }
+.bsheet .said { margin: .5em 0 0; font: italic 400 .9em/1.4 var(--f-text); color: var(--fg-2); }
+.bsheet .figs3 { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .2em 1em; margin: .4em 0 0; font-size: .78em; color: var(--fg-2); }
+.bsheet .figs3 b { display: block; font: 500 1.7em/1.1 var(--f-num); letter-spacing: -.02em; color: var(--fg); }
+.bsheet .outcome { margin-top: .8em; }
+.bsheet .outcome a { color: inherit; white-space: nowrap; }
+.bsheet .go { display: flex; flex-wrap: wrap; gap: .5em; margin: .6em 0 0; }
+.bsheet .go .btn { font-size: .78em; }
+.bsheet dd.mark { color: var(--mark); }
