@@ -288,7 +288,7 @@ if (STATIC_COPY) {
   $("#live").hidden = true;
   $("#start").hidden = true;
   $("#next").textContent = "Public copy: nothing to set here";
-  liveLink($("#liveNote"), "The live system, with the agent and its box, set up by the team:");
+  liveLink($("#liveNote"), "The live system, where the team runs the agent:");
 } else {
   await refresh();
   setInterval(() => !busy && document.visibilityState === "visible" && refresh(), 5000);

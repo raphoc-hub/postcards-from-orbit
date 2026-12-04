@@ -93,7 +93,7 @@ const head = `<style>@font-face{font-family:Plex;src:${font("ibm-plex-sans-latin
 .one{padding:4mm 0 5mm;border-top:0.4mm solid #101418;page-break-inside:avoid}.one img{width:108mm;display:block;border:0.2mm solid #999;margin:2mm 0 3mm}.one .t{font-size:12pt;line-height:1.45}.cue{margin:0 0 2mm;font-size:10pt}.cue b{font-weight:400;color:#c2187a}</style>`;
 const split = speakers.map((sp) => `${esc(sp.name)}: sheets ${sp.sheets[0].n} to ${sp.sheets[sp.sheets.length - 1].n} (${mmss(sp.sheets.reduce((n, s) => n + s.time, 0))})`).join(" · ");
 const total = sheets.reduce((n, s) => n + s.time, 0);
-await pdf.setContent(`${head}<h1>Postcards from Orbit · speaker's script</h1><p style="margin:0 0 5mm">${total % 60 ? mmss(total) : `${total / 60} minutes`} in all, the film included, ${speakers.length} speakers. ${split}. Names in brackets are to be filled in. Times are a plan, not a rule.</p>
+await pdf.setContent(`${head}<h1>Postcards from Orbit · speaker's script</h1><p style="margin:0 0 5mm">${total % 60 ? mmss(total) : `${total / 60} minutes`} in all, the film included, ${speakers.length} speakers. ${split}. Times are a plan, not a rule.</p>
 ${sheets.map((s) => `<div class="s"><img src="${img(s.file)}"><div><div class="w">${s.n} · ${esc(s.who)}</div><div class="t">${esc(s.text)}</div></div></div>`).join("")}`);
 await pdf.waitForTimeout(500);
 await pdf.pdf({ path: path.join(OUT, "postcards-from-orbit-script.pdf"), format: "A4", printBackground: true });

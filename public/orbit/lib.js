@@ -16,7 +16,7 @@ export const FORCE_DEMO = STATIC_COPY || (qs.has("demo") && qs.get("demo") !== "
 // the public copy says it has no agent behind it, it points there.
 export const LIVE_HOST = "https://postcards-from-orbit-production.up.railway.app";
 export const LIVE_NAME = LIVE_HOST.replace(/^https:\/\//, "");
-export function liveLink(el, lead = " Live, with the agent:") {
+export function liveLink(el, lead = " The live system:") {
   if (!STATIC_COPY || !el || el.querySelector("a.livelink")) return el;
   const a = document.createElement("a");
   a.className = "livelink";
