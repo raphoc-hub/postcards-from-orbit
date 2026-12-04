@@ -11,6 +11,7 @@ export const OFILES = {
   // The console's own files (it never writes the register):
   decisions: path.join(DATA_DIR, "orbit-decisions.jsonl"),
   visits: path.join(DATA_DIR, "orbit-visits.jsonl"),
+  asks: path.join(DATA_DIR, "orbit-asks.jsonl"), // what a person typed in the box, and code's verdict
   feedback: path.join(DATA_DIR, "orbit-feedback.jsonl"),
   // Visits built for exported cards, one folder per roof; written only by src/orbit/visit-build.js:
   sites: path.join(DATA_DIR, "orbit-sites"),

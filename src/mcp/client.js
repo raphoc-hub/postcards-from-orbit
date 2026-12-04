@@ -25,9 +25,10 @@ export const RIVAL_VISIBLE = new Set(["campaign_state", "propose_targets", "save
 export const connectRival = () => connectLedger({ file: "rival-server.js", visible: RIVAL_VISIBLE });
 
 // Tools Orbit's explorer may see. save_inspection, save_card_text, set_stage, build_export,
-// record_cost, log_event, sync_decisions and create_campaign stay internal: a model cannot
-// write a verdict, card text, an approval, an export or its own spend.
-export const ORBIT_VISIBLE = new Set(["campaign_state", "rank_places", "scan_area", "inspect_roof", "estimate", "propose_card", "request_approval", "check_approval"]);
+// record_cost, log_event, sync_decisions, create_campaign, take_asks and save_answer stay internal:
+// a model cannot write a verdict, card text, an approval, an export, its own spend or its own answer.
+// find_place, go_look and look_up serve the box where a person asks the agent (agents.js, answerAsk).
+export const ORBIT_VISIBLE = new Set(["campaign_state", "rank_places", "scan_area", "inspect_roof", "estimate", "propose_card", "request_approval", "check_approval", "find_place", "go_look", "look_up"]);
 
 const SLOW_TOOLS = new Set(["rank_places"]);
 

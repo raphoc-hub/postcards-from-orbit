@@ -143,8 +143,9 @@ test("nothing is exportable before a human approves; opt-outs and unprintable ad
 });
 
 test("a model cannot see the tools that write verdicts, text, approvals, exports or spend", () => {
-  for (const t of ["save_inspection", "save_card_text", "set_stage", "build_export", "record_cost", "log_event", "sync_decisions", "create_campaign"]) assert.ok(!ORBIT_VISIBLE.has(t), t);
-  assert.deepEqual([...ORBIT_VISIBLE].sort(), ["campaign_state", "check_approval", "estimate", "inspect_roof", "propose_card", "rank_places", "request_approval", "scan_area"]);
+  for (const t of ["save_inspection", "save_card_text", "set_stage", "build_export", "record_cost", "log_event", "sync_decisions", "create_campaign", "take_asks", "save_answer"]) assert.ok(!ORBIT_VISIBLE.has(t), t);
+  // find_place, go_look and look_up serve the box where a person asks the agent (test/orbit-ask.test.js).
+  assert.deepEqual([...ORBIT_VISIBLE].sort(), ["campaign_state", "check_approval", "estimate", "find_place", "go_look", "inspect_roof", "look_up", "propose_card", "rank_places", "request_approval", "scan_area"]);
   assert.ok(fs.existsSync(tileFile));
 });
 

@@ -398,3 +398,100 @@ body.roofpage { font-size: 16px; }
 .bsheet .go { display: flex; flex-wrap: wrap; gap: .5em; margin: .6em 0 0; }
 .bsheet .go .btn { font-size: .78em; }
 .bsheet dd.mark { color: var(--mark); }
+
+/* =====================================================================
+   The bar of screens: the same links on every screen (Map, Cards, Desk, Visits, How it works).
+   On the projector it is a thin row above the strip of figures, with the box and the replay.
+   ===================================================================== */
+.topnav { display: flex; align-items: center; gap: 1.6em; font: 600 .95em/1 var(--f-label); letter-spacing: .09em; text-transform: uppercase; }
+.topnav a, .topnav .navbtn { padding: .32em 0 .2em; border: 0; border-bottom: 1px solid var(--rule-soft); background: none; color: var(--fg); font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.topnav a:hover, .topnav .navbtn:hover { color: var(--fg); border-bottom-color: var(--mark); }
+.topnav [aria-current="page"], .topnav .navbtn[aria-expanded="true"] { border-bottom: 2px solid var(--mark); padding-bottom: .12em; }
+.topnav .navbtn[hidden] { display: none; }
+.projector .topnav { font-size: .8em; letter-spacing: .12em; }
+.projector .topnav a, .projector .topnav .navbtn { color: var(--fg-2); border-bottom-color: transparent; }
+.projector .topnav a:hover, .projector .topnav .navbtn:hover, .projector .topnav [aria-current="page"], .projector .topnav .navbtn[aria-expanded="true"] { color: var(--fg); }
+.projector .topnav .navbtn.first { margin-left: auto; }
+.projector .topnav .navbtn.ask { color: var(--fg); border-bottom-color: var(--mark); }
+.projector .topnav .sep { width: 1px; height: 1.1em; background: var(--rule-soft); }
+
+/* =====================================================================
+   The box where a person asks the agent (ask-box.js): on the projector and the desk.
+   ===================================================================== */
+.askbox .askform { display: flex; flex-direction: column; gap: .55em; }
+.askbox .askrow { display: flex; gap: .6em; align-items: stretch; }
+.askbox input { flex: 1; min-width: 0; min-height: 2.5em; padding: .45em .7em; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--fg); font: 400 .95em/1.3 var(--f-num); }
+.askbox input::placeholder { color: var(--fg-3); }
+.askbox input:focus { outline: none; border-bottom: 2px solid var(--mark); }
+.askbox .askhint { margin: 0; }
+/* Every box sits under its own heading: its label stays for screen readers only. */
+.askbox .askform > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.askbox .asktry { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em 1em; margin: .1em 0 0; }
+.askbox .asktry .label { color: var(--fg-3); font-size: .72em; }
+.askbox .linkbtn { padding: 0; border: 0; border-bottom: 1px solid var(--rule-soft); background: none; color: var(--fg); font: 400 .78em/1.5 var(--f-num); cursor: pointer; text-align: left; }
+.askbox .linkbtn:hover { border-bottom-color: var(--mark); }
+.askbox .askstate { margin: .7em 0 0; color: var(--mark); }
+.askbox .asklist { list-style: none; margin: .9em 0 0; padding: 0; }
+.askbox .ask { padding: .75em 0 .7em; border-top: 1px solid var(--rule-soft); }
+.askbox .ask .q { margin: 0; font: 600 1em/1.3 var(--f-label); letter-spacing: .02em; }
+.askbox .ask .q::before { content: "Q  "; color: var(--fg-3); font-family: var(--f-num); font-weight: 400; font-size: .8em; }
+.askbox .ask .a { margin: .35em 0 0; font: 400 .86em/1.5 var(--f-num); }
+.askbox .ask.guard .a { border-left: 2px solid var(--mark); padding-left: .7em; }
+.askbox .ask .trail { margin: .4em 0 0; padding: 0 0 0 1em; list-style: square; font: 400 .74em/1.45 var(--f-num); color: var(--fg-2); }
+.askbox .ask .meta { margin: .4em 0 0; font: 600 .68em/1.2 var(--f-label); letter-spacing: .11em; text-transform: uppercase; color: var(--fg-3); }
+.askbox .ask.guard .meta { color: var(--mark); }
+.askbox .ask .meta .dot { display: inline-block; width: .5em; height: .5em; margin-right: .55em; background: var(--mark); vertical-align: .05em; animation: blink 1.6s steps(2, start) infinite; }
+
+/* On the projector the box is a panel under the bars, top right, in place of the sheet and the log. */
+.askpanel { position: fixed; z-index: 9; background: var(--bg); border: 1px solid var(--rule); padding: 1em 1.2em 1.1em; overflow: auto; }
+.askpanel[hidden] { display: none; }
+.askpanel .askhead { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; margin: 0 0 .7em; }
+.askpanel .askhead .h { font-size: 1.15em; letter-spacing: .1em; border: 0; padding: 0; }
+.askpanel .close { padding: 0; border: 0; background: none; color: var(--fg-2); font: 600 .78em/1 var(--f-label); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.askpanel .close:hover { color: var(--fg); }
+body.asking.projector .bsheet, body.asking.projector .col .verdict, body.asking.projector .logsec { visibility: hidden; }
+
+@media (min-width: 901px) {
+  body.projector { --nav: 2.9em; --top: calc(var(--nav) + var(--strip)); }
+  .projector .topnav { position: fixed; z-index: 8; top: 0; left: 0; right: 0; height: var(--nav); padding: 0 16em 0 21.5em; background: var(--bg); border-bottom: 1px solid var(--rule-soft); }
+  .projector .mast .wordmark { height: var(--nav); z-index: 10; }
+  .projector .col .runstate { height: var(--nav); z-index: 10; }
+  .projector .ledger { top: var(--nav); padding: 0 1.5em 0 calc(var(--edge) - 1.05em); }
+  .projector .stage { inset: var(--top) 0 0 0; }
+  .projector .mast { top: calc(var(--top) + 1.5em); }
+  .projector .col .verdict { top: calc(var(--top) + 1.5em); max-height: calc(100vh - var(--top) - 23em); }
+  .projector .bsheet { top: calc(var(--top) + 1.5em); max-height: calc(100vh - var(--top) - 3.9em); }
+  .askpanel { top: calc(var(--top) + 1.5em); right: var(--edge); width: 30em; max-height: calc(100vh - var(--top) - 4em); }
+}
+@media (max-width: 900px) {
+  .projector .topnav { position: sticky; top: 0; z-index: 9; height: 3em; padding: 0 1.2em; overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--rule-soft); }
+  .projector .topnav .navbtn.first { margin-left: 0; }
+  .mast { top: 4.8em; }
+  .askpanel { top: 3em; bottom: 0; left: 0; right: 0; max-height: none; border: 0; border-top: 1px solid var(--rule); }
+}
+
+/* =====================================================================
+   How it works: one page of plain facts.
+   ===================================================================== */
+body.about { padding: 0 clamp(16px, 3.4vw, 56px) 4em; }
+.aboutgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4em 3em; margin-top: 1.9em; max-width: 78em; }
+.aboutgrid section { min-width: 0; }
+.aboutgrid .lead, .aboutgrid .wide { grid-column: 1 / -1; }
+.aboutgrid .lead .standfirst { margin: 0; max-width: 40ch; font: 600 1.9em/1.15 var(--f-label); letter-spacing: .01em; }
+.aboutgrid .lead .note { margin-top: .9em; max-width: 80ch; }
+.aboutgrid .h { margin-bottom: .8em; }
+.aboutgrid p { max-width: 62ch; line-height: 1.5; }
+.aboutgrid .kv { grid-template-columns: minmax(8em, max-content) 1fr; }
+.aboutgrid .kv dd { text-align: left; font-weight: 400; }
+.aboutgrid .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.4em 1.6em; }
+.aboutgrid .steps li { counter-increment: step; display: flex; flex-direction: column; gap: .35em; padding-top: .6em; border-top: 1px solid var(--rule); }
+.aboutgrid .steps li::before { content: counter(step, decimal-leading-zero); font: 400 .78em/1 var(--f-num); color: var(--mark); }
+.aboutgrid .steps b { font: 700 1.15em/1.1 var(--f-label); letter-spacing: .04em; text-transform: uppercase; }
+.aboutgrid .steps span { font: 400 .84em/1.45 var(--f-num); color: var(--fg-2); }
+.aboutgrid .plain { margin: 0; padding: 0 0 0 1.1em; list-style: square; }
+.aboutgrid .plain li { margin: 0 0 .45em; line-height: 1.45; }
+.aboutgrid .plain.small li { font: 400 .84em/1.45 var(--f-num); color: var(--fg-2); }
+@media (max-width: 900px) {
+  .aboutgrid { grid-template-columns: 1fr; }
+  .aboutgrid .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

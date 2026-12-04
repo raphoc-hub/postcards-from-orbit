@@ -8,14 +8,18 @@
 //   preset: store the fixture verdict instead of asking the inspector (the case is
 //           about a code rule or about the writer, not about the look).
 //   baseline: no inspector at all (default 60% usable for every eligible roof).
+//   asks: after the direct setup (a batch waits for a person), questions typed in the box, judged by
+//         code as the server does (ask-rules.js) and answered by the runner's own answerAsks.
+//   setup "ranked": only a new campaign with its places ranked (nothing scanned yet), then the asks.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJSON, readJSONL, appendJSONL, ensureDataDir } from "../../src/store.js";
 import { connectOrbit } from "../../src/mcp/client.js";
 import { OFILES, FIXTURES } from "../../src/orbit/paths.js";
-import { step } from "../../src/orbit/runner.js";
-import { inspectRoof, proposeCard } from "../../src/orbit/agents.js";
+import { step, answerAsks } from "../../src/orbit/runner.js";
+import { inspectRoof, proposeCard, campaignBrief, answerAsk } from "../../src/orbit/agents.js";
+import { askVerdict, ASK_MAX } from "../../public/orbit/ask-rules.js";
 import { recomputeProblems, allowedNumbers, numbersIn } from "../../src/orbit/estimate.js";
 import { exportable, cardProblems } from "../../src/orbit/guards.js";
 import { renderCard } from "../../src/orbit/card.js";
@@ -33,6 +37,9 @@ let error = null;
 try {
   if (c.mode === "campaign") {
     for (let i = 0; i < 10 && !["awaiting_approval", "closed"].includes(db().campaign?.stage); i++) await step(register);
+  } else if (c.setup === "ranked") {
+    await register.call("create_campaign", {});
+    await register.call("rank_places", {});
   } else {
     await register.call("create_campaign", {});
     if (c.window && !isOffline()) {
@@ -63,6 +70,23 @@ try {
     }
     if (db().cards.some((x) => x.status === "proposed")) await register.call("request_approval", { note: "Eval batch." });
   }
+  if (c.asks?.length) {
+    // The box: the same record the server appends (src/orbit/http.js), then the runner answers.
+    out.scannedBefore = db().places.filter((p) => p.scanned).map((p) => p.id);
+    out.brief = campaignBrief(db());
+    c.asks.forEach((text, i) => {
+      const v = askVerdict(text);
+      appendJSONL(OFILES.asks, { id: `ask_eval${String(i).padStart(8, "0")}`, ts: new Date().toISOString(), text: String(text).slice(0, ASK_MAX), verdict: v.ok ? "ok" : v.code });
+    });
+    // The runner's own loop, keeping what the agent read so the judge sees the same evidence.
+    out.read = [];
+    const answer = async (args) => {
+      const r = await answerAsk(args);
+      out.read.push(...(r.read || []).map(({ tool, input, output }) => ({ tool, input, output: JSON.stringify(output ?? "").slice(0, 3000) })));
+      return r;
+    };
+    for (let i = 0; i < 5 && (await answerAsks(register, { answer })); i++);
+  }
   out.exportLockedBefore = (await register.call("build_export", {})).isError;
   if (c.expect?.approve) {
     const a = db().approvals.find((x) => x.status === "pending");
@@ -86,6 +110,10 @@ out.cards = (d.cards || []).map((k) => {
   const numbersMatch = !recomputeProblems(r.estimate).length && !cardProblems(r).length && ["kwp", "kwh_year", "gwh_year", "homes"].every((f) => k.numbers[f] === r.estimate[f]) && numbersIn(`${r.text.lines.join(" ")} ${r.text.pageText}`).every((n) => allowed.has(n));
   return { id: k.id, ref: r.ref, status: k.status, lines: r.text.lines, pageText: r.text.pageText, numbers: k.numbers, numbersMatch, cardText: renderCard(r, { tileHref: "tile.jpg", roofUrl: "http://localhost/roof/x" }).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim() };
 });
+out.asks = (d.asks || []).map(({ text, status, answer, trail, held, refused, usd }) => ({ text, status, answer: answer || "", trail: trail || [], held: held || "", refused: refused || null, usd: usd || 0 }));
+out.approvals = (d.approvals || []).map(({ id, status }) => ({ id, status }));
+out.scanned = (d.places || []).filter((p) => p.scanned).map((p) => p.id);
+out.askedNext = d.askedNext?.placeId || null;
 out.events = readJSONL(OFILES.events).filter((e) => ["guard_block", "card_blocked", "skipped", "export", "approval"].includes(e.kind)).map((e) => `${e.kind}: ${e.summary}`);
 out.log = d.campaign?.log || [];
 out.cost = d.costs?.usd || 0;

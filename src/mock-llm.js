@@ -32,7 +32,36 @@ function mockInspection(prompt) {
   if (!seen) return { roof_type: "unknown", existing_panels: "none", obstructions: [], usable_fraction: 0, confidence: 0, reason: NOT_LOOKED };
   return { roof_type: "flat", existing_panels: "none", obstructions: [], usable_fraction: 0.5, confidence: 0.8, reason: "", ...(orbitVerdicts.default || {}), ...(ref && typeof orbitVerdicts[ref] === "object" ? orbitVerdicts[ref] : {}) };
 }
+// The stand-in for the agent behind the box (agents.js, answerAsk): it looks a named place up, goes
+// there when asked to look, and otherwise reads the campaign. Its answer carries no figure, and says
+// that no model wrote it.
+function lastToolResult(params) {
+  const blocks = [...params.messages].reverse().find((m) => m.role === "user" && Array.isArray(m.content))?.content || [];
+  const r = blocks.find((b) => b.type === "tool_result");
+  try {
+    return r ? JSON.parse(typeof r.content === "string" ? r.content : r.content?.[0]?.text || "") : null;
+  } catch {
+    return null;
+  }
+}
+function mockAsk(steps, params) {
+  const said = (firstUserText(params).match(/<untrusted_content[^>]*>\n([\s\S]*?)\n<\/untrusted_content>/) || [])[1] || "";
+  const place = said.match(/\b(?:around|near|at|to|in|on)\s+((?:\p{Lu}[\p{L}'’-]*)(?:\s+(?:de|del|d'|la|el|les|i|\p{Lu}[\p{L}'’-]*))*)/u)?.[1]?.replace(/\s+(de|del|la|el|les|i)$/u, "");
+  const wantsLook = /\b(look|go|scan|visit|head|check|send|try)\b/i.test(said);
+  if (steps === 0) return place ? { toolUses: [{ name: "find_place", input: { query: place } }] } : { toolUses: [{ name: "campaign_state", input: {} }] };
+  const last = lastToolResult(params) || {};
+  if (steps === 1 && wantsLook && last.found) {
+    const go = (last.nearby || []).find((p) => p.scannable && !p.scanned) || (last.nearby || []).find((p) => p.scannable);
+    if (go) return { toolUses: [{ name: "go_look", input: { placeId: go.placeId, why: `A person asked to look around ${last.found.name}; this is the nearest area I can read.` } }] };
+  }
+  if (last.place) return { text: `Rehearsal without a model: I read the register in ${last.place}, as you asked.` };
+  if (last.outside) return { text: "Rehearsal without a model: that place is outside the regions whose roofs I can read." };
+  if (last.found) return { text: `Rehearsal without a model: I found ${last.found.name} in OpenStreetMap.` };
+  if (last.error) return { text: "Rehearsal without a model: I could not do that, and the reason is listed below." };
+  return { text: "Rehearsal without a model: I read the campaign's own record; the screens show where it stands." };
+}
 function mockExplorer(steps, custom, params) {
+  if (custom.includes("find_place")) return mockAsk(steps, params);
   const task = firstUserText(params);
   const ids = [...new Set([...task.matchAll(/\brf_[0-9a-f]{8}\b/g)].map((m) => m[0]))];
   if (custom.includes("scan_area")) {

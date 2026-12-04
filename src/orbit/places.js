@@ -204,3 +204,37 @@ export const yieldScore = (kwhPerKwp) => Math.max(0, Math.min(100, Math.round(((
 export const sizeScore = (areaHa) => Math.max(0, Math.min(100, Math.round((Math.log10(Math.max(areaHa, 1) / 20) / Math.log10(50)) * 100)));
 // An estate's score: half sun, half size.
 export const estateScore = (kwhPerKwp, areaHa) => Math.round((yieldScore(kwhPerKwp) + sizeScore(areaHa)) / 2);
+
+// ---------- a place a person named (the box on the desk) ----------
+// Great-circle distance in km.
+export function kmBetween(a, b) {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+export const NEAR_KM = 15;
+// The ranked industrial areas around a point, nearest first. They come from the ranking (OpenStreetMap):
+// a person's words choose among them, never add one.
+export function placesNear(places, point, { km = NEAR_KM, max = 6 } = {}) {
+  return (places || [])
+    .filter((p) => p.kind === "estate" && Number.isFinite(p.lat) && Number.isFinite(p.lon) && !p.evalWindow)
+    .map((p) => ({ p, km: kmBetween(point, p) }))
+    .filter((x) => x.km <= km)
+    .sort((a, b) => a.km - b.km || b.p.score - a.p.score)
+    .slice(0, max);
+}
+// Which of the geocoder's answers lies in a region whose roofs this run reads, and what to say of the
+// first answer when none does. Decided by the ISO code of the answer's region, never by a guess.
+export function readableAnswer(results, regions = activeRegions()) {
+  const isos = new Set(regions.map((r) => r.iso));
+  const inside = (results || []).find((r) => isos.has(r.iso)) || null;
+  if (inside || !results?.length) return { inside, outside: null };
+  const top = results[0];
+  const known = REGIONS.find((r) => r.iso === top.iso);
+  const here = regions.map((r) => r.name).join(", ");
+  const reason = known
+    ? `${top.name} is in ${known.name}. This run reads ${here} only (ORBIT_REGIONS): the inspector was tested on Catalan photos.`
+    : `${top.name}${top.country ? ` (${top.country})` : ""} is outside the regions whose roofs the agent can read: it needs an open building register and open roof-level photos, and it has them for ${here}.`;
+  return { inside: null, outside: { name: top.name, country: top.country, iso: top.iso, reason } };
+}

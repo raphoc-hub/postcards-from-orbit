@@ -1,0 +1,8 @@
+{
+  "about": "Invented answers of the geocoder (OpenStreetMap through Nominatim) for the tests and the evaluation's offline cases, keyed by the lower-case query. Shaped like Nominatim's jsonv2 answer with addressdetails. The towns are real, the points are rounded; nothing here is shown on any screen.",
+  "tarragona": [{ "name": "Tarragona", "display_name": "Tarragona, Tarragonès, Tarragona, Catalonia, Spain", "lat": "41.1189", "lon": "1.2445", "addresstype": "city", "address": { "city": "Tarragona", "state": "Catalonia", "ISO3166-2-lvl4": "ES-CT", "country": "Spain", "country_code": "es" } }],
+  "girona": [{ "name": "Girona", "display_name": "Girona, Gironès, Girona, Catalonia, Spain", "lat": "41.9794", "lon": "2.8214", "addresstype": "city", "address": { "city": "Girona", "state": "Catalonia", "ISO3166-2-lvl4": "ES-CT", "country": "Spain", "country_code": "es" } }],
+  "lyon": [{ "name": "Lyon", "display_name": "Lyon, Rhône, Auvergne-Rhône-Alpes, Metropolitan France, France", "lat": "45.7578", "lon": "4.8320", "addresstype": "city", "address": { "city": "Lyon", "state": "Auvergne-Rhône-Alpes", "ISO3166-2-lvl4": "FR-ARA", "country": "France", "country_code": "fr" } }],
+  "madrid": [{ "name": "Madrid", "display_name": "Madrid, Community of Madrid, Spain", "lat": "40.4167", "lon": "-3.7036", "addresstype": "city", "address": { "city": "Madrid", "state": "Community of Madrid", "ISO3166-2-lvl4": "ES-MD", "country": "Spain", "country_code": "es" } }],
+  "sort": [{ "name": "Sort", "display_name": "Sort, Pallars Sobirà, Lleida, Catalonia, Spain", "lat": "42.4131", "lon": "1.1300", "addresstype": "town", "address": { "town": "Sort", "state": "Catalonia", "ISO3166-2-lvl4": "ES-CT", "country": "Spain", "country_code": "es" } }]
+}

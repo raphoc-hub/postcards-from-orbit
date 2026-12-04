@@ -6,6 +6,7 @@ import { $, esc } from "../common.js";
 import { getState, liveState, openStream, runDemo, feedItem, treeNote, roofFigure, wireImages, wmsUrl, fitBbox, ringsBbox, photoOk, inBbox, mPerDegLon, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, creditText, planOf, planPaths, FORCE_DEMO, POLICY, scaleBar, dms, cardPostmark, stamp } from "./lib.js";
 import { createInventory, SHOW_BELOW } from "./inventory-layer.js";
 import { sheetOf, VERDICTS } from "./inventory.js";
+import { mountAskBox } from "./ask-box.js";
 import { panBy, zoomAbout, groundAt, markAt, placeCam, storyCam, viewBox, viewCovered, windowOf, shortName, placeInView, visitKey, groupNear, visitsCam, visitLinks } from "./steer.js";
 
 const RAD = Math.PI / 180;
@@ -974,7 +975,7 @@ function drawFrame(now) {
 function say(e) {
   const el = $("#why");
   el.hidden = false;
-  el.className = `why ${["skip", "error"].includes(e.cls) ? "guard" : ""}`;
+  el.className = `why ${["skip", "error", "askguard"].includes(e.cls) ? "guard" : ""}`;
   el.innerHTML = `<span class="label">${esc(e.actor || "explorer")}</span><span class="txt">${esc(e.summary)}</span>`;
 }
 
@@ -1090,7 +1091,7 @@ function direct(e) {
   else if (e.cls === "skip" && roof?.inspection) shoot({ t: "roof", roofId: roof.id, e }); // roofs set aside at the scan are only logged
   else if (["request", "approval", "export"].includes(e.cls)) shoot({ t: "pullback", e });
   else if (e.kind === "visit_built" && roof) shoot({ t: "roof", roofId: roof.id, e }); // go and stand over the roof that can now be visited
-  else if (e.cls === "error") say(e);
+  else if (e.cls === "error" || e.cls === "ask" || e.cls === "askguard") say(e); // the box: a question, an answer, a refusal by code
 }
 // Where to look when the page opens in the middle of a run.
 function autoShot() {
@@ -1584,28 +1585,65 @@ async function startLive(first) {
   setTimeout(() => { if (!autoDone && !shots.length && !playing) autoShot(); }, 2500);
   setInterval(refresh, 4000);
 }
-function startDemo() {
+// The sample run opens finished: its log filled, the camera on its latest card, no flight. "Watch
+// the run" plays the story from the planet down once; it then stays finished, and never starts
+// again by itself (a projector that loops the same animation hides what is there to look at).
+let stopDemo = null;
+function startDemo(from = "end") {
   isDemo = true;
-  runDemo({
+  stopDemo?.();
+  const btn = $("#replay");
+  btn.hidden = false;
+  btn.textContent = from === "end" ? "Watch the run" : "Skip to the end";
+  btn.onclick = () => startDemo(from === "end" ? "start" : "end");
+  stopDemo = runDemo({
+    from,
     onLoop: () => {
       shots.length = 0;
       lastShotKey = "";
       Object.assign(focus, { placeId: "", roofId: "", tourId: "", country: null });
       seen.clear(); seenPanels.clear();
       geoKey = "";
+      feed.replaceChildren();
       $("#why").hidden = true;
       steer.pending = null;
-      if (!steer.on) fly({ lon: -10, lat: 24, h: 127 });
+      if (from === "start" && steer.on) follow();
+      if (from === "start") fly({ lon: -10, lat: 24, h: 127 });
     },
     onState: (s) => { state = s; render(); },
-    onEvent: (e) => { log(e); direct(e); },
-    // The finished run stays on the picture for as long as a viewer holds the camera: what they
-    // are looking at is not taken away. "Follow the AI" hands it back, and the run starts again.
-    hold: () => steer.on,
+    onEvent: (e, { instant } = {}) => { log(e); if (!instant) direct(e); },
+    onDone: ({ instant }) => {
+      if (instant) {
+        // Straight over the latest card's roof: no flight from the planet on opening.
+        const r = [...state.roofs].reverse().find((x) => x.cardId);
+        if (r && !steer.on) { Object.assign(cam, roofCam(r)); ensureView(cam); }
+        autoShot();
+        say({ actor: "explorer", cls: "card", summary: "The sample run, finished. Watch the run to see it from the planet down, ask the agent, or take the camera." });
+      }
+      btn.textContent = "Watch the run";
+      btn.onclick = () => startDemo("start");
+    },
   });
-  // If the real API comes up while the sample is playing, switch to it.
-  if (!FORCE_DEMO) setInterval(async () => { try { await liveState(); location.reload(); } catch {} }, 20000);
+  // If the real API comes up while the sample is shown, switch to it.
+  if (!FORCE_DEMO && !startDemo.polling) startDemo.polling = setInterval(async () => { try { await liveState(); location.reload(); } catch {} }, 20000);
 }
+
+// The box: ask the agent, or tell it where to look. It stands where the sheet and the log stand.
+const askPanel = $("#askPanel"), askOpen = $("#askOpen");
+const box = mountAskBox($("#askBox"), {
+  onAnswer: (a) => say({ actor: a.status === "answered" ? "explorer" : "guard", cls: a.status === "answered" ? "ask" : "askguard", summary: a.answer }),
+});
+const showAsk = (on) => {
+  askPanel.hidden = !on;
+  askOpen.setAttribute("aria-expanded", String(on));
+  document.body.classList.toggle("asking", on);
+  try { localStorage.setItem("orbitAsk", on ? "1" : "0"); } catch {}
+  if (on) box.focus();
+};
+askOpen.addEventListener("click", () => showAsk(askPanel.hidden));
+$("#askClose").addEventListener("click", () => showAsk(false));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !askPanel.hidden) showAsk(false); });
+try { if (localStorage.getItem("orbitAsk") === "1") showAsk(true); } catch {}
 
 new ResizeObserver(resize).observe(stage);
 document.fonts?.ready.then(() => { look.sheetKey = ""; }); // the sheet is measured again once its typefaces are in

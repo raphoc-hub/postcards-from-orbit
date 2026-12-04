@@ -20,6 +20,7 @@ import { displayFacts } from "./estimate.js";
 import { renderCard, renderExport, roofSvg, qrSvg, esc, recipientOf, photoNote, assumptionsNote } from "./card.js";
 import { VISIT_FILES, validVisitId, listVisits } from "./visit-build.js";
 import { photoServiceOf } from "./places.js";
+import { askVerdict, refusalLine, ASK_MAX } from "../../public/orbit/ask-rules.js";
 
 const SALT = crypto.randomBytes(16).toString("hex"); // per process: visitor hashes are never stored and cannot be linked
 const hashIp = (ip) => crypto.createHash("sha256").update(`${SALT}:${todayKey()}:${ip}`).digest("hex").slice(0, 16);
@@ -45,8 +46,17 @@ function view() {
   }
   const out = new Set(readJSONL(OFILES.feedback).map((f) => f.roofId));
   for (const r of db.roofs) if (out.has(r.id)) r.optedOut = true;
+  // Questions typed in the box that the register has not taken yet: shown at once, judged by the same code.
+  db.asks = [...(db.asks || [])];
+  const known = new Set(db.asks.map((a) => a.id));
+  for (const q of readJSONL(OFILES.asks)) {
+    if (!q?.id || known.has(q.id)) continue;
+    const v = askVerdict(q.text);
+    db.asks.push({ id: q.id, at: q.ts, text: cleanText(q.text, ASK_MAX), status: v.ok ? "waiting" : "refused", ...(v.ok ? {} : { refused: { code: v.code, reason: v.reason } }) });
+  }
   return db;
 }
+const publicAsk = ({ id, at, text, status, answer, trail, refused, held, usd, answeredAt }) => ({ id, at, text, status, answer: answer || (refused ? refusalLine(refused) : ""), trail: trail || [], refused: refused || null, held: held || "", usd: usd ?? null, answeredAt: answeredAt || null });
 
 // Which photo service covers a roof: the one its photo came from, else the one of its place's region.
 const serviceOf = (r, db) => r.tile?.service || photoServiceOf((db?.places || []).find((p) => p.id === r.placeId)?.region);
@@ -88,6 +98,8 @@ export function publicState() {
     roofs: db.roofs.map((r) => ({ ...publicRoof(r, db), visits: visits[r.id] || 0, feedback: feedback[r.id] || null })),
     cards: db.cards.map((x) => ({ ...x, code: x.id, url: `/api/orbit/card/${x.id}`, roofUrl: `/roof/${x.roofId}`, costUsd: Math.round(cardCost(x) * 1e5) / 1e5, costEur: eur(cardCost(x)), visits: visits[x.roofId] || 0, feedback: feedback[x.roofId] || null })),
     approvals: db.approvals.map(({ id, status, cardIds, createdAt, decidedAt }) => ({ id, status, cards: cardIds.length, cardIds, createdAt, decidedAt: decidedAt || null })),
+    asks: db.asks.slice(-12).map(publicAsk),
+    askedNext: db.askedNext ? { placeId: db.askedNext.placeId, name: db.askedNext.name } : null,
     counters: { placesLooked: db.places.length, placesScanned: db.places.filter((p) => p.scanned).length, buildingsScanned: db.roofs.length, roofsInspected: db.roofs.filter((r) => r.inspection).length, cardsProposed: made.length, cardsApproved: db.cards.filter((x) => ["approved", "exported"].includes(x.status)).length, skipped: skipped.length, skippedByReason, visits: Object.values(visits).reduce((s, n) => s + n, 0), optOuts: db.roofs.filter((r) => r.optedOut).length },
     spend: { usd: Math.round((db.costs.usd || 0) * 1e5) / 1e5, eur: eur(db.costs.usd || 0), perCardUsd: made.length ? Math.round(((db.costs.usd || 0) / made.length) * 1e5) / 1e5 : null, perCardEur: made.length ? eur((db.costs.usd || 0) / made.length) : null, printPostEurPerCard: PRINT_POST_EUR, keyTotalUsd: Math.round(totalUsd * 1e5) / 1e5, budgetUsd: CONFIG.budget.totalUsd, budgetEur: CONFIG.budget.keyEur, mock: !!db.costs.mock },
   };
@@ -256,7 +268,7 @@ export function visitIndex() {
   return { about: shipped.about || "Every visit that exists.", sites, pages: [...new Set(sites.map((s) => s.roofId).filter((id) => id && held.has(id)))] };
 }
 
-const PAGES = { "/": ["console.html", "index.html"], "/orbit": ["orbit.html", "screen.html", "projector.html"], "/cards": ["cards.html", "gallery.html"], "/roof": ["roof.html"], "/visit": ["visit.html"] };
+const PAGES = { "/": ["console.html", "index.html"], "/orbit": ["orbit.html", "screen.html", "projector.html"], "/cards": ["cards.html", "gallery.html"], "/roof": ["roof.html"], "/visit": ["visit.html"], "/about": ["about.html"] };
 const seenVisit = new Map();
 
 export function createServer() {
@@ -301,6 +313,11 @@ export function createServer() {
       // ----- public API -----
       if (req.method === "GET" && p === "/api/orbit/state") return jsonBig(req, res, publicState());
       if (req.method === "GET" && p === "/api/orbit/stream") return stream(req, res);
+      // The box's questions and answers, light enough to ask for every two seconds while one waits.
+      if (req.method === "GET" && p === "/api/orbit/asks") {
+        const db = view();
+        return json(res, 200, { asks: db.asks.slice(-12).map(publicAsk), askedNext: db.askedNext ? { placeId: db.askedNext.placeId, name: db.askedNext.name } : null, runnerAlive: !!heartbeat()?.alive });
+      }
       let m;
       if (req.method === "GET" && (m = p.match(/^\/api\/orbit\/roof\/([\w-]{1,40})$/))) {
         const payload = roofPayload(m[1]);
@@ -369,6 +386,21 @@ export function createServer() {
           if (format === "html") return html(res, 200, out.sheetHtml, CARD_CSP);
           if (format === "csv") return send(res, 200, out.csv, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="orbit-addresses.csv"', "cache-control": "no-store" });
           return json(res, 200, { ok: true, cards: cards.length, held, addresses: out.addresses, csv: out.csv, sheetHtml: out.sheetHtml, note: "Print and post by hand: the app sends nothing." });
+        }
+        // The box: a person asks the agent, or tells it where to look. Code judges the words first
+        // (public/orbit/ask-rules.js) and answers a refusal at once; the rest waits for the runner.
+        // This server only appends to its own file: the register takes it from there.
+        if (req.method === "POST" && p === "/api/admin/orbit/ask") {
+          const body = await readBody(req, 4000);
+          const v = askVerdict(body.text);
+          const today = todayKey();
+          if (v.ok && limited("ask", 6, 60_000)) throw new HttpError(429, "At most 6 questions a minute.");
+          if (v.ok && readJSONL(OFILES.asks).filter((q) => q.verdict === "ok" && todayKey(new Date(q.ts)) === today).length >= RULES.maxAsksPerDay) throw new HttpError(429, `At most ${RULES.maxAsksPerDay} questions a day reach the agent (each one costs money).`);
+          const ask = { id: `ask_${crypto.randomBytes(6).toString("hex")}`, ts: new Date().toISOString(), text: cleanText(body.text, ASK_MAX), verdict: v.ok ? "ok" : v.code };
+          appendJSONL(OFILES.asks, ask);
+          const hb = heartbeat();
+          if (!v.ok) return json(res, 200, { ok: true, id: ask.id, status: "refused", refused: { code: v.code, reason: v.reason }, answer: refusalLine(v) });
+          return json(res, 200, { ok: true, id: ask.id, status: "waiting", runnerAlive: !!hb?.alive, note: hb?.alive ? "The agent answers in a few seconds." : "The runner is not running: the agent answers once it runs (npm run orbit)." });
         }
         if (req.method === "POST" && p === "/api/admin/orbit/control") {
           const { killed } = await readBody(req);

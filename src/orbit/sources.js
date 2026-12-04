@@ -36,6 +36,7 @@ export const SOURCES = {
   pvgis: "EU PVGIS v5.3, European Commission JRC",
   sentinel: "Copernicus Sentinel-2 L2A via Earth Search",
   osm: "OpenStreetMap contributors (ODbL), via the Overpass API",
+  geocoder: "OpenStreetMap contributors (ODbL), via Nominatim",
 };
 
 class SourceError extends Error {}
@@ -126,6 +127,42 @@ const fixtureJSON = (name, fallback) => {
 const latin1 = (file) => new TextDecoder("latin1").decode(fs.readFileSync(file));
 const isJpeg = (buf) => buf.length > 1000 && buf[0] === 0xff && buf[1] === 0xd8;
 const FIXED_AT = "2026-12-02T12:00:00.000Z"; // timestamp given to fixture data
+
+// ---------- a place a person named (the box on the desk) ----------
+// Where a town, a district or an industrial area a person typed is, from OpenStreetMap through
+// Nominatim: one request, cached a month, at most one a second (its usage policy). The answer is
+// only a point and its region: what the agent may scan there still comes from the ranking. In the
+// tests the answers are the fixture's (geocode.json); offline, the recording's, or none.
+export const NOMINATIM = "https://nominatim.openstreetmap.org/search";
+export const geocodeUrl = (q) => `${NOMINATIM}?${new URLSearchParams({ q, format: "jsonv2", limit: "5", addressdetails: "1", "accept-language": "en" })}`;
+export function parseGeocode(raw) {
+  return (Array.isArray(raw) ? raw : []).map((r) => ({
+    name: String(r.name || r.display_name || "").slice(0, 80),
+    where: String(r.display_name || "").slice(0, 160),
+    lat: Number(r.lat),
+    lon: Number(r.lon),
+    iso: String(r.address?.["ISO3166-2-lvl4"] || "").toUpperCase(),
+    countryCode: String(r.address?.country_code || "").toUpperCase(),
+    country: String(r.address?.country || "").slice(0, 60),
+    kind: String(r.addresstype || r.type || "").slice(0, 30),
+  })).filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180);
+}
+let lastGeocode = 0;
+export async function fetchGeocode(query) {
+  const q = String(query ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!q) throw new SourceError("Nothing to look up.");
+  if (usesFixtures()) {
+    const all = fixtureJSON("geocode.json", {});
+    return { results: parseGeocode(all[q.toLowerCase()] || []), source: SOURCES.geocoder, fetchedAt: FIXED_AT, fixture: true };
+  }
+  const wait = lastGeocode + 1100 - Date.now();
+  if (wait > 0 && !isOffline()) await new Promise((r) => setTimeout(r, wait));
+  lastGeocode = Date.now();
+  const { file, meta } = await cachedFetch("geocode", "json", geocodeUrl(q), { ttlHours: 24 * 30, timeoutMs: 15000, check: (b) => {
+    if (!Array.isArray(JSON.parse(b.toString("utf8")))) throw new SourceError("Nominatim did not answer with a list.");
+  } });
+  return { results: parseGeocode(JSON.parse(fs.readFileSync(file, "utf8"))), source: SOURCES.geocoder, fetchedAt: meta.fetchedAt };
+}
 
 // ---------- cadastre ----------
 export async function fetchBuildings(bbox, { fixtureName = null, timeoutMs = 20000 } = {}) {

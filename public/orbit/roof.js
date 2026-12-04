@@ -2,11 +2,13 @@
 // except the aerial photo when this site has no cached copy. Records one visit, and lets the
 // owner say "not interested" or "this is wrong".
 import { $, esc } from "../common.js";
-import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH } from "./lib.js";
+import { getRoof, postVisit, postFeedback, roofFigure, wireImages, sumLines, n0, nd, pct, energy, skipLabel, humanise, treeNote, ORBIT_GLYPH, FORCE_DEMO, STATIC_COPY } from "./lib.js";
 
 const page = $("#page");
 const id = (location.pathname.match(/\/roof\/([\w-]{1,40})\/?$/) || [])[1] || new URLSearchParams(location.search).get("id") || "";
-const KICKER = `<header class="bar"><span class="wordmark">${ORBIT_GLYPH}Postcards from Orbit</span><span class="runstate">A student project</span></header>`;
+// The owner can see how the whole works: the map, every card, and how it works (not the desk, which is the team's).
+const go = (p) => (FORCE_DEMO && !STATIC_COPY ? `${p}?demo=1` : p);
+const KICKER = `<header class="bar"><span class="wordmark">${ORBIT_GLYPH}Postcards from Orbit</span><span class="runstate">A student project</span><nav class="links topnav push" aria-label="Screens"><a href="${go("/orbit")}">Map</a><a href="${go("/cards")}">Cards</a><a href="${go("/about")}">How it works</a></nav></header>`;
 const DISCLOSURE = "An AI made this page and the card you received, for a student project at ESADE (Postcards from Orbit). Nobody is selling you anything with it.";
 const ESTIMATE_NOTE = "Every figure here is an estimate from public data, not a quote or a promise.";
 const WRONG = ["The roof already has solar panels", "This is not the right building", "The numbers look wrong", "Something else"];

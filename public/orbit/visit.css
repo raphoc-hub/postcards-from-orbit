@@ -68,3 +68,8 @@ body.above .map { display: none; }
 #fail a { color: inherit; }
 @media (min-width: 900px) { body.visit { font-size: 16px; } .map { width: 230px; } }
 @media (prefers-reduced-motion: reduce) { .spot.beacon i, .dot.here::after { animation: none; } }
+
+/* The bar of screens (orbit.css, .topnav), small, under the name. */
+.where .vnav { pointer-events: auto; display: flex; flex-wrap: wrap; gap: .3em 1.1em; margin: -.2em 0 .6em; font: 600 .74em/1 var(--f-label); letter-spacing: .12em; text-transform: uppercase; }
+.where .vnav a { color: var(--fg-2); text-decoration: none; padding-bottom: .15em; border-bottom: 1px solid transparent; }
+.where .vnav a:hover, .where .vnav [aria-current="page"] { color: var(--fg); border-bottom-color: var(--mark); }

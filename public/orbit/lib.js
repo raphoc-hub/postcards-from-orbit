@@ -13,7 +13,7 @@ const qs = new URLSearchParams(location.search);
 export const STATIC_COPY = typeof document !== "undefined" && !!document.querySelector('meta[name="orbit-copy"][content="static"]');
 export const FORCE_DEMO = STATIC_COPY || (qs.has("demo") && qs.get("demo") !== "0");
 // In a sample-data session the fixed links between the screens keep the flag, so one click never drops you into a live view.
-if (FORCE_DEMO && !STATIC_COPY) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"]')) a.href = `${a.getAttribute("href")}?demo=1`;
+if (FORCE_DEMO && !STATIC_COPY) for (const a of document.querySelectorAll('a[href="/"], a[href="/orbit"], a[href="/cards"], a[href="/visit"], a[href="/about"]')) a.href = `${a.getAttribute("href")}?demo=1`;
 const DEMO_URL = new URL("./demo-state.json", import.meta.url);
 
 // What this page's Content-Security-Policy lets us load from other hosts, read once from the
@@ -458,6 +458,8 @@ export function normState(raw, { demo = false } = {}) {
 // ---------- events ----------
 export function classify(kind) {
   const k = String(kind || "").toLowerCase();
+  // The box where a person asks the agent: the question, the answer, and what code refused or held back.
+  if (/^(ask|answer)/.test(k)) return /refus|held/.test(k) ? "askguard" : "ask";
   if (/skip|guard|block|reject|opt_?out|denied|refus/.test(k)) return "skip";
   if (/error|fail|budget|kill|stop/.test(k)) return "error";
   if (/request_approval|approval_request/.test(k)) return "request";
@@ -478,7 +480,7 @@ export function normEvent(e) {
   const kind = String(pick(e, "kind", "type") ?? "");
   return { ts: pick(e, "ts", "time") ?? new Date().toISOString(), actor: String(pick(e, "actor") ?? ""), kind, cls: classify(kind), summary: String(pick(e, "summary", "message", "text") ?? ""), ref: pick(e, "ref", "data.ref") !== undefined ? String(pick(e, "ref", "data.ref")) : "" };
 }
-export const eventTone = (e) => ({ skip: "guard", error: "guard", card: "money", approval: "money", export: "money", place: "think", choose: "think", country: "think" })[e.cls] || "";
+export const eventTone = (e) => ({ askguard: "guard", ask: "think", skip: "guard", error: "guard", card: "money", approval: "money", export: "money", place: "think", choose: "think", country: "think" })[e.cls] || "";
 export function feedItem(e) {
   const li = document.createElement("li");
   li.className = eventTone(e);
@@ -571,17 +573,22 @@ function demoView(base, p) {
 const DEMO_SPEED = Math.min(8, Math.max(0.25, Number(qs.get("speed")) || 1));
 // `hold` is asked once the run has ended and its last picture has stood for `pause` seconds:
 // while it answers true the finished run stays (the projector holds it while a viewer has the camera).
-export function runDemo({ onState, onEvent, onLoop = () => {}, speed = DEMO_SPEED, pause = 14, hold = () => false }) {
+// The sample run. from "end": the finished run at once (its log filled, no camera moves), which is
+// how the projector opens; from "start": the story from the planet down, played once, which the
+// viewer asks for ("Watch the run"). It then stays finished: it never starts again by itself.
+// loop: true brings back the old endless replay (kept for a kiosk; nothing uses it).
+export function runDemo({ onState, onEvent, onLoop = () => {}, onDone = () => {}, speed = DEMO_SPEED, pause = 14, hold = () => false, from = "start", loop = false }) {
   let stopped = false, timer;
   const sleep = (s) => new Promise((res) => (timer = setTimeout(res, (s * 1000) / speed)));
   (async () => {
     const d = await loadDemo();
     for (let round = 0; !stopped; round++) {
+      const instant = round === 0 && from === "end";
       const p = { roofStage: {}, cards: new Set(), cardStatus: {}, places: new Set(), place: {}, approvals: new Set(), approvalStatus: {}, counters: { placesLooked: 0, roofsInspected: 0, cardsProposed: 0, skipped: 0, skippedByReason: {} }, spend: { eur: 0 }, campaign: { stage: "not started", status: "not started", placeId: null } };
-      onLoop(round);
-      onState(demoView(d.state, p));
+      onLoop(round, { instant });
+      if (!instant) onState(demoView(d.state, p));
       for (const step of d.script) {
-        await sleep(step.wait);
+        if (!instant) await sleep(step.wait);
         if (stopped) return;
         const set = step.set || {};
         Object.assign(p.roofStage, set.roofStage);
@@ -594,9 +601,12 @@ export function runDemo({ onState, onEvent, onLoop = () => {}, speed = DEMO_SPEE
         if (set.counters) p.counters = set.counters;
         if (set.spend) p.spend = set.spend;
         if (set.campaign) p.campaign = { ...p.campaign, ...set.campaign };
-        onState(demoView(d.state, p));
-        onEvent(normEvent({ ...step.event, ts: new Date().toISOString() }));
+        if (!instant) onState(demoView(d.state, p));
+        onEvent(normEvent({ ...step.event, ts: new Date().toISOString() }), { instant });
       }
+      if (instant) onState(demoView(d.state, p));
+      onDone({ instant });
+      if (!loop) return;
       await sleep(pause);
       while (!stopped && hold()) await new Promise((res) => (timer = setTimeout(res, 400)));
     }

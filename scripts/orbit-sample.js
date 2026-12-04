@@ -2,7 +2,7 @@
 // Makes the sample run of the screens (public/orbit/demo-state.json) from the recorded rehearsal.
 //   npm run orbit:sample
 // The sample run is what the screens show with ?demo=1, or when the API does not answer: one
-// campaign played at reading pace, in a loop. It is not written by hand. This script replays the
+// campaign, opened finished and played once on request. It is not written by hand. This script replays the
 // recording of the public data services (src/orbit/snapshots/recorded/) with the code of a real
 // run and the stand-in models, then keeps two things: the state the API gave at the end, and the
 // campaign's own public log, to which it adds only the pauses. So the sample run obeys the rules

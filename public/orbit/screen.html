@@ -11,6 +11,20 @@
 <script type="module" src="/assets/orbit/screen.js"></script>
 </head>
 <body class="orbit night projector">
+  <!-- The bar of screens, the same on every screen; here also the box and the replay of the sample run. -->
+  <nav class="topnav" id="topnav" aria-label="Screens">
+    <a href="/orbit" aria-current="page">Map</a>
+    <a href="/cards">Cards</a>
+    <a href="/">Desk</a>
+    <a href="/visit">Visits</a>
+    <a href="/about">How it works</a>
+    <button class="navbtn first ask" id="askOpen" type="button" aria-expanded="false" aria-controls="askPanel">Ask the agent</button>
+    <button class="navbtn" id="replay" type="button" hidden>Watch the run</button>
+  </nav>
+  <section class="askpanel" id="askPanel" aria-label="Ask the agent" hidden>
+    <div class="askhead"><h2 class="h">Ask the agent</h2><button class="close" id="askClose" type="button">Close</button></div>
+    <div id="askBox"></div>
+  </section>
   <!-- The picture: the planet, then the aerial photographs, then the register's outlines, then the map frame. -->
   <div class="stage" id="stage" aria-label="Where the explorer is looking">
     <canvas id="globe"></canvas>

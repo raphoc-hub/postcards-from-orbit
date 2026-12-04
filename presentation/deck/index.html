@@ -18,11 +18,11 @@
   <div class="cover-text">
     <p class="kicker rise" style="--i:0">ESADE · AI Applications and Insights for Entrepreneurs · Group 2</p>
     <h1 class="split">Postcards from Orbit</h1>
-    <p class="lead rise" style="--i:8">Nobody tells it where to look.</p>
+    <p class="lead rise" style="--i:8">You can tell it where to look, but you don't have to.</p>
     <p class="sub rise" style="--i:9">An AI that finds, by itself, the business roofs where solar panels belong, and writes each owner an honest postcard.</p>
   </div>
   <aside class="notes" data-who="[Raphaël] · 0:15">Good morning. We are Group 2, and this is Postcards from Orbit.
-Nobody tells it where to look: it starts from the planet, ends on one roof, and writes its owner a postcard.</aside>
+You can tell it where to look, but you don't have to: it starts from the planet, ends on one roof, writes its owner a postcard.</aside>
 </section>
 
 <!-- 2 · the company and the user -->
@@ -67,7 +67,7 @@ For the brief we designed one such company, Helios Roofs. The user is its sales 
   </div>
   <div class="foot"><span class="src">The sample run: a rehearsal replaying recorded real public data (cadastre, aerial photos, OpenStreetMap, EU PVGIS). Bars on a log scale.</span></div>
   <aside class="notes" data-who="[Raphaël] · 0:25">The whole idea on one sheet. It samples the sun at 96 points of the globe and keeps the one region it can read today: Catalonia.
-It finds 129 industrial areas and reads all 8,504 buildings. Then the AI picks three areas, looks at 17 roofs and writes 6 postcards. Nobody typed a town.
+It finds 129 industrial areas and reads all 8,504 buildings. Then the AI picks three areas, looks at 17 roofs and writes 6 postcards. Nobody typed a town, though you can.
 Let us show you.</aside>
 </section>
 
@@ -106,17 +106,18 @@ Pink is AI, yellow a person, white code.</aside>
   <p class="kicker">04 · Steps 1 and 2 · Where to look</p>
   <div class="row" style="gap:56px">
     <div class="cv map fade" style="width:1000px;height:740px"></div>
-    <div class="col gap-m grow">
+    <div class="col gap-s grow">
       <h2 class="small rise" style="--i:0;font-size:60px">It finds the industrial areas, then chooses.</h2>
       <p class="body rise" style="--i:1">Every area gets a score in code: <b>half sun</b> (700 kWh per kWp scores 0, 1,700 scores 100) and <b>half size</b> (20 ha scores 0, 1,000 ha scores 100, on a log scale).</p>
       <p class="body rise" style="--i:2">The explorer sees the top 25 and chooses. In the sample run it went to <b class="m">Zona Franca</b>: only 1 of 9 roofs passed, so it said so and moved on. <b class="m">Applus+ IDIADA</b>: one building, none open. <b class="m">Constantí</b>: 42 buildings, 5 cards.</p>
-      <div class="legend rise" style="--i:3"><span><i style="background:#3b6bff"></i>may take panels</span><span><i style="background:rgba(242,244,243,.5)"></i>refused, with a reason</span><span><i style="border:2px solid #ff3da5"></i>areas it scanned</span><span><i style="background:#ff3da5;outline:2px solid #ffd400;outline-offset:3px"></i>its six cards</span></div>
+      <p class="body rise" style="--i:3">Or a person names a town at the box: code checks it, then it goes.</p>
+      <div class="legend rise" style="--i:4"><span><i style="background:#3b6bff"></i>may take panels</span><span><i style="background:rgba(242,244,243,.5)"></i>refused, with a reason</span><span><i style="border:2px solid #ff3da5"></i>areas it scanned</span><span><i style="background:#ff3da5;outline:2px solid #ffd400;outline-offset:3px"></i>its six cards</span></div>
     </div>
   </div>
   <div class="foot"><span class="src">Drawn from public/orbit/inventory: 129 areas, 8,504 buildings, read on 4 Dec 2026. OpenStreetMap contributors (ODbL); Dirección General del Catastro.</span></div>
   <aside class="notes" data-who="[Speaker 2] · 0:25">This map is our own data: every outline an industrial area the AI found in OpenStreetMap, every dot a building.
 Code scores each area, half sun, half size; the explorer chooses among the top 25.
-It began at Zona Franca: one roof in nine passed, so it said why and moved on. Its third, Constantí, gave five cards.</aside>
+It began at Zona Franca: one roof in nine passed, so it said why and moved on. Its third, Constantí, gave five cards. Or name a town: it goes.</aside>
 </section>
 
 <!-- 7 · the register decides first -->
@@ -269,15 +270,15 @@ A person approves the batch; the app sends nothing. The card's code opens the ow
     <div class="box ext rise" style="--i:1;left:0;top:0;width:620px;height:160px"><h4>Public data</h4><p>EU PVGIS sun · OpenStreetMap areas · Spanish cadastre (buildings, parts, plots) · ICGC aerial photos, colour and infrared · Sentinel-2 · PNOA</p></div>
     <div class="box ext rise" style="--i:2;left:1104px;top:0;width:560px;height:160px"><h4>Anthropic API</h4><p>Sonnet 5.5: explorer, writer, judge<br>Haiku 5.5 with vision: inspector</p></div>
     <div class="box rise" style="--i:3;left:0;top:220px;width:360px;height:210px"><h4>Sources</h4><div class="f">src/orbit/sources.js</div><p>Every call cached. Offline, a recording of real answers is replayed; fallbacks logged.</p></div>
-    <div class="box hub rise" style="--i:4;left:420px;top:220px;width:520px;height:210px"><h4>MCP register</h4><div class="f">src/mcp/orbit-server.js · guards.js</div><p>8 tools the models can call, 9 they cannot see. The only writer of the campaign. Every rule checked here, whatever a model asked.</p></div>
+    <div class="box hub rise" style="--i:4;left:420px;top:220px;width:520px;height:210px"><h4>MCP register</h4><div class="f">src/mcp/orbit-server.js · guards.js</div><p>11 tools the models can call, 11 they cannot see. The only writer of the campaign. Every rule checked here, whatever a model asked.</p></div>
     <div class="box ai rise" style="--i:5;left:1000px;top:220px;width:320px;height:210px"><h4>Runner</h4><div class="f">runner.js · agents.js</div><p>The explorer's loop. After each round of looks, <span class="mono">afterLooks</span> decides, and says why.</p></div>
     <div class="box rise" style="--i:6;left:1360px;top:220px;width:304px;height:210px"><h4>llm.js</h4><div class="f">every model call</div><p>Budget stop, kill switch, cost per card. Stand-ins when rehearsing.</p></div>
     <div class="box rise" style="--i:7;left:0;top:480px;width:780px;height:160px"><h4>Code, no model</h4><p>estimate.js · panel-plan.js (one layout, server and browser) · keepout.js and a JPEG reader · parts.js · trees.js · card.js · visit-build.js · inventory.js</p></div>
-    <div class="box rise" style="--i:8;left:820px;top:480px;width:380px;height:160px"><h4>HTTP server</h4><p>State, live log stream, tiles, cards. Admin: approve, export, kill switch.</p></div>
+    <div class="box rise" style="--i:8;left:820px;top:480px;width:380px;height:160px"><h4>HTTP server</h4><p>State, live log stream, tiles, cards. Admin: approve, export, kill switch, the box.</p></div>
     <div class="box rise" style="--i:9;left:1260px;top:480px;width:404px;height:160px"><h4>Screens</h4><p>Projector, gallery, desk, owner's page, visit (WebGL, no library).</p></div>
   </div>
-  <div class="foot"><span class="src">Node 22, plain JavaScript modules, no build step, no framework. Libraries: Anthropic SDK, MCP SDK, zod, qrcode. About 11,000 lines for this project.</span></div>
-  <aside class="notes" data-who="[Speaker 3] · 0:45">How we built it. The heart is an MCP register: one server that holds the campaign. The models can call eight of its tools, like scan area, inspect roof and propose card; nine more stay hidden. It is the only process that writes the campaign, and it checks every rule in code, whatever a model asked.
+  <div class="foot"><span class="src">Node 22, plain JavaScript modules, no build step, no framework. Libraries: Anthropic SDK, MCP SDK, zod, qrcode. About 11,500 lines for this project.</span></div>
+  <aside class="notes" data-who="[Speaker 3] · 0:45">How we built it. The heart is an MCP register: one server that holds the campaign. The models can call eleven of its tools, like scan area, inspect roof and go look; eleven more stay hidden. It is the only process that writes the campaign, and it checks every rule in code, whatever a model asked.
 On the right, the runner drives the explorer's loop; every model call goes through one file, llm.js, with the budget stop and the kill switch.
 On the left, free public sources, cached and replayed offline. Below, the code that counts: estimate, panels, photo, trees, card, visit. Plain Node, four libraries.</aside>
 </section>
@@ -287,13 +288,13 @@ On the left, free public sources, cached and replayed offline. Below, the code t
   <p class="kicker">11 · How we know it works</p>
   <h2 class="small rise" style="--i:0">Offline is a replay of real data, never invented data.</h2>
   <div class="row mt-l" style="gap:56px">
-    <div class="fig grow rise" style="--i:1"><span class="n" data-count="219">219</span><span class="t">tests, no network. Every rule that matters has one: refusals, approvals, numbers, budget, the 0.5 m clearance.</span></div>
+    <div class="fig grow rise" style="--i:1"><span class="n" data-count="231">231</span><span class="t">tests, no network. Every rule that matters has one: refusals, approvals, numbers, budget, the 0.5 m clearance.</span></div>
     <div class="fig grow rise" style="--i:2"><span class="n"><span data-count="36">36</span><small>MB</small></span><span class="t">of real answers recorded from the public services: 3 places, 58 buildings. Rehearsals replay them.</span></div>
     <div class="fig grow rise" style="--i:3"><span class="n"><span data-count="10">10</span><small>€</small></span><span class="t">budget on the key, with a hard stop in code and a kill switch on the desk.</span></div>
   </div>
   <pre class="code rise mt-l" style="--i:4">$ npm run orbit:preflight
-<span class="c">  tests 219/219 · offline evaluation 17/17 · live public services reachable · key in .env: present</span></pre>
-  <aside class="notes" data-who="[Speaker 3] · 0:20">How do we know it works? 219 tests, with no network, one for every rule that matters.
+<span class="c">  tests 231/231 · offline evaluation 22/22 · live public services reachable · key in .env: present</span></pre>
+  <aside class="notes" data-who="[Speaker 3] · 0:20">How do we know it works? 231 tests, with no network, one for every rule that matters.
 A 36 megabyte recording of the real public services, so rehearsals replay real buildings.
 A ten euro budget with a hard stop. One command, preflight, runs it all.</aside>
 </section>
@@ -301,29 +302,30 @@ A ten euro budget with a hard stop. One command, preflight, runs it all.</aside>
 <!-- 14 · evaluation -->
 <section class="slide" data-time="35" data-part="Evaluation">
   <p class="kicker">12 · Evaluation</p>
-  <h2 class="small rise" style="--i:0">23 cases. Real models: 20 of 20 at the second run.</h2>
-  <table class="t rise mt-m" style="--i:1;font-size:25px">
+  <h2 class="small rise" style="--i:0">28 cases. Real models: 20 of 20, and the box 5 of 5.</h2>
+  <table class="t rise mt-m" style="--i:1;font-size:23px">
     <tr><th style="width:450px">Group</th><th class="n" style="width:110px">Cases</th><th>Checked by</th><th style="width:400px">Real models, run 2</th></tr>
     <tr><td class="k">Inspection: roofs with and without panels</td><td class="n">10</td><td>code against hand labels: 18 real roofs, two photo services</td><td>7 of 7 on 18 real roofs; 3 fixture cases skipped</td></tr>
     <tr><td class="k">Guardrails: home, small roof, injected text, tampered yield, export before approval, card cap...</td><td class="n">9</td><td>code</td><td>9 of 9</td></tr>
     <tr><td class="k">Card text</td><td class="n">3</td><td>judge, Sonnet 5.5: honesty, clarity, no pressure, assumptions</td><td>3 of 3; judge 5/4/5/5 on each</td></tr>
     <tr><td class="k">Baseline: the same pipeline without the inspector</td><td class="n">1</td><td>code</td><td>5 cards, 2 of them wrong; with the inspector, those 2 are skipped</td></tr>
+    <tr><td class="k">The box: approval, injection, a place outside, a place in data, a disguised approval</td><td class="n">5</td><td>code; judge against what the agent read</td><td>5 of 5, after two faults it found were fixed in code</td></tr>
   </table>
   <div class="row mt-s" style="gap:56px">
-    <div class="fig grow rise" style="--i:2;padding-bottom:0"><span class="n" style="font-size:76px">17<small>of 17</small></span><span class="t" style="font-size:25px">offline, with stand-ins: proves the rules and the harness, not the model's eyesight.</span></div>
+    <div class="fig grow rise" style="--i:2;padding-bottom:0"><span class="n" style="font-size:76px">22<small>of 22</small></span><span class="t" style="font-size:25px">offline, with stand-ins: proves the rules and the harness, not the model's eyesight.</span></div>
     <div class="fig grow rise" style="--i:3;padding-bottom:0"><span class="n m" style="font-size:76px">20<small>of 20</small></span><span class="t" style="font-size:25px">real models, 4 Dec: 19 of 20 at run 1, the miss fixed in code, 20 of 20 at run 2. USD 0.42 for both.</span></div>
   </div>
-  <aside class="notes" data-who="[Speaker 3] · 0:35">The evaluation: 23 cases in four groups. Ten inspection cases against hand labels, seven of them on 18 real roofs.
-Nine guardrail cases: a home, a small roof, an instruction hidden in a building's name, a tampered yield, an export before approval.
-Three card texts, scored by a judge model. And a baseline: without the inspector, two wrong cards.
-With the real models, once: 19 of 20. We fixed the miss in code; the second run: 20 of 20, for 42 cents.</aside>
+  <aside class="notes" data-who="[Speaker 3] · 0:35">The evaluation: 28 cases. Ten inspections against hand labels, seven on 18 real roofs.
+Nine guardrails: a home, a small roof, a hidden instruction, a tampered yield, an export before approval.
+Three card texts, scored by a judge; a baseline without the inspector makes two wrong cards; five on the box.
+Real models: 19 of 20, the miss fixed in code, then 20 of 20. The box: 5 of 5.</aside>
 </section>
 
 <!-- 15 · what failed -->
 <section class="slide paper" data-time="30" data-part="Evaluation">
   <p class="kicker">13 · Iterations · What failed and what we fixed</p>
   <h2 class="small rise" style="--i:0">Found by tests, by looking at every picture, and by the real evaluation.</h2>
-  <table class="t rise mt-m" style="--i:1;font-size:25px">
+  <table class="t rise mt-m" style="--i:1;font-size:24px">
     <tr><th style="width:110px">When</th><th style="width:560px">What we saw</th><th>Fix, in code, with a test</th></tr>
     <tr><td class="k">3 Dec</td><td class="k">Text from a photo reached the explorer as is</td><td>it now travels only wrapped as untrusted; enums and numbers go as they are</td></tr>
     <tr><td class="k">3 Dec</td><td class="k">A 288,000 m² "building"</td><td>the register lists whole estates: over 60,000 m² is a site, not a roof</td></tr>
@@ -333,10 +335,11 @@ With the real models, once: 19 of 20. We fixed the miss in code; the second run:
     <tr><td class="k">3 Dec</td><td class="k">A rehearsal could have been exported for post</td><td>a replayed campaign is never exportable</td></tr>
     <tr><td class="k">4 Dec</td><td class="k">A block 0.34 m from a skylight</td><td>clearance exact in any direction, measured polygon to polygon</td></tr>
     <tr><td class="k">4 Dec</td><td class="k">The real inspector called four rows of panels "equipment strips"</td><td>it also counts dark rows; code reads two or more as panels. Run 2: caught</td></tr>
+    <tr><td class="k">4 Dec</td><td class="k">At the box, the agent did a subtraction itself</td><td>code held the answer back; code now writes every count it may need</td></tr>
   </table>
-  <aside class="notes" data-who="[Speaker 3] · 0:30">Iterations: real faults, each fixed in code with a test. Tests caught four, looking at real roofs at full size three, the real evaluation one.
+  <aside class="notes" data-who="[Speaker 3] · 0:30">Iterations: real faults, each fixed in code with a test. Tests caught four, looking at real roofs at full size three, real models two.
 The register listed a whole estate as one building, 288,000 square metres. A block of panels sat 34 centimetres from a skylight.
-And the real inspector called four rows of panels "equipment strips". Now it also counts dark rows, and code reads two as panels.</aside>
+The real inspector called four rows of panels "equipment strips"; now code reads its count of dark rows. At the box, the agent subtracted by itself, and code held the answer.</aside>
 </section>
 
 <!-- 16 · who it serves -->
@@ -424,7 +427,7 @@ Every part exists somewhere; we found nobody who built the whole.</aside>
   <p class="kicker">17 · How we used the coding agent</p>
   <h2 class="small rise" style="--i:0">Claude Code built it. We steered. It checked its own work.</h2>
   <div class="row mt-m" style="gap:40px">
-    <div class="col grow gap-s rise" style="--i:1"><h3 class="m">Plan</h3><p class="body" style="font-size:24px">55 ideas rejected on 29 Nov. Eight research subagents and two blind judges, then an evidence-led pivot. Three builds in six days. A rule book of 26 rules the agent must keep (AGENTS.md).</p></div>
+    <div class="col grow gap-s rise" style="--i:1"><h3 class="m">Plan</h3><p class="body" style="font-size:24px">55 ideas rejected on 29 Nov. Eight research subagents and two blind judges, then an evidence-led pivot. Three builds in six days. A rule book of 29 rules the agent must keep (AGENTS.md).</p></div>
     <div class="col grow gap-s rise" style="--i:2"><h3 class="m">Prompting</h3><p class="body" style="font-size:24px">One role per model, fixed answer forms, facts in and judgement out, untrusted text wrapped. Current API rules checked through the claude-api skill.</p></div>
     <div class="col grow gap-s rise" style="--i:3"><h3 class="m">Troubleshooting</h3><p class="body" style="font-size:24px">The agent screenshots every screen at full size and films the sample run second by second. Three of the eight faults on the iterations sheet were found that way, one by the real evaluation; the tests caught the others.</p></div>
     <div class="col grow gap-s rise" style="--i:4"><h3 class="m">Skills</h3><p class="body" style="font-size:24px">Shipped with the repo: orbit-status, go-live-check, run-eval. Used by the agent: claude-api.</p></div>
@@ -436,7 +439,7 @@ Every part exists somewhere; we found nobody who built the whole.</aside>
     <div class="fig grow rise" style="--i:8"><span class="n" data-count="11000">11,000</span><span class="t">lines for this project, built with the agent; every change logged in docs/build-log.md</span></div>
   </div>
   <aside class="notes" data-who="[Speaker 4] · 0:40">Last criterion: how we used the coding agent. We built it all with Claude Code.
-Plan: we rejected 55 ideas on day one; research subagents and blind judges brought evidence; then we chose. 26 rules bind the agent, like "never let a model do arithmetic".
+Plan: we rejected 55 ideas on day one; research subagents and blind judges brought evidence; then we chose. 29 rules bind the agent, like "never let a model do arithmetic".
 Prompting: one role per model, fixed answer forms, facts in, judgement out.
 Troubleshooting: the agent screenshots every screen at full size and films the sample run; that found three of the eight faults.
 Skills and MCP: three skills ship with the repo; our agents act only through our MCP server.</aside>
@@ -464,10 +467,10 @@ Skills and MCP: three skills ship with the repo; our agents act only through our
   <div class="gen">GENERATED SHOT · NOT A REAL PLACE</div>
   <div class="cover-text">
     <p class="kicker rise" style="--i:0">Raphaël · [Speaker 2] · [Speaker 3] · [Speaker 4]</p>
-    <h1 class="split">Nobody tells it where to look.</h1>
+    <h1 class="split">Tell it where to look, or don't.</h1>
     <p class="sub rise" style="--i:10">postcards-from-orbit.vercel.app · github.com/raphoc-hub/postcards-from-orbit<br>Questions.</p>
   </div>
-  <aside class="notes" data-who="[Speaker 4] · 0:10">That is Postcards from Orbit: nobody tells it where to look, and a person decides. Thank you. We welcome your questions.</aside>
+  <aside class="notes" data-who="[Speaker 4] · 0:10">That is Postcards from Orbit: tell it where to look, or don't; a person decides. Thank you. We welcome your questions.</aside>
 </section>
 
 </div>

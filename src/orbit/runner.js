@@ -14,7 +14,7 @@ import { readJSON, writeJSON, readControl, ensureDataDir } from "../store.js";
 import { connectOrbit } from "../mcp/client.js";
 import { BudgetExceeded } from "../llm.js";
 import { OFILES } from "./paths.js";
-import { runExplorer, inspectRoof, proposeCard } from "./agents.js";
+import { runExplorer, inspectRoof, proposeCard, answerAsk } from "./agents.js";
 import { usesFixtures, replays } from "./sources.js";
 import { RULES, count } from "./guards.js";
 import { buildVisit, hasVisit } from "./visit-build.js";
@@ -71,6 +71,30 @@ export function afterLooks({ n, passed, here, looks, looksLeft, morePlaces, batc
   return { to: "scan", note: here ? "no roof here passed inspection in three rounds of looks: look elsewhere" : "no roof here passed inspection: look elsewhere" };
 }
 
+// The box on the desk and the projector: what a person typed waits in the console's file until the
+// runner takes it, between two steps and during its pauses. Code refused what it must already (the
+// register writes those with their reason); the rest goes to the agent, at most three at a time.
+// A stop, a budget stop or a failure is said in place of an answer: nobody waits for nothing.
+export async function answerAsks(register, { answer = answerAsk } = {}) {
+  const got = await register.call("take_asks", {});
+  const waiting = (got.data?.waiting || []).slice(0, 3);
+  const meter = ({ model, usd, searches, agent }) => register.call("record_cost", { model, usd, searches: searches || 0, agent: agent || "explorer:ask", roofId: "" });
+  for (const w of waiting) {
+    const ask = { id: w.askId, text: w.text };
+    if (readControl().killed) {
+      await register.call("save_answer", { askId: ask.id, status: "stopped", answer: "The team pressed stop: the agent answers nothing until it is released.", trail: [] });
+      continue;
+    }
+    try {
+      await answer({ register, meter, ask, shouldStop: () => !!readControl().killed });
+    } catch (err) {
+      const why = err instanceof BudgetExceeded ? `budget stop: ${err.message}` : `the agent failed: ${String(err.message).slice(0, 160)}`;
+      await register.call("save_answer", { askId: ask.id, status: "failed", answer: why, trail: [] }).catch(() => {});
+    }
+  }
+  return waiting.length;
+}
+
 export async function step(register) {
   const meter = ({ model, usd, searches, agent, roofId }) => register.call("record_cost", { model, usd, searches: searches || 0, agent: agent || "", roofId: roofId || "" });
   const log = (kind, summary) => register.call("log_event", { kind, actor: "runner", summary, ref: "" });
@@ -111,6 +135,13 @@ export async function step(register) {
       const passed = (db().roofs || []).filter((r) => r.status === "inspected").length;
       const settle = async (note) => (passed ? ((await register.call("set_stage", { stage: "estimate", note: `${count(passed, "roof")} passed inspection; ${note}` })), done(`inspected: ${note}`)) : null);
       if (n > 4) return (await settle("no further place could be scanned")) || gaveUp("scan", n, 4);
+      // A place a person asked for when the last campaign could no longer look: this campaign starts there.
+      const asked = db().askedNext;
+      const there = asked && (db().places || []).find((p) => p.id === asked.placeId && p.scannable && !p.scanned && !p.setAside);
+      if (n === 1 && there) {
+        const r = await register.call("go_look", { placeId: there.id, why: `A person asked for ${there.name} during the last campaign.` });
+        if (!r.isError && db().campaign.stage === "inspect") return done(`scanned ${there.name}, which a person asked for`);
+      }
       await explore("scan");
       if (db().campaign.stage === "scan" && n >= 2) {
         const next = (db().places || []).find((p) => p.scannable && !p.scanned && !p.setAside);
@@ -216,7 +247,20 @@ async function main() {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+  const asksSize = () => {
+    try {
+      return fs.statSync(OFILES.asks).size;
+    } catch {
+      return 0;
+    }
+  };
+  // A pause that ends early when a person asks something in the box.
+  const nap = async (ms) => {
+    const was = asksSize();
+    for (let t = 0; t < ms && asksSize() === was; t += 500) await sleep(500);
+  };
   for (;;) {
+    await answerAsks(register).catch((err) => console.error(`[orbit] questions: ${err.message}`));
     let result = "paused: kill switch";
     if (!readControl().killed) {
       try {
@@ -229,7 +273,7 @@ async function main() {
     writeJSON(OFILES.heartbeat, { at: new Date().toISOString(), pid: process.pid, status: result, stage: db().campaign?.stage || null, mock: CONFIG.mockLLM });
     console.log(`[orbit] ${db().campaign?.stage || "-"}: ${result}`);
     if (once) break;
-    await sleep(/waiting|tracking|paused|gave up|budget|closed|nothing to do|start a fresh one/.test(result) ? 15_000 : 1_000);
+    await nap(/waiting|tracking|paused|gave up|budget|closed|nothing to do|start a fresh one/.test(result) ? 15_000 : 1_000);
   }
   await register.close().catch(() => {});
 }

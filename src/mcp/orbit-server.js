@@ -13,7 +13,7 @@ import { z } from "zod";
 import { CONFIG, todayKey } from "../config.js";
 import { readJSON, readJSONL, writeJSON, appendJSONL, id } from "../store.js";
 import { OFILES, ORBIT_DIR, FIXTURES } from "../orbit/paths.js";
-import { activeRegions, regionOf, photoServiceOf, yieldScore, estateScore, SCAN_M } from "../orbit/places.js";
+import { activeRegions, regionOf, photoServiceOf, yieldScore, estateScore, SCAN_M, placesNear, readableAnswer, NEAR_KM } from "../orbit/places.js";
 import { bboxAround, tileBbox } from "../orbit/geo.js";
 import { heightSteps, roofedShare } from "../orbit/parts.js";
 import { keepOutOf } from "../orbit/keepout.js";
@@ -24,10 +24,11 @@ import { renderCard, renderExport } from "../orbit/card.js";
 import { surveyTrees } from "../orbit/tree-survey.js";
 import { treeProblems } from "../orbit/trees.js";
 import { treeSentence } from "../../public/orbit/tree-plan.js";
+import { askVerdict, refusalLine, ASK_MAX } from "../../public/orbit/ask-rules.js";
 
 fs.mkdirSync(ORBIT_DIR, { recursive: true });
 export const STAGES = ["rank", "scan", "inspect", "estimate", "card", "awaiting_approval", "export", "track", "closed"];
-const empty = () => ({ schema: "orbit-1", campaign: null, places: [], roofs: [], cards: [], approvals: [], appliedDecisions: [], costs: { usd: 0, calls: 0, searches: 0, byDay: {}, byAgent: {}, byModel: {}, byRoof: {} } });
+const empty = () => ({ schema: "orbit-1", campaign: null, places: [], roofs: [], cards: [], approvals: [], appliedDecisions: [], asks: [], askedNext: null, costs: { usd: 0, calls: 0, searches: 0, byDay: {}, byAgent: {}, byModel: {}, byRoof: {} } });
 let db = { ...empty(), ...readJSON(OFILES.db, {}) };
 const save = () => writeJSON(OFILES.db, db);
 save();
@@ -120,16 +121,22 @@ server.registerTool("campaign_state", { description: "The campaign so far: stage
   syncDecisions();
   const c = camp();
   if (!c) return ok({ campaign: null });
+  // The essentials first: a reader that cuts a long answer short keeps them.
   return ok({
     stage: c.stage,
     placeId: c.placeId,
-    places: db.places.filter((p) => p.kind === "estate").filter((p, i) => i < 25 || p.scanned).map(({ id, name, score, areaHa, estateKind, yieldKwhPerKwp, scannable, scanned }) => ({ placeId: id, name, score, areaHa, kind: estateKind, yieldKwhPerKwp, scannable, scanned })),
-    roofs: db.roofs.filter((r) => r.status !== "skipped").slice(0, 40).map(brief),
-    skipped: db.roofs.filter((r) => r.status === "skipped").length,
-    cards: db.cards.map(({ id, roofId, status }) => ({ cardId: id, roofId, status })),
+    scannedPlaces: db.places.filter((p) => p.scanned).map((p) => {
+      const here = db.roofs.filter((r) => r.placeId === p.id);
+      return { placeId: p.id, name: p.name, buildings: here.length, waitForALook: here.filter((r) => r.status === "candidate").length, lookedAt: here.filter((r) => r.inspection).length, refused: here.filter((r) => r.status === "skipped").length, ...(p.asked ? { askedByAPerson: true } : {}) };
+    }),
+    cards: db.cards.map(({ id, roofId, status }) => ({ cardId: id, roofId, place: placeOf(roofOf(roofId)?.placeId)?.name || "", status })),
     pendingApprovals: db.approvals.filter((a) => a.status === "pending").map(({ id, cardIds }) => ({ approvalId: id, cards: cardIds.length })),
-    caps: { maxCards: RULES.maxCardsPerCampaign, cardsLeft: Math.max(0, RULES.maxCardsPerCampaign - liveCards().length), inspectionsLeft: Math.max(0, RULES.maxInspectionsPerCampaign - db.roofs.filter((r) => r.inspection).length) },
+    caps: { maxCards: RULES.maxCardsPerCampaign, cardsLeft: Math.max(0, RULES.maxCardsPerCampaign - liveCards().length), maxPlaces: RULES.maxScansPerCampaign, placesLeft: Math.max(0, RULES.maxScansPerCampaign - db.places.filter((p) => p.scanned).length), maxInspections: RULES.maxInspectionsPerCampaign, inspectionsLeft: Math.max(0, RULES.maxInspectionsPerCampaign - db.roofs.filter((r) => r.inspection).length) },
+    budgetUsd: { total: CONFIG.budget.totalUsd, perDay: CONFIG.budget.dailyUsd, reserve: CONFIG.budget.reserveUsd },
     apiSpendUsd: Number(db.costs.usd.toFixed(4)),
+    places: db.places.filter((p) => p.kind === "estate").filter((p, i) => i < 25 || p.scanned).map(({ id, name, score, areaHa, estateKind, yieldKwhPerKwp, scannable, scanned }) => ({ placeId: id, name, score, areaHa, kind: estateKind, yieldKwhPerKwp, scannable, scanned })),
+    roofs: db.roofs.filter((r) => r.status !== "skipped").slice(0, 40).map((r) => ({ ...brief(r), placeId: r.placeId })),
+    skipped: db.roofs.filter((r) => r.status === "skipped").length,
   });
 });
 
@@ -254,7 +261,7 @@ async function scanPlace(c, p, reason) {
   event("scan_area", "explorer", `Scanned ${p.name}: ${count(added, "building")} in the cadastre, ${cands.length === 1 ? "1 roof may" : `${cands.length} roofs may`} get a card${said ? `. Why here: ${said}` : ""}`, p.id);
   if (cands.length && ["rank", "scan"].includes(c.stage)) stage("inspect", `${cands.length} candidate roofs in ${p.name}`);
   save();
-  return ok({ place: p.name, buildings: added, skippedByRules: db.roofs.filter((r) => r.placeId === p.id && r.status === "skipped").length, candidates: cands.slice(0, 30).map(brief), latestSatellitePass: p.pass ? { when: p.pass.datetime, cloudCover: p.pass.cloudCover } : null });
+  return { place: p.name, buildings: added, skippedByRules: db.roofs.filter((r) => r.placeId === p.id && r.status === "skipped").length, waitForALook: cands.length, candidates: cands.slice(0, 30).map(brief), ...(cands.length > 30 ? { candidatesListed: "the 30 largest" } : {}), latestSatellitePass: p.pass ? { when: p.pass.datetime, cloudCover: p.pass.cloudCover } : null };
 }
 
 server.registerTool("scan_area", { description: "City level: read the cadastre buildings in one ranked place and keep the roofs that may get a card (non-residential, at least 500 m2). Code decides who is eligible. Say why you chose this place.", inputSchema: { placeId: z.string(), why: z.string().describe("One sentence: why this place") } }, async ({ placeId, why: reason }) => {
@@ -266,7 +273,7 @@ server.registerTool("scan_area", { description: "City level: read the cadastre b
   if (!p.scannable) return fail(`${p.name} cannot be scanned: there are no roof-level aerial photos for it yet. Choose a scannable place.`);
   if (p.scanned) return fail(`${p.name} was already scanned. Choose another place or inspect its roofs.`);
   if (db.places.filter((x) => x.scanned).length >= RULES.maxScansPerCampaign) return fail(`Scan cap reached (${RULES.maxScansPerCampaign} places per campaign).`);
-  return scanPlace(c, p, reason);
+  return ok(await scanPlace(c, p, reason));
 });
 
 // Evaluation only. Hand-labelled roofs need a window that never moves, and the areas the
@@ -286,7 +293,7 @@ server.registerTool("scan_window", { description: "Evaluation only: read the cad
   const p = { id: "pl-eval-window", kind: "estate", evalWindow: true, name: `Evaluation window at ${Math.abs(lat).toFixed(3)} ${lat < 0 ? "S" : "N"}, ${Math.abs(lon).toFixed(3)} ${lon < 0 ? "W" : "E"}`, named: false, estateKind: "", region: region.id, regionName: region.name, country: region.country, lat, lon, areaHa: 0, osmId: null, aerial: true, scannable: true, scanM: SCAN_M, yieldKwhPerKwp: y.kwhPerKwp, yieldSource: y.source, yieldFetchedAt: y.fetchedAt, score: 0 };
   db.places.push(p);
   c.evalWindow = true;
-  return scanPlace(c, p, reason);
+  return ok(await scanPlace(c, p, reason));
 });
 
 server.registerTool("inspect_roof", { description: "Roof level: fetch the aerial photo of one candidate roof and have the vision inspector look at it (roof type, existing panels, obstructions, usable fraction, confidence). Roofs that already carry panels or that the inspector is unsure about are skipped by code.", inputSchema: { roofId: z.string(), why: z.string().describe("One sentence: why this roof") } }, async ({ roofId: rid, why: reason }) => {
@@ -463,9 +470,141 @@ server.registerTool("check_approval", { description: "Has the team approved a ba
   return a ? ok({ approvalId, status: a.status, note: a.note || "" }) : fail("unknown approvalId");
 });
 
+// ---------- the box: a person asks the agent, or tells it where to look ----------
+// What a person typed reaches this register through the console's own file (OFILES.asks). Code
+// judges it again here (askVerdict): a refusal is written to the public log with its reason and
+// never reaches a model. The rest waits for the runner, which gives it to the explorer as data.
+function syncAsks() {
+  const seen = new Set(db.asks.map((a) => a.id));
+  let added = 0;
+  for (const q of readJSONL(OFILES.asks)) {
+    if (!/^ask_[\w-]{4,40}$/.test(String(q?.id || "")) || seen.has(q.id)) continue;
+    const v = askVerdict(q.text);
+    const text = cleanText(q.text, ASK_MAX) || "(empty)";
+    const a = { id: q.id, at: q.ts || now(), text, status: v.ok ? "waiting" : "refused", ...(v.ok ? {} : { refused: { code: v.code, reason: v.reason } }) };
+    db.asks.push(a);
+    seen.add(a.id);
+    added += 1;
+    event(v.ok ? "ask" : "ask_refused", v.ok ? "person" : "guard", v.ok ? `A person asked: "${text}"` : `A person asked: "${text}". ${refusalLine(v)}`, a.id);
+  }
+  db.asks = db.asks.slice(-100);
+  if (added) save();
+  return added;
+}
+const fold = (s) => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const placeBrief = (p, km = null) => ({ placeId: p.id, name: p.name, ...(km === null ? {} : { km: Math.round(km * 10) / 10 }), region: p.regionName, rank: p.rank ?? null, score: p.score, areaHa: Math.round(p.areaHa || 0), kind: p.estateKind || "", scannable: !!p.scannable && !p.setAside, scanned: !!p.scanned, ...(p.setAside ? { setAside: p.setAside } : {}) });
+
+server.registerTool("find_place", { description: "A person named a town, a district or an industrial area. Look it up in OpenStreetMap (Nominatim) and list the ranked industrial areas the campaign can read near it, nearest first (and any whose name matches). Reads only: nothing is scanned. If the name is outside the regions whose roofs can be read, it says so and why.", inputSchema: { query: z.string().describe("The name as the person wrote it") } }, async ({ query }) => {
+  if (!camp()) return fail("No campaign.");
+  const estates = db.places.filter((p) => p.kind === "estate" && !p.evalWindow);
+  if (!estates.length) return fail("The industrial areas are not ranked yet: the campaign ranks them first (rank_places).");
+  const q = cleanText(query, 80);
+  if (q.length < 2) return fail("Give the name of a town, a district or an industrial area.");
+  const byName = q.length >= 3 ? estates.filter((p) => fold(p.name).includes(fold(q))).slice(0, 4).map((p) => placeBrief(p)) : [];
+  let geo = null, geoError = "";
+  try {
+    geo = await sources.fetchGeocode(q);
+  } catch (e) {
+    geoError = cleanText(e.message, 160);
+  }
+  const { inside, outside } = readableAnswer(geo?.results || []);
+  const nearby = inside ? placesNear(estates, inside, { km: NEAR_KM }).map(({ p, km }) => placeBrief(p, km)) : [];
+  const found = inside ? { name: cleanText(inside.name, 60), kind: inside.kind, region: activeRegions().find((r) => r.iso === inside.iso)?.name || "", lat: Math.round(inside.lat * 1e5) / 1e5, lon: Math.round(inside.lon * 1e5) / 1e5 } : null;
+  const say = found
+    ? `Looked up "${q}" in OpenStreetMap: ${found.name}, ${found.region}. ${nearby.length ? `${count(nearby.length, "ranked industrial area")} within ${NEAR_KM} km, the nearest ${nearby[0].name} (${nearby[0].km} km).` : `No ranked industrial area within ${NEAR_KM} km.`}`
+    : outside ? `Looked up "${q}" in OpenStreetMap: ${cleanText(outside.reason, 220)}` : byName.length ? `Looked up "${q}": not found in OpenStreetMap, but ${count(byName.length, "ranked area")} ${byName.length === 1 ? "has" : "have"} it in ${byName.length === 1 ? "its" : "their"} name.` : `Looked up "${q}" in OpenStreetMap: nothing found${geoError ? ` (${geoError})` : ""}.`;
+  event("find_place", "explorer", say, nearby[0]?.placeId || byName[0]?.placeId || "");
+  return ok({ query: q, found, outside: outside ? { name: cleanText(outside.name, 60), country: cleanText(outside.country, 40), reason: cleanText(outside.reason, 260) } : null, nearby, nearbyScanned: nearby.filter((n) => n.scanned).length, nearbyNotScanned: nearby.filter((n) => !n.scanned).length, byName, withinKm: NEAR_KM, source: sources.SOURCES.geocoder, ...(geoError ? { lookupError: geoError } : {}) });
+});
+
+// What comes after a person's place was read, said in code.
+function afterAsk(c) {
+  const looksLeft = RULES.maxInspectionsPerCampaign - db.roofs.filter((r) => r.inspection).length;
+  if (["scan", "inspect"].includes(c.stage) && looksLeft > 0) return { looksNow: true, next: "Its roofs join this campaign: the agent looks at the largest of them from above next." };
+  const why = c.stage === "awaiting_approval" ? "waits for a person to approve its batch" : ["export", "track"].includes(c.stage) ? "has made its cards" : c.stage === "closed" ? "is closed" : looksLeft <= 0 ? `has used its ${RULES.maxInspectionsPerCampaign} looks` : "is making its cards";
+  return { looksNow: false, next: `This campaign ${why} and looks at no more photos: the next campaign starts with this place.` };
+}
+
+server.registerTool("go_look", { description: "A person asked the agent to look at a place. Read the buildings of ONE ranked industrial area in the register now (code decides who is eligible) and make it the campaign's place. Only an area from rank_places or find_place, scannable, within the campaign's cap on places. Say what the person asked.", inputSchema: { placeId: z.string(), why: z.string().describe("One sentence: what the person asked, and why this area") } }, async ({ placeId, why: reason }) => {
+  const c = camp();
+  if (!c) return fail("No campaign.");
+  const p = placeOf(placeId);
+  if (!p || p.kind !== "estate" || p.evalWindow) return fail("Unknown placeId. Use one from find_place or rank_places.");
+  if (p.setAside) return fail(`${p.name} was set aside: ${p.setAside}.`);
+  if (!p.scannable) return fail(`${p.name} cannot be scanned: there are no roof-level aerial photos for it.`);
+  const after = afterAsk(c);
+  if (p.scanned) {
+    c.placeId = p.id;
+    (c.asked ||= []).includes(p.id) || c.asked.push(p.id);
+    why("go_look", p.id, `A person asked to look here; already scanned. ${reason}`);
+    save();
+    const here = db.roofs.filter((r) => r.placeId === p.id);
+    event("go_look", "explorer", `Back to ${p.name}, as a person asked: it was already scanned (${count(here.length, "building")}, ${count(here.filter((r) => r.inspection).length, "roof")} looked at).`, p.id);
+    return ok({ place: p.name, alreadyScanned: true, buildings: here.length, looked: here.filter((r) => r.inspection).length, candidates: here.filter((r) => r.status === "candidate").length, next: after.next });
+  }
+  if (db.places.filter((x) => x.scanned).length >= RULES.maxScansPerCampaign) {
+    db.askedNext = { placeId: p.id, name: p.name, at: now() };
+    save();
+    event("go_look", "guard", `Not now: this campaign has scanned its ${RULES.maxScansPerCampaign} places (a cap in code). ${p.name} is kept for the next campaign.`, p.id);
+    return fail(`This campaign has scanned its ${RULES.maxScansPerCampaign} places (a cap in code). ${p.name} is kept: the next campaign starts there.`);
+  }
+  const res = await scanPlace(c, p, `A person asked: ${cleanText(reason, 200)}`);
+  p.asked = { at: now() };
+  (c.asked ||= []).push(p.id);
+  if (!after.looksNow) db.askedNext = { placeId: p.id, name: p.name, at: now() };
+  else if (db.askedNext?.placeId === p.id) db.askedNext = null;
+  save();
+  return ok({ ...res, next: after.next });
+});
+
+server.registerTool("look_up", { description: "The campaign's own facts about one place or one roof: by its id, its cadastre reference or part of its name. For a place: buildings read, looked at, passed, refused with their reasons, cards. For a roof: status, the reason it was refused, the inspector's verdict, the estimate's own strings, the card's status. Reads only.", inputSchema: { query: z.string() } }, async ({ query }) => {
+  if (!camp()) return fail("No campaign.");
+  const q = cleanText(query, 80);
+  const f = fold(q);
+  if (f.length < 2) return fail("Give an id, a cadastre reference or part of a name.");
+  const places = db.places.filter((p) => p.kind === "estate" && (p.id === q || fold(p.name).includes(f))).slice(0, 3).map((p) => {
+    const here = db.roofs.filter((r) => r.placeId === p.id);
+    const reasons = {};
+    for (const r of here.filter((x) => x.status === "skipped")) reasons[r.skip.reason] = (reasons[r.skip.reason] || 0) + 1;
+    return { ...placeBrief(p), buildings: here.length, waitForALook: here.filter((r) => r.status === "candidate").length, lookedAt: here.filter((r) => r.inspection).length, passed: here.filter((r) => ["inspected", "estimated", "carded"].includes(r.status) || r.cardId).length, refused: Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([reason, n]) => ({ reason, buildings: n })), cards: db.cards.filter((k) => here.some((r) => r.id === k.roofId)).map((k) => ({ cardId: k.id, roofId: k.roofId, status: k.status })) };
+  });
+  const roofs = db.roofs.filter((r) => r.id === q || (r.ref && r.ref === q.toUpperCase())).slice(0, 3).map((r) => {
+    const card = db.cards.find((k) => k.roofId === r.id);
+    return { roofId: r.id, ref: r.ref, place: placeOf(r.placeId)?.name || "", use: r.use, areaM2: r.areaM2, year: r.year, status: r.status, ...(r.skip ? { refused: r.skip.reason } : {}), ...(r.inspection ? { verdict: enumsOf(r.inspection) } : {}), ...(r.estimate ? { estimate: displayFacts(r.estimate) } : {}), card: card ? { cardId: card.id, status: card.status } : null };
+  });
+  if (!places.length && !roofs.length) return ok({ query: q, found: false, note: "No place or roof of this campaign matches. Roof ids look like rf_1a2b3c4d; cadastre references have 14 letters and digits." });
+  return ok({ query: q, places, roofs });
+});
+
+// ---------- internal: the runner takes the waiting questions and stores the answers ----------
+server.registerTool("take_asks", { description: "Internal: read what a person typed in the box; code refuses what it must, the rest waits for an answer.", inputSchema: {} }, async () => {
+  syncAsks();
+  return ok({ waiting: db.asks.filter((a) => a.status === "waiting").map(({ id: askId, text, at }) => ({ askId, text, at })) });
+});
+server.registerTool("save_answer", { description: "Internal: store the agent's answer to a person, after code checked it.", inputSchema: { askId: z.string(), status: z.enum(["answered", "held", "failed", "stopped"]), answer: z.string(), trail: z.array(z.string()).default([]), held: z.string().default(""), draft: z.string().default(""), usd: z.number().default(0) } }, async ({ askId, status, answer, trail, held, draft, usd }) => {
+  const a = db.asks.find((x) => x.id === askId);
+  if (!a) return fail("Unknown askId.");
+  if (a.status !== "waiting") return fail(`This question is already ${a.status}.`);
+  a.status = status;
+  a.answer = cleanText(answer, 700);
+  a.trail = trail.slice(0, 6).map((t) => cleanText(t, 320)).filter(Boolean);
+  if (held) a.held = cleanText(held, 220);
+  // What code held back stays in the register for the team to check, and is never served (publicAsk).
+  if (draft) a.draft = cleanText(draft, 900);
+  a.usd = Math.round(usd * 1e5) / 1e5;
+  a.answeredAt = now();
+  save();
+  if (status === "answered") event("answer", "explorer", a.answer, a.id);
+  else if (status === "held") event("answer_held", "guard", `Code held back the agent's answer to "${a.text.slice(0, 80)}": ${a.held}`, a.id);
+  else event("answer_none", "runner", `No answer to "${a.text.slice(0, 80)}": ${a.answer}`, a.id);
+  return ok({ askId, status });
+});
+
 // ---------- internal (runner only; never shown to a model) ----------
 server.registerTool("create_campaign", { description: "Internal: start a campaign.", inputSchema: {} }, async () => {
-  db = { ...empty(), costs: db.costs.mock && !CONFIG.mockLLM ? empty().costs : db.costs, appliedDecisions: db.appliedDecisions };
+  // What a person asked in the box stays (its answers, and the place it asked for when the last
+  // campaign could no longer look: the new campaign starts there).
+  db = { ...empty(), costs: db.costs.mock && !CONFIG.mockLLM ? empty().costs : db.costs, appliedDecisions: db.appliedDecisions, asks: db.asks || [], askedNext: db.askedNext || null };
   db.campaign = { id: id("orb"), createdAt: now(), mock: CONFIG.mockLLM, fixtures: sources.usesFixtures(), recorded: sources.replays(), stage: "rank", mission: "Find the roofs where solar would do the most good and make each owner an honest postcard.", placeId: null, timeline: [{ at: now(), stage: "rank", note: "campaign created" }], log: [] };
   save();
   event("campaign", "runner", "Campaign started: the explorer looks at the planet. Nobody typed a mission.", db.campaign.id);

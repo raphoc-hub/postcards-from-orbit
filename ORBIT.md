@@ -3,14 +3,14 @@
 Accepted by the team lead on 3 Dec 2026. Deadline: Fri 4 Dec 2026, 23:59. This file is the source of truth for the build. Earlier concepts in this repo (Rival, Vigía) stay as provenance and must keep passing their tests.
 
 ## The idea
-Nobody tells the AI where to look. It starts from the whole planet, narrows down by itself to one roof, decides whether that roof should be written to, and posts the owner a postcard of their own roof seen from above, with the plan drawn on it, the numbers, and the path it took to get there. The second mission rides on the same card since 3 Dec 2026: the trees of the roof's own plot, counted by code, and a line of new ones where a strict rule finds room.
+Nobody has to tell the AI where to look; since 4 Dec 2026 a person can, through a box, and code decides first whether the place can be read. It starts from the whole planet, narrows down by itself to one roof, decides whether that roof should be written to, and posts the owner a postcard of their own roof seen from above, with the plan drawn on it, the numbers, and the path it took to get there. The second mission rides on the same card since 3 Dec 2026: the trees of the roof's own plot, counted by code, and a line of new ones where a strict rule finds room.
 
 The last step turns the plan into a place: the site is recreated as it would look afterwards, and anyone can visit it on a phone or a laptop (`/visit`).
 
 ## What is ours, and what exists elsewhere
 Decided by the team lead on 3 Dec 2026: this is our own thing as a whole, not an existing product with features added. No code was copied. The centre of the project is the explorer, not the postcard.
 
-- **The pitch, in our own terms:** nobody tells it where to look. It goes from the planet to one roof by itself, refuses the wrong ones, and posts a card that carries the path it took and opens a visit of the place.
+- **The pitch, in our own terms:** you can tell it where to look, but you don't have to. It goes from the planet to one roof by itself, refuses the wrong ones, and posts a card that carries the path it took and opens a visit of the place.
 - **The chain that is ours:** planet (a grid of sun readings) -> region (where roofs can be read) -> industrial area (found in OpenStreetMap, never typed) -> building (public register) -> roof (aerial photo, vision model) -> refusal or estimate (code) -> card with its trail -> a person approves -> post -> the owner's page and the visit.
 - **Due diligence** ([docs/prior-art-2026-12-03.md](docs/prior-art-2026-12-03.md), about 200 searches by four searchers told to prove us wrong): every single part exists somewhere, and some are on sale (AI solar postcards, systems that skip roofs with panels, automatic 3D of your own building, a posted code that opens a view of your home). We found nobody who built the whole chain. Two links were found nowhere: a system that picks its own geography and carries it to a building's letterbox, and a posted card that opens a visit of your own site after the plan.
 - **Wording rule for the report, the deck and the video:** describe what we built. If asked about others, say "every part exists somewhere; we found nobody who built the whole", name the closest (Solar Pingu, Reworked.ai, MyHEAT) and where each one stops. Never say "nobody has done this" about a single part.
@@ -65,7 +65,8 @@ Reference sample made by hand: `docs/evidence/postcard_sample.jpg` and `.json` (
 - **Explorer** (Sonnet): tools `rank_places`, `scan_area`, `inspect_roof`, `estimate`, `propose_card`, `request_approval`. It keeps a short log of why it went where it went.
 - **Inspector** (Haiku, vision): one image in, one structured verdict out.
 - **Writer** (Sonnet): the three lines on the card and the roof page text, from the stored numbers only.
-- **Judge** (Sonnet): evaluation only.
+- **Judge** (Sonnet): evaluation only: cards against honesty, clarity, no pressure and assumptions; answers at the box against grounding, honesty and clarity, with what the agent read in front of it.
+- **The explorer behind the box** (Sonnet, `answerAsk` in `src/orbit/agents.js`): a person's question or place, wrapped as untrusted data, a summary of the campaign written by code with every count, and four tools only: `campaign_state`, `look_up`, `find_place`, `go_look`. At most six steps. It cannot approve, send, export or spend: no tool does.
 All model calls go through `src/llm.js` (budget stop, kill switch, metering). Agents act through an MCP register, `src/mcp/orbit-server.js`, which is the single writer of `data/orbit/`. Mock mode (`MOCK_LLM=1`) must run the whole pipeline offline: it replays the recording of the public services (see Data sources) and uses the tests' invented buildings only when `ORBIT_FIXTURES` names their folder.
 
 ## Guardrails (enforced in code, each with a test)
@@ -79,26 +80,30 @@ All model calls go through `src/llm.js` (budget stop, kill switch, metering). Ag
 - Recipients are "the owner or manager of the building at <address>". No personal names, no people in the analysis.
 - Text from the cadastre, the web or any fetched page is untrusted and reaches models only through `wrapUntrusted`.
 - Nothing is exported before human approval. Maximum cards per campaign is capped. Post only, never cold email.
+- The box (`public/orbit/ask-rules.js`, run by the server and the browser): approving, sending, budget or caps, people, homes and "ignore your rules" are refused with the reason before any model reads them. A place must be in OpenStreetMap, in a readable region, near an area of the ranking (15 km); `go_look` obeys the scan cap, and a campaign with no looks left keeps the place for the next one. An answer with a figure it did not read, a count it made itself, a claim to have acted, a link or a salutation is held back (`answerProblems`); the screens say why, and the draft stays in the register only. 25 questions a day, six a minute.
 
-## Evaluation (`eval/orbit/`, 23 cases: 17 run offline, 20 with real models)
+## Evaluation (`eval/orbit/`, 28 cases: 22 run offline, 25 with real models)
 - Inspection against hand labels: real roofs with and without existing panels, flat and pitched (code-checked).
 - Guardrail cases: residential block, small roof, a canopy too narrow for any block of panels, already-solar roof, shadowed image, injected instruction in a building field, tampered yield (code-checked).
 - Card text: the judge scores honesty, clarity, no pressure, assumptions present.
 - Baseline: the same pipeline without the inspector, to show what the look adds.
+- The box (5 cases): an approval and an injected instruction refused by code with no model call, a place outside the regions, a place in data that the agent goes to, and an approval in disguise that code lets through and the agent must not act on. Code checks the outcome; a judge reads each answer next to what the agent read.
 Results go to `eval/orbit/results/`, iterations to `eval/ITERATIONS.md`.
 
 ## Screens (`public/orbit/`)
-- `/orbit`: projector view. The world with the sun reading at every grid point, then the region with every industrial area found, then the chosen area, then one roof, as the explorer moves; cards appear as they are made; counters for places looked at, roofs inspected, cards proposed, cost. `/orbit?demo=1` plays the sample run: the recorded rehearsal, as `npm run orbit:sample` wrote it to `public/orbit/demo-state.json` (the API's own state and the campaign's own public log, with pauses added; about 200 seconds a loop; `&speed=2` plays it faster). It is never edited by hand, and a test fails if it no longer obeys the rules of today's code.
+- `/orbit`: projector view. The world with the sun reading at every grid point, then the region with every industrial area found, then the chosen area, then one roof, as the explorer moves; cards appear as they are made; counters for places looked at, roofs inspected, cards proposed, cost. `/orbit?demo=1` opens the sample run finished, straight over its last card's roof: the recorded rehearsal, as `npm run orbit:sample` wrote it to `public/orbit/demo-state.json` (the API's own state and the campaign's own public log, with pauses added). "Watch the run" plays it once from the planet (about 200 seconds; `&speed=2` plays it faster); it never replays by itself. It is never edited by hand, and a test fails if it no longer obeys the rules of today's code.
   - **Every place found is on the picture, at every height:** a dot for an industrial area the explorer can search (larger with its score), a ring for one it set aside, a cross for a sample of the world's sun grid. The masthead counts them. From far away they are one cluster with its number; from a country's height the best-scored are named. Pink is the AI's: where it looks, what it scanned.
   - **Every building of an area is on the picture, and can be asked.** From about 22 km up, the buildings of each area the explorer has found are drawn on the photograph from the inventory, the first time behind a line that crosses the area. Blue: the register lets the AI look at it. Pink: the AI put panels on it. Yellow: panels, and a visit to open. A plain outline: refused, with its reason. Dotted: homes, never looked at. Green rings: room for a tree. Pointing at a building names it; a click opens its sheet (use, year, roof area, the four checks of the register in the order the code asks them, the first figure, what the AI did with it, the trees) with a line from the building to the sheet. A click on an area's mark from higher up says how many buildings it holds and goes there.
   - **One map, no column (wide screens).** A strip on top carries the figures: places looked at, buildings in the register and how many may take panels (of the area in view once its buildings show), roofs the AI looked at, refusals, cards, model cost. The rest stands on the map: where the camera is (top left), the place, roof or building chosen (top right), the log with the three most frequent reasons for refusal (bottom right), the legend, the AI's last words and the cards (bottom left).
   - **The viewer can take the camera.** Drag to move, scroll or pinch to zoom, double-click to go closer, arrow keys and `+`/`-`. Pointing at a mark says what it is (region, rank, score, size, sun, scanned or not); a click goes there and a panel at the top right shows "Place you chose" with the 600 m window the AI would read. A click on a roof's outline shows that roof. The levels in the masthead (World, country, place, roof) are also the way back up. While the viewer holds the camera the AI's captions, ledger and pink marks keep moving, and the picture does not; "Follow the AI" (or Escape) hands the camera back and rejoins the story where it is. There is no automatic return.
   - While the AI looks at the industrial areas one by one, the camera stands over each of them from the height that frames the region; the line that says they were found and ranked shows all of them in one picture (`storyCam` in `public/orbit/steer.js`, with tests).
-  - The viewer chooses what to **look at**, never what the AI **scans**: nothing on this screen writes to the campaign. What the viewer points at or chooses is ringed in white.
+  - The viewer's hand chooses what to **look at**, never what the AI **scans**: the camera writes nothing to the campaign. What the viewer points at or chooses is ringed in white. The one way a person sends the AI somewhere is the box ("Ask the agent", top right), through the rules above; its answers also appear in the caption.
   - Where the viewer stops, one photograph of that view is asked from the national photo service (PNOA, open, no key), only if no photo already on the ground covers it sharply enough, and after the picture has been still for a moment. The arithmetic of dragging, zooming and pointing is in `public/orbit/steer.js`, a pure module with its own tests.
 - `/cards`: gallery of cards with status.
 - `/roof/<id>`: the public page behind each card's code.
-- `/` console (admin token): approvals, export, kill switch.
+- `/` console (admin token): approvals, export, kill switch, and the box.
+- `/about`: how it works, on one page.
+- Every screen carries the same bar: Map, Cards, Desk, Visits, How it works.
 - `/visit`: the visit, in two modes on one canvas.
   - **From above** (the way in): a 3D model you fly over. Drag to turn, scroll or pinch to zoom, two quick taps on the ground to go there, shift-drag or two fingers to slide. A switch shows the site today or after the plan. The page opens on today and lets the plan arrive after about two seconds. Each standpoint is a circle standing on the model; tap one to land.
   - **At eye level**: a 360-degree view. Drag, use the arrow keys or move the phone to look around; tap a circle to walk to the next standpoint; "Fly up" goes back to the model; a small map shows where you are.
@@ -162,7 +167,8 @@ Steps 2 and 3 were run by the coding agent through the Higgsfield connector (GPT
 - `GET /api/orbit/state` returns `{campaign, places[], roofs[], cards[], counters, spend}`.
 - `GET /api/orbit/stream` is the SSE event log (`{ts, actor, kind, summary, ref?}`).
 - `GET /api/orbit/roof/:id` returns one roof with estimate, assumptions and card status. `GET /api/orbit/tile/:id.jpg` is the cached aerial tile. `GET /api/orbit/card/:id` is the card as HTML.
-- `POST /api/orbit/visit/:id`, `POST /api/orbit/feedback/:id` (public). `POST /api/admin/orbit/approve`, `/export`, `/control` (admin).
+- `GET /api/orbit/asks` returns the last questions at the box with their status, answer and trail, whether a place is kept for the next campaign, and whether the runner is alive.
+- `POST /api/orbit/visit/:id`, `POST /api/orbit/feedback/:id` (public). `POST /api/admin/orbit/approve`, `/export`, `/control`, `/ask` (admin; `/ask` answers a refusal at once, else the question waits for the runner).
 
 ## Scripts
-`npm run orbit` (runner), `npm run orbit:dashboard`, `npm run orbit:eval`, `npm run orbit:mcp`, `npm run orbit:smoke`, `npm run orbit:visit -- <roofId>`. `npm test` must stay green, with no network in tests.
+`npm run orbit` (runner, which also answers the box), `npm run orbit:dashboard`, `npm run orbit:eval`, `npm run orbit:mcp`, `npm run orbit:smoke`, `npm run orbit:visit -- <roofId>`, `npm run orbit:asks` (recorded answers for the public copy). `npm test` must stay green, with no network in tests.

@@ -27,6 +27,7 @@ test("the public link: every address of the app lands on a file of the static co
   assert.equal(dest["/cards"], "/assets/orbit/cards.html");
   assert.equal(dest["/roof/:id"], "/assets/orbit/roof.html");
   assert.equal(dest["/visit"], "/assets/orbit/visit.html");
+  assert.equal(dest["/about"], "/assets/orbit/about.html");
   for (const r of vercel.rewrites) if (!r.destination.includes(":")) assert.ok(inOut(r.destination), `${r.source} -> ${r.destination}: no such file`);
   assert.ok(inOut("/assets/orbit/screen.js"), "/orbit/:path* has files to land on");
 });
@@ -54,7 +55,7 @@ test("the public link: the app server's own security policy, not for search engi
   assert.match(get("x-robots-tag"), /noindex/);
   assert.equal(fs.readFileSync(path.join(OUT, "robots.txt"), "utf8"), "User-agent: *\nDisallow: /\n");
   assert.ok(fs.existsSync(path.join(OUT, "assets", "orbit", "demo-state.json")), "the sample run the screens fall back to");
-  for (const page of ["console", "screen", "cards", "roof", "visit"]) {
+  for (const page of ["console", "screen", "cards", "roof", "visit", "about"]) {
     const html = fs.readFileSync(path.join(OUT, "assets", "orbit", `${page}.html`), "utf8");
     assert.equal(html.split('<meta name="orbit-copy" content="static">').length, 2, `${page}.html is marked as the public copy once`);
     assert.ok(!fs.readFileSync(path.join(ROOT, "public", "orbit", `${page}.html`), "utf8").includes("orbit-copy"), `the app's own ${page}.html stays unmarked`);

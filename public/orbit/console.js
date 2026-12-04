@@ -2,6 +2,7 @@
 // list, stop everything with the kill switch, and watch the spend. Reads work without the
 // admin token; every action needs it.
 import { $, esc, dayHhmm, getToken, setToken } from "../common.js";
+import { mountAskBox } from "./ask-box.js";
 import { getState, normState, openStream, demoEvents, feedItem, roofFigure, wireImages, adminCall, n0, pct, euro, energy, skipLabel, statusLabel, statusTone, humanise, clamp, FORCE_DEMO, cardPostmark } from "./lib.js";
 
 let state = null, extra = {}, isDemo = false, unlocked = false, demoWhy = "";
@@ -207,3 +208,6 @@ if (isDemo) {
   openStream((e) => { add(e); clearTimeout(t); t = setTimeout(refresh, 400); });
   setInterval(refresh, 8000);
 }
+
+// The box: ask the agent, or tell it where to look (ask-box.js). Its answers also reach the log.
+mountAskBox($("#askBox"), { max: 5 });

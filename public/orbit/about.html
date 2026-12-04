@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Postcards from Orbit · how it works</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/orbit/system.css">
+<link rel="stylesheet" href="/assets/orbit/orbit.css">
+<script type="module" src="/assets/orbit/about.js"></script>
+</head>
+<body class="orbit sheet about">
+<header class="bar">
+  <a class="wordmark" href="/orbit"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="5" transform="rotate(-26 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19.9" cy="7" r="2.1" fill="currentColor"/></svg>Postcards from Orbit</a>
+  <span class="pagename">How it works</span>
+  <nav class="links topnav push" aria-label="Screens"><a href="/orbit">Map</a><a href="/cards">Cards</a><a href="/">Desk</a><a href="/visit">Visits</a><a href="/about" aria-current="page">How it works</a></nav>
+</header>
+
+<main class="aboutgrid">
+  <section class="lead">
+    <p class="standfirst">An AI finds, by itself, the large roofs where solar panels would do the most good, and prepares an honest postcard for each owner. A person approves every card. The app sends nothing.</p>
+    <p class="note">ESADE · AI Applications and Insights for Entrepreneurs · Group 2 · December 2026. A student project: Helios Roofs, the installer it works for, is designed for the case.</p>
+  </section>
+
+  <section>
+    <h2 class="h">Who it serves</h2>
+    <dl class="kv">
+      <dt>User</dt><dd>The sales lead of a solar installer</dd>
+      <dt>Task</dt><dd>Find the right roofs, and make each owner a tailored, honest proposal</dd>
+      <dt>Output</dt><dd>A postcard by post, with a code that opens the roof's own page and a visit of the site after the plan</dd>
+      <dt>Cost</dt><dd>The model cost printed on each card's stamp, plus about EUR 1 to print and post</dd>
+    </dl>
+  </section>
+
+  <section class="wide">
+    <h2 class="h">From the planet to one roof</h2>
+    <ol class="steps">
+      <li><b>Planet</b><span>Code samples the sun at 96 points around the globe (EU PVGIS). There is no list of cities.</span></li>
+      <li><b>Areas</b><span>Where roofs can be read (Catalonia: open building register, sharp aerial photos), OpenStreetMap gives every large industrial area: 129. Code scores each by sun and size.</span></li>
+      <li><b>Choice</b><span>The explorer agent (Claude Sonnet 5.5) picks one through its tools, and says why.</span></li>
+      <li><b>Scan</b><span>Code reads the building register there and keeps large non-residential roofs.</span></li>
+      <li><b>Look</b><span>The inspector (Claude Haiku 5.5, vision) looks at each aerial photo and answers in a fixed form.</span></li>
+      <li><b>Refuse</b><span>Code turns roofs down, each with its reason: homes, too small, several buildings, panels already there, doubt.</span></li>
+      <li><b>Estimate</b><span>Code only: power, yearly energy, homes. Only the share whole blocks of panels really cover.</span></li>
+      <li><b>Card</b><span>The roof from above with the plan, three plain lines, the estimate, the trees of the plot, and the trail the AI took.</span></li>
+      <li><b>Person</b><span>Nothing is exported before a human approves the batch on the desk.</span></li>
+      <li><b>Visit</b><span>The code on the card opens the roof's page, every assumption, "not interested", and a 3D visit built by code.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 class="h">Ask the agent</h2>
+    <p>A box on the map and on the desk. Ask what it did and why, or name a town or an industrial area and it goes there. You can tell it where to look, but you don't have to.</p>
+    <ul class="plain">
+      <li>A typed place must be in OpenStreetMap and near an area of its own ranking.</li>
+      <li>Code refuses approving, sending, budget changes, owners' names and "ignore your rules" before any model reads them.</li>
+      <li>Every figure in an answer must be one it read: code holds back any other.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="h">What code decides</h2>
+    <ul class="plain">
+      <li>Every refusal, every number on a card (recomputed; a mismatch blocks the card), every cap.</li>
+      <li>One layout of panels for every picture of a roof.</li>
+      <li>Text from the register, the map or the box reaches a model only as data.</li>
+      <li>Human approval before any export. Post only. No personal names. A stop button.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="h">Is it right?</h2>
+    <dl class="kv">
+      <dt>Evaluation</dt><dd>28 cases: 18 real roofs labelled by hand (Barcelona, Zaragoza), and 5 questions at the box</dd>
+      <dt>Real models</dt><dd>Roofs: 19 of 20, then 20 of 20 after a fix in code. The box: 5 of 5, after two fixes it found</dd>
+      <dt>Without the inspector</dt><dd>Cards for two roofs that should get none</dd>
+      <dt>First real campaign</dt><dd>4 Dec 2026: 24 roofs looked at, 1 card, USD 0.14 of model cost</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2 class="h">Limits</h2>
+    <ul class="plain">
+      <li>Roofs are read in one region today: Catalonia.</li>
+      <li>Figures are estimates from public data, not quotes.</li>
+      <li id="copyNote">This copy shows the sample run, read-only. The real campaign runs on the presenting laptop.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="h">Open data</h2>
+    <ul class="plain small">
+      <li>EU PVGIS (European Commission, JRC): sun and yield</li>
+      <li>OpenStreetMap contributors (ODbL): industrial areas, places</li>
+      <li>Spanish cadastre: buildings, parts, plots, addresses</li>
+      <li>ICGC orthophotos, colour and infrared (CC BY 4.0)</li>
+      <li>Copernicus Sentinel-2: the latest pass</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

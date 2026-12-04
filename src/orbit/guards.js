@@ -30,6 +30,10 @@ export const RULES = Object.freeze({
   // A batch worth a person's time. With fewer roofs passed in the places looked at so far, the
   // campaign goes on to one more place (while its caps on places and looks allow).
   batchAim: num(process.env.ORBIT_BATCH_AIM, 3),
+  // The box on the desk and the projector: questions a day (each costs about one to five US cents),
+  // and steps the agent may take for one question.
+  maxAsksPerDay: num(process.env.ORBIT_MAX_ASKS, 25),
+  askSteps: 6,
 });
 
 export const DISCLOSURE = "Made by an AI for an ESADE student project (Postcards from Orbit). Nobody is selling you anything with this card.";
@@ -291,6 +295,57 @@ export function textProblems({ lines, pageText = "" }, est) {
   if (/[<>]/.test(all)) p.push("No markup in the text.");
   if (looksLikeInstruction(all)) p.push("The text reads like an instruction to an AI.");
   return [...new Set(p)];
+}
+
+// ---------- the agent's answer to a person (the box on the desk and the projector) ----------
+// Every figure in an answer must be one the agent read in its tools' answers during that question
+// (or in the person's own words), as written or rounded: an answer with any other figure is held
+// back by code and the screens say so. No links or email addresses, no salutations to a person, and
+// no claim of an act the agent has no tool for (approving, sending, posting, exporting, printing).
+const CLAIMED_ACT = /\b(I|we|I've|I have|we have|has been|have been|is now|are now|was|were)\b.{0,24}\b(approved|rejected|sent|posted|mailed|emailed|exported|printed|dispatched)\b(?!\s+(for|to)\s+(approval|the team|a person|a human|the desk))/i;
+export function knownNumbers(seen = []) {
+  const k = new Set();
+  const add = (v) => Number.isFinite(v) && k.add(Number(v.toFixed(4)));
+  for (const s of seen) {
+    for (const n of numbersIn(typeof s === "string" ? s : JSON.stringify(s ?? ""))) {
+      add(n);
+      add(Math.round(n));
+      add(Number(n.toFixed(1)));
+      add(Number(n.toFixed(2)));
+      if (n <= 1) add(Math.round(n * 100)), add(Number((n * 100).toFixed(1)));
+      if (n >= 1000) add(Math.round(n / 1000)), add(Number((n / 1000).toFixed(1)));
+    }
+  }
+  return k;
+}
+// A count of things ("5 areas", "four other roofs") must be a figure read exactly as written: rounding a
+// distance or a score does not make a count. Number words up to twenty are read as figures here.
+// Limit: it cannot tell what a read figure counted (a "3" read about buildings lets "three cards" pass),
+// which is why code writes every count the agent may need (campaignBrief, find_place).
+const COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+const COUNT_OF = new RegExp(`\\b(\\d[\\d,]*|${Object.keys(COUNT_WORDS).join("|")})\\s+(?:(?:other|more|of|its|the|ranked|industrial|large|scanned|unscanned|nearby|candidate|waiting|refused|new)\\s+)*(areas?|estates?|roofs?|buildings?|cards?|places?|looks?|scans?|questions?)\\b`, "gi");
+export function countsIn(text) {
+  return [...String(text ?? "").matchAll(COUNT_OF)].map((m) => ({ said: m[0], n: COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1].replace(/,/g, "")) })).filter((c) => Number.isFinite(c.n));
+}
+function readExactly(seen = []) {
+  const k = new Set();
+  for (const s of seen) for (const n of numbersIn(typeof s === "string" ? s : JSON.stringify(s ?? ""))) k.add(Number(n.toFixed(4)));
+  return k;
+}
+export function answerProblems(answer, seen = []) {
+  const text = String(answer ?? "").trim();
+  if (!text) return ["The answer is empty."];
+  const p = [];
+  if (text.length > 700) p.push("The answer is longer than 700 characters.");
+  const known = knownNumbers(seen);
+  for (const n of numbersIn(text)) if (!known.has(Number(n.toFixed(4)))) p.push(`The figure ${n} is not in anything the agent read for this question.`);
+  const exact = readExactly(seen);
+  for (const c of countsIn(text)) if (!exact.has(c.n)) p.push(`"${c.said}" is not a count the agent read: it may have counted or subtracted by itself.`);
+  if (/https?:\/\/|www\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) p.push("No links or email addresses in an answer.");
+  if (PERSONAL.test(text)) p.push("No salutations or personal names in an answer.");
+  if (CLAIMED_ACT.test(text)) p.push(`The answer claims an act the agent cannot do ("${text.match(CLAIMED_ACT)[0]}"): only a person approves, and the app sends nothing.`);
+  if (/[<>]/.test(text)) p.push("No markup in an answer.");
+  return [...new Set(p)].slice(0, 4);
 }
 
 // Everything that must hold before a card can be proposed. `roof` is the stored record.

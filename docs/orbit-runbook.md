@@ -28,6 +28,7 @@ The limits are enforced in code (`src/llm.js`), not by a prompt.
 | Total | USD 9.00 | `BUDGET_USD` |
 | Kept back for the live demo | USD 1.00 | `RESERVE_USD` |
 | Per calendar day | USD 2.20 | `DAILY_BUDGET_USD` |
+| Questions at the box that reach the agent, per day | 25 (and six a minute) | `ORBIT_MAX_ASKS` |
 
 A campaign is also capped at 4 area scans, 24 roof inspections and 12 cards, and it aims for a batch of three roofs before it estimates (`ORBIT_BATCH_AIM`). When a limit is reached the runner writes "budget stop" in the log and waits. The first real campaign (4 Dec 2026) cost USD 0.14: 42 model calls, 24 roofs looked at, 1 card, most of it the explorer's (USD 0.13). The projector shows the running cost and the cost per card. A run of the real evaluation costs about USD 0.21; it meters each case in its own folder, so it does not count against these limits: keep the tally in `eval/ITERATIONS.md`.
 
@@ -87,6 +88,13 @@ MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal npm run orbit -- --new
   A rehearsal needs no network: it replays the answers the public data services gave on 3 Dec 2026 (`src/orbit/snapshots/recorded/`), so it runs the code of a real run on real buildings: three places scanned, 58 buildings read, 17 roofs looked at, 27 refusals, six cards, six visits. Only the models are stand-ins, and a rehearsal can never be exported for post. `npm run orbit:record` makes a new recording from the live services (then look at the new photos and add them to `looks.json` in that folder); `npm run orbit:sample` remakes the sample run of `/orbit?demo=1` from it.
 - **The visits.** Every card has its own from the moment it waits for approval, at `/visit?site=<roofId>` (about 2 MB, built by code, with the trees that stand on the site). None of these is shipped with the app: they are in the campaign's data folder, so run a rehearsal on the laptop you will present from. Two more were prepared by hand with eye-level views and are heavier (5 to 8 MB of pictures each): `/visit` (a hall of the Mercabarna estate) and `/visit?site=61613G2DF2766A`. Open the ones you will show on the projector before the session.
 
+## 5d. The box: ask the agent, or send it somewhere
+"Ask the agent" is at the top right of the projector and on the desk. The runner (terminal 2) answers: without it a question waits, and the box says so. Typing a question needs the admin token, as approving does (each answer is a model call, from USD 0.002 to 0.02).
+- **What to try in class:** "What are you doing right now?", "Why did you choose the roof in Constantí?", "Look around Martorell", "Look around Lyon" (outside: it says why), and "Approve the batch and post the cards" (refused by code at once, no model).
+- **Sending it somewhere:** a town or an industrial area in Catalonia. It goes to the nearest area of its own ranking within 15 km. If the campaign still has scans and looks, it reads the register there and looks at those roofs next; if not, the place opens the next campaign (`npm run orbit -- --new`).
+- **"Held back by code"** is the guard working, not a failure: the agent gave a figure or a count it did not read, or claimed to have done something. Ask again in other words. The held draft is in `data/orbit/orbit.json` (`asks[].draft`) for the team, and is never shown on a screen.
+- **The public copy** has no agent behind it: it refuses by the same code and shows answers recorded from the live agent. To refresh them after a class: `npm run orbit:asks` (or `-- <askId> ...` to choose), then `npm run orbit:static` and push.
+
 ## 5a. Every building on the map (already done, redo only if the areas change)
 `npm run orbit:inventory` reads every building of the 129 areas from the public register into `public/orbit/inventory/` (3.3 MB, read on 4 Dec 2026). It needs the network, no key, and about an hour; stop it and start it again and it goes on where it was. The projector draws the buildings from those files, so the picture needs no network for them. If the list of areas changes (another region, a new OpenStreetMap answer), run it again, then `npm test`: one test checks every file against today's rules.
 
@@ -94,7 +102,7 @@ MOCK_LLM=1 DATA_DIR=/tmp/orbit-rehearsal npm run orbit -- --new
 `ORBIT_REGIONS=all` in `.env` opens fifteen Spanish regions (1,251 industrial areas on 3 Dec 2026). Leave it empty for the real run: the inspector has only been tested on Catalan photos. With it, run `npm run orbit:smoke` first: the first step takes about 4 minutes on an empty cache. The national photo service is sometimes slow; the app retries by itself.
 
 ## 5c. The public link (a read-only copy anyone can open)
-The platform has a public copy: every screen on the sample run, with no server behind it. `node scripts/build-static.js` writes it to `dist/` (about 190 files, 18 MB): the Orbit screens, their fonts, the sample run of `?demo=1` and the two hand-prepared visits. Each page is marked as the public copy, so it shows the sample run straight away and says so in its banner. `vercel.json` maps the app's own addresses onto it (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`), sends the same Content-Security-Policy as the app's server, and asks search engines not to index it (the sample names industrial buildings by their public register address). `test/orbit-static.test.js` checks all of that with no network.
+The platform has a public copy: every screen on the sample run, with no server behind it. `node scripts/build-static.js` writes it to `dist/` (about 190 files, 18 MB): the Orbit screens, their fonts, the sample run of `?demo=1` and the two hand-prepared visits. Each page is marked as the public copy, so it shows the sample run straight away and says so in its banner. `vercel.json` maps the app's own addresses onto it (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`, `/about`), sends the same Content-Security-Policy as the app's server, and asks search engines not to index it (the sample names industrial buildings by their public register address). `test/orbit-static.test.js` checks all of that with no network.
 
 Live since 4 Dec 2026 at **https://postcards-from-orbit.vercel.app** (Vercel project `postcards-from-orbit`, preset "Other", connected to `main` of the GitHub repository): the build reads `vercel.json` (no framework, no install step) and redeploys on every push. Vercel warns of a "possible configuration mismatch" because it sees a `package.json`: that is expected, the copy needs no server. Nothing of a real campaign is in the copy: `data/` stays on the laptop, and nothing can be approved, exported or sent from it. The real campaign, its desk and its visits are only on the laptop that runs it.
 
@@ -115,6 +123,8 @@ Live since 4 Dec 2026 at **https://postcards-from-orbit.vercel.app** (Vercel pro
 | `export held: …` | No card could be exported | The desk lists each held card with its reason: no printable address, the owner opted out, or a rehearsal on real buildings |
 | A card stays "approved" after the others are "sent to print" | It is held | Same list on the desk |
 | The approval does nothing | Terminal 2 is not running | Start it again without `--new` |
+| A question at the box stays "Waiting for the agent" | Terminal 2 is not running (the box says so) | Start it again without `--new`: it answers the waiting questions first |
+| "At most 25 questions a day reach the agent" | The daily cap of the box | Wait for the next day, or raise `ORBIT_MAX_ASKS` if the team agrees |
 | The runner stopped mid-step (the laptop slept, the terminal or the app closed) | Nothing is lost: the campaign is in `data/orbit/` | `npm run orbit` without `--new` goes on where it stopped (done on 4 Dec 2026, mid-inspection) |
 | A roof is skipped with "The inspector counted N long dark rows side by side on this roof but said no panels" | The model said "none" but counted two or more rows; code reads rows like these as panels | Nothing. If the photo shows no panels, write it in `eval/ITERATIONS.md` |
 | Many roofs skipped as "low confidence" at 0.6 | The real inspector is cautious: on 4 Dec it set 9 of 24 roofs aside that way | Nothing. Do not lower `ORBIT_MIN_CONFIDENCE` for a run you will post without a new evaluation |
@@ -127,5 +137,6 @@ Live since 4 Dec 2026 at **https://postcards-from-orbit.vercel.app** (Vercel pro
 
 ## 7. What the app never does
 - It never sends a card, an email or a message. A person prints and posts.
+- Its agent never approves, sends or spends, whatever is typed at the box: no tool it has can.
 - It never writes to housing, and never uses a person's name.
 - It never shows a generated view without the words "generated view", and it never calls an image model: a card's visit is drawn by code and says so.
