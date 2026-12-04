@@ -27,6 +27,8 @@
 |---|---|
 | ![All 1,251 industrial areas the explorer found with fifteen regions open, each one a mark you can point at](docs/design/v7-steer-1-spain-all-places.jpg) | ![A place the viewer chose: what the explorer knows about it, and the window it would read there](docs/design/v7-steer-4-picked-place.jpg) |
 
+**Open it, nothing to install: https://postcards-from-orbit.vercel.app.** Every screen (`/orbit`, `/cards`, `/`, `/roof/<id>`, `/visit`) on the sample run, read-only: nothing there can be approved, exported or sent, and it holds nothing of a real campaign. It is rebuilt from `main` on every push (`npm run orbit:static`, `vercel.json`); the real campaign runs on the presenting laptop.
+
 > ESADE · AI Applications and Insights for Entrepreneurs (Prof. Jiho Yang) · Group 2 · December 2026. Build spec: [ORBIT.md](ORBIT.md).
 
 ## Ours as a whole, and what exists elsewhere
